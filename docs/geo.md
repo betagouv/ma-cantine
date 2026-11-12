@@ -11,8 +11,8 @@ Le modèle `Canteen` stock un certain nombre de données géographiques.
 |postal_code|chaîne de caractères|Code postal de la ville dans laquelle se trouve la cantine|38000|
 |epci|chaîne de caractères|Code EPCI dans lequel se trouve la cantine|200040715|
 |epci_lib|chaîne de caractères|Libellé de l'EPCI dans lequel se trouve la cantine|Grenoble-Alpes-Métropole|
-|pat_list|liste de chaînes de caractères|||
-|pat_lib_list|liste de chaînes de caractères|||
+|pat_list|liste de chaînes de caractères|Identifiants des PAT (Projets Alimentaires Territoriaux) de la commune de la cantine (une commune peut appartenir à plusieurs PAT)|["1294", "1295"]|
+|pat_lib_list|liste de chaînes de caractères|Libellés des PAT de la commune de la cantine|["PAT du Département de l'Isère", "Projet Alimentaire inter Territorial de la Grande région grenobloise"]|
 |department|chaîne de caractères|Code Insee du département dans lequel se trouve la cantine|38|
 |department_lib|chaîne de caractères|Libellé du département dans lequel se trouve la cantine|Isère|
 |region|chaîne de caractères|Code Insee de la région dans lequel se trouve la cantine|84|
@@ -44,7 +44,7 @@ Plus d'infos dans [common/api/datagouv.py](../common/api/datagouv.py).
 
 ### Autres
 
-On stock actuellement en dure la liste des départements ([data/department_choices.py](../data/department_choices.py)) et des régions ([data/region_choices.py](../data/region_choices.py)).
+On stocke actuellement en dur la liste des départements et des régions ([data/models/geo.py](../data/models/geo.py)).
 
 ## Comment ça marche ?
 
@@ -69,7 +69,7 @@ On stock actuellement en dure la liste des départements ([data/department_choic
 ### Pourquoi on utilise du cache ?
 
 * Pour éviter de faire des appels API à chaque fois qu'on a besoin de récupérer les données géographiques
-* Vu que les données géo "Découpage Administratif" et "PAT" ne changent (quasiment) jamais
+* Vu que les données géo "Découpage Administratif" et "PAT" changent peu (MAJ annuelle des communes & EPCI, semestrielle des PAT)
 
 ### Comment compléter les données géographiques manquantes ?
 
@@ -89,12 +89,26 @@ Les champs stockés sont listés dans [common/api/recherche_entreprises.py](../c
 
 voir [common/api/decoupage_administratif.py](../common/api/decoupage_administratif.py)
 
-à compléter
+* Backend : rien à faire, l'API Découpage Administratif est appelée en direct (cache de 7 jours)
+* Frontend : regénérer les fichiers JSON avec `python manage.py generate_geo_data_to_json --scope <scope>`, puis les copier dans `2024-frontend/src/data/` :
+  * `--scope city` : `city.json` → `communes.json`
+  * `--scope city_with_epci` : `city_with_epci.json` → `communes_avec_epci.json`
+  * `--scope epci` : `epci.json` → `epcis.json`
+  * `--scope department` : `department.json` → `departements.json`
+  * `--scope region` : `region.json` → `regions.json`
+* Frontend (legacy) : `frontend/src/departments.json` est maintenu à la main (format différent)
+* Cantines existantes : `canteen_update_geo_data_using_city_insee_code` ne remplit que les champs vides (`--overwrite` uniquement pour les PAT pour l'instant)
 
-### Comment gérer la MAJ annuelle des PAT ?
+Limites connues (pas d'outil pour l'instant) :
 
-voir [common/api/datagouv.py](../common/api/datagouv.py)
+* une commune qui change d'EPCI (ou un EPCI renommé) : `epci` / `epci_lib` des cantines ne sont pas mis à jour
+* les fusions de communes (communes nouvelles, au 1er janvier) : l'ancien `city_insee_code` disparaît de l'API, les données géo de la cantine ne sont plus complétées (il faudrait la table de passage du COG Insee)
 
-* mettre à jour le fichier source
+### Comment gérer la MAJ des PAT ?
+
+Le jeu de données est mis à jour 2 fois par an. Voir [common/api/datagouv.py](../common/api/datagouv.py)
+
+* mettre à jour le fichier source : `PAT_DATAGOUV_DATE`, `PAT_DATAGOUV_RESOURCE_ID` & `PAT_DATAGOUV_CSV_URL` (prendre le CSV ISO-8859-1)
+* frontend : regénérer `2024-frontend/src/data/pats.json` avec `python manage.py generate_geo_data_to_json --scope pat` (`pat.json` → `pats.json`)
 * reset le cache (`cache.clear()`)
 * lancer la commande de mise à jour des cantines : `python manage.py canteen_update_geo_data_using_city_insee_code --fields pat_list pat_lib_list --overwrite` ("apply")
