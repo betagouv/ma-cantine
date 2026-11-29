@@ -7,7 +7,8 @@
 #   (calling this script with "/bin/bash ..." in cron.json would cancel it)
 
 # crons are installed on every app deployed from this repo (staging, demo, prod): only run them where enabled
-if [[ "$CRON_ENABLED" != "true" ]]; then
+# ("True", like the other boolean env variables in macantine/settings.py)
+if [[ "$CRON_ENABLED" != "True" ]]; then
     exit 0
 fi
 

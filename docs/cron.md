@@ -29,7 +29,7 @@ Les crons ne tournent pas en local (ni dans Docker). Pour lancer une tâche : `p
 
 ## En production
 
-Le fichier `cron.json` est déployé sur toutes les applications Clever Cloud qui utilisent ce dépôt (staging, demo, prod). Les crons ne tournent que sur les applications où `CRON_ENABLED=true` : les applications web de staging et de prod (pas de demo).
+Le fichier `cron.json` est déployé sur toutes les applications Clever Cloud qui utilisent ce dépôt (staging, demo, prod). Les crons ne tournent que sur les applications où `CRON_ENABLED=True` : les applications web de staging et de prod (pas de demo).
 
 Il n'y a pas d'application dédiée aux tâches (l'ancienne application "celery") : les crons tournent sur l'application web, principalement la nuit (environ 1h de tâches par nuit en prod). Si une tâche consomme trop de mémoire, elle peut ralentir l'application web : surveiller les métriques de l'application Clever Cloud.
 
@@ -38,7 +38,7 @@ Il n'y a pas d'application dédiée aux tâches (l'ancienne application "celery"
 À renseigner sur l'application web (en plus des variables habituelles) :
 
 1. Fonctionnement des crons :
-    1. `CRON_ENABLED=true`
+    1. `CRON_ENABLED=True`
 1. Export des données vers le data warehouse (cf `macantine/etl/README.md`):
     1. `DATA_WARE_HOUSE_USER= Optionnel - l'utilisateur de la base postgres utilisée pour les analsyes stats`
     1. `DATA_WARE_HOUSE_PASSWORD= Optionnel - le mot de passe de la base de postgres utilisée pour les analsyes stats`
