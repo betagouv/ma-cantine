@@ -188,7 +188,7 @@ django-dirtyfields==1.9.9
     # via ma-cantine
 django-extensions==4.1
     # via ma-cantine
-django-filter==24.3
+django-filter==26.2
     # via
     #   ma-cantine
     #   wagtail
@@ -218,7 +218,7 @@ django-treebeard==4.8.0
     # via wagtail
 django-vite==3.2.0
     # via ma-cantine
-djangorestframework==3.18.2
+djangorestframework==3.18.3
     # via
     #   drf-base64
     #   drf-excel
