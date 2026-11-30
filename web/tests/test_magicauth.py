@@ -40,6 +40,14 @@ class MagicauthLoginViewTest(TestCase):
         self.assertEqual(MagicToken.objects.filter(user=user).count(), 1)
         self.assertEqual(mail.outbox[0].to, ["jean@example.com"])
 
+    def test_post_lookalike_email_sends_link_to_database_email(self):
+        user = UserFactory(email="jean@lille.fr")
+        # dotless "ı": matches "lille.fr" with a case-insensitive lookup, but is another domain
+        self.client.post(reverse("magicauth-login"), {"email": "jean@lılle.fr"})
+        self.assertEqual(MagicToken.objects.filter(user=user).count(), 1)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ["jean@lille.fr"])
+
     def test_post_unknown_email_shows_error(self):
         response = self.client.post(reverse("magicauth-login"), {"email": "inconnu@example.com"})
         self.assertEqual(response.status_code, 200)
