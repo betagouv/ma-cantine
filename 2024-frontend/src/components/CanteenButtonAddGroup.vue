@@ -14,7 +14,7 @@ const sendInvitation = () => {
   error.value = false
   label.value = "Envoi en cours..."
   invitationsService
-    .createInvitation("ADD_SATELLITE", props.groupId, props.satId)
+    .createGroupInvitation(props.groupId, props.satId)
     .then((response) => {
       if (response.status === "error") displayError(response)
       else emit("invitationSent")

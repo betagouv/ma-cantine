@@ -1,13 +1,17 @@
 import { verifyResponse } from "@/services/api.js"
 
-const createInvitation = (category, creationCanteen, invitedCanteen) => {
+const createGroupInvitation = (canteenId, satelliteId) => {
   return fetch("/api/v1/invitations/", {
     method: "POST",
     headers: {
       "X-CSRFToken": window.CSRF_TOKEN || "",
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ category, creationCanteen, invitedCanteen }),
+    body: JSON.stringify({
+      category: "ADD_SATELLITE",
+      creationCanteen: canteenId,
+      invitedCanteen: satelliteId,
+    }),
   })
     .then(verifyResponse)
     .then((response) => response)
@@ -15,5 +19,5 @@ const createInvitation = (category, creationCanteen, invitedCanteen) => {
 }
 
 export default {
-  createInvitation,
+  createGroupInvitation,
 }
