@@ -6,7 +6,7 @@ import CanteenEstablishmentCard from "@/components/CanteenEstablishmentCard.vue"
 
 /* Setup */
 const props = defineProps(["open", "groupId", "groupName"])
-const emit = defineEmits(["close"])
+const emit = defineEmits(["close", "invitationSent"])
 const store = useRootStore()
 
 /* Close */
@@ -111,6 +111,7 @@ const onInvitationSent = () => {
     title: "Invitation envoyée",
     message: "Vous devez attendre l'acceptation d'un des gestionnaires.",
   })
+  emit("invitationSent")
   closeModal()
 }
 </script>
