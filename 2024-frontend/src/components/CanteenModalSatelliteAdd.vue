@@ -5,7 +5,7 @@ import canteensService from "@/services/canteens.js"
 import CanteenEstablishmentCard from "@/components/CanteenEstablishmentCard.vue"
 
 /* Setup */
-const props = defineProps(["open", "groupId"])
+const props = defineProps(["open", "groupId", "groupName"])
 const emit = defineEmits(["close"])
 const store = useRootStore()
 
@@ -108,14 +108,21 @@ const getCanteenStatus = (canteen) => {
 const onInvitationSent = () => {
   store.notify({
     status: "success",
-    message: "Invitation envoyée, vous devez attendre l'acceptation d'un des gestionnaire de la cantine pour pouvoir finaliser votre télédéclaration groupée.",
+    title: "Invitation envoyée",
+    message: "Vous devez attendre l'acceptation d'un des gestionnaires.",
   })
   closeModal()
 }
 </script>
 <template>
-  <DsfrModal :opened="open" title="Ajouter une cantine à mon groupe" @close="closeModal()" size="lg">
-    <p>Pour ajouter une cantine à votre groupe cette dernière doit : être enregistrée sur la plateforme, être de type "Restaurant satellite" ou "Restaurant avec cuisine sur place", ne doit pas déjà être associée à un groupe.</p>
+  <DsfrModal :opened="open" :title="`Inviter une cantine à rejoindre mon groupe « ${groupName} »`" @close="closeModal()" size="lg">
+    <p class="fr-mb-1w">Pour ajouter une cantine à votre groupe cette dernière doit :</p>
+    <ul class="fr-mb-2w">
+      <li>être enregistrée sur la plateforme</li>
+      <li>être de type "Restaurant satellite" ou "Restaurant avec cuisine sur place"</li>
+      <li>ne pas déjà être associée à un groupe</li>
+    </ul>
+    <p>Une fois l'invitation acceptée vous pourrez ensuite effectuer sa déclaration en son nom. Pour cela, vous devez avoir obtenu son accord.</p>
     <DsfrRadioButtonSet
       v-model="hasSiret"
       @change="resetSearch"
