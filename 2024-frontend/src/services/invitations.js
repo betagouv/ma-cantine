@@ -1,0 +1,19 @@
+import { verifyResponse } from "@/services/api.js"
+
+const createInvitation = (category, creationCanteen, invitedCanteen) => {
+  return fetch("/api/v1/invitations/", {
+    method: "POST",
+    headers: {
+      "X-CSRFToken": window.CSRF_TOKEN || "",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ category, creationCanteen, invitedCanteen }),
+  })
+    .then(verifyResponse)
+    .then((response) => response)
+    .catch((e) => e)
+}
+
+export default {
+  createInvitation,
+}
