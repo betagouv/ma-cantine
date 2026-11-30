@@ -1085,11 +1085,11 @@ wheels = [
 
 [[package]]
 name = "django-magicauth"
-version = "0.8"
+version = "1.0.3"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/91/76/3b4c4f5d15a13eaa494d684a0fb466f7c222e7fde44a289c36212f0d10fb/django-magicauth-0.8.tar.gz", hash = "sha256:63e290c91df8c84029128dfec1337b43feb76e4549276ce66ccd7ad847e12380", size = 19116, upload-time = "2022-03-23T16:26:08.758Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/76/de/86f1ec444381f240582fe4658705aa191782767d23a7e0140d80c12d5317/django_magicauth-1.0.3.tar.gz", hash = "sha256:52704e9412b103a036bd3e760210fd1f0c998e07421d87e45c059ad505bd9e26", size = 21743, upload-time = "2026-11-30T09:15:57.465Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/1d/19/bb2634715b3bd90b595087a8f4271b65a130f094ca672f215857531f32bb/django_magicauth-0.8-py3-none-any.whl", hash = "sha256:91dca79ad102430a3b08b23aa21d1ee04ee85f456fb550f983a8bde842bb2591", size = 26261, upload-time = "2022-03-23T16:26:07.124Z" },
+    { url = "https://files.pythonhosted.org/packages/be/13/c824853082d0ef855d5e3ccc3427423d69f7e04c0ade3940275e54f49362/django_magicauth-1.0.3-py3-none-any.whl", hash = "sha256:49468525a5309fcd9929c510c3934e36941b94f017f0c06be49ad58bb1d4c181", size = 28837, upload-time = "2026-11-30T09:15:56.656Z" },
 ]
 
 [[package]]
@@ -1897,7 +1897,7 @@ requires-dist = [
     { name = "django-dirtyfields", specifier = "==1.9.9" },
     { name = "django-extensions", specifier = "==4.1" },
     { name = "django-filter", specifier = "==24.3" },
-    { name = "django-magicauth", specifier = "==0.8" },
+    { name = "django-magicauth", specifier = "==1.0.3" },
     { name = "django-oauth-toolkit", specifier = "==3.4.1" },
     { name = "django-otp", specifier = "==1.7.3" },
     { name = "django-simple-history", specifier = "==3.13.0" },

@@ -195,7 +195,7 @@ django-filter==24.3
     #   wagtail
 django-js-asset==4.1.0
     # via django-ckeditor
-django-magicauth==0.8
+django-magicauth==1.0.3
     # via ma-cantine
 django-modelcluster==6.5
     # via wagtail
