@@ -6,7 +6,7 @@ import CanteenEstablishmentCard from "@/components/CanteenEstablishmentCard.vue"
 
 /* Setup */
 const props = defineProps(["open", "groupId"])
-const emit = defineEmits(["close", "updateSatellites"])
+const emit = defineEmits(["close"])
 const store = useRootStore()
 
 /* Close */
@@ -105,9 +105,12 @@ const getCanteenStatus = (canteen) => {
   return ""
 }
 
-const updateSatellites = (index) => {
-  canteens.value[index].status = "my-group"
-  emit("updateSatellites")
+const onInvitationSent = () => {
+  store.notify({
+    status: "success",
+    message: "Invitation envoyée, vous devez attendre l'acceptation d'un des gestionnaire de la cantine pour pouvoir finaliser votre télédéclaration groupée.",
+  })
+  closeModal()
 }
 </script>
 <template>
@@ -135,7 +138,7 @@ const updateSatellites = (index) => {
       </template>
     </DsfrInputGroup>
     <ul v-if="canteens.length > 0" class="ma-cantine--unstyled-list">
-      <li class="fr-mb-1w" v-for="(canteen, index) in canteens" :key="canteen.id">
+      <li class="fr-mb-1w" v-for="canteen in canteens" :key="canteen.id">
         <CanteenEstablishmentCard
           :name="canteen.name"
           :siret="canteen.siret"
@@ -146,7 +149,7 @@ const updateSatellites = (index) => {
           :id="canteen.id"
           :linked-canteens="canteen.linkedCanteens"
           :groupId="groupId"
-          @select="updateSatellites(index)"
+          @select="onInvitationSent()"
         />
       </li>
     </ul>
