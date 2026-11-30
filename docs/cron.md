@@ -1,6 +1,6 @@
 # Tâches régulières (crons)
 
-Les tâches régulières (export des données, mise à jour des contacts Brevo, dbt...) sont lancées par les [crons de Clever Cloud](https://www.clever.cloud/developers/doc/develop/cron/).
+Les tâches régulières (export des données, mise à jour des contacts Brevo, dbt...) sont lancées par les [crons de Clever Cloud](https://www.clever.cloud/developers/doc/manage/cron/).
 
 - les tâches sont des commandes de management (`MaCantineBaseCommand`, dans [macantine/management/commands](../macantine/management/commands))
 - leur fréquence est définie dans [clevercloud/cron.json](../clevercloud/cron.json)
@@ -55,6 +55,9 @@ Il n'y a pas d'application dédiée aux tâches (l'ancienne application "celery"
 - une tâche en cours lors d'un redéploiement est interrompue : elle n'est pas relancée (et n'apparaît pas dans le journal d'événements), il faut la relancer à la main
 - rien n'empêche 2 exécutions de la même tâche de se chevaucher (si une tâche dure plus longtemps que l'intervalle entre 2 exécutions)
 - les logs des crons sont visibles dans les logs de l'application Clever Cloud
+- les crons partagent la mémoire et le CPU de l'application web : la taille de l'application doit suffire pour la tâche la plus lourde (en plus du trafic web)
+- une tâche tuée par manque de mémoire (`Killed` dans les logs) ne laisse pas de trace : rien dans le journal d'événements, ni dans Sentry. Seuls les logs Clever Cloud le montrent
+- si une ligne de `cron.json` est invalide, aucun cron ne tourne, mais le déploiement réussit quand même : vérifier `Invalid crontab file, can't install` dans les logs après chaque modification
 
 ## Lancer une tâche manuellement
 
