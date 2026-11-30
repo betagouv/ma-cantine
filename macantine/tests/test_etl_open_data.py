@@ -1,7 +1,9 @@
+import csv
 import json
 import os
 from decimal import Decimal
 
+import openpyxl
 import pandas as pd
 import requests_mock
 from django.core.files.storage import default_storage
@@ -11,7 +13,7 @@ from freezegun import freeze_time
 from common.api.datagouv import mock_get_pat_csv, mock_get_pat_dataset_resource
 from common.api.decoupage_administratif import mock_fetch_communes, mock_fetch_epcis
 from common.api.datagouv import update_dataset_resources
-from common.api.validata import mock_post_validate_file_against_schema
+from common.api.validata import VALIDATA_PROD_API_URL, mock_post_validate_file_against_schema
 from common.tests.utils import date_in_campaign
 from data.models import Canteen, Diagnostic
 from macantine.etl.open_data import ETL_OPEN_DATA_CANTEEN, ETL_OPEN_DATA_TELEDECLARATIONS
@@ -33,25 +35,25 @@ class CanteenETLOpenDataTest(TestCase):
 
         self.assertEqual(etl.len_dataset(), 0)  # before extraction
 
+        rows = list(etl.get_rows())
         etl.extract_dataset()
 
-        self.assertEqual(etl.len_dataset(), 4)  # 1 is deleted, 2 are private (armee & groupe)
-        self.assertEqual(
-            etl.get_dataset().iloc[0]["id"], self.canteen_site_earlier.id
-        )  # Order by created date ascending
+        self.assertEqual(len(rows), 4)  # 1 is deleted, 2 are private (armee & groupe)
+        self.assertEqual(etl.len_dataset(), 4)
+        self.assertEqual(rows[0]["id"], self.canteen_site_earlier.id)  # Order by created date ascending
 
     def test_canteen_transform(self, mock):
         schema = json.load(open("data/schemas/export_opendata/schema_cantines.json"))
         schema_cols = [i["name"] for i in schema["fields"]]
 
         etl = ETL_OPEN_DATA_CANTEEN()
-        etl.extract_dataset()
-        etl.transform_dataset()
+        rows = {row["id"]: row for row in etl.get_rows()}
 
         # Check the schema matching
-        self.assertEqual(len(etl.df.columns), len(schema_cols))
+        for row in rows.values():
+            self.assertEqual(list(row.keys()), schema_cols)
 
-        canteen_site = etl.df[etl.df.id == self.canteen_site.id].iloc[0]
+        canteen_site = rows[self.canteen_site.id]
         self.assertEqual(canteen_site["epci"], "200040715")
         self.assertEqual(canteen_site["epci_lib"], "Grenoble-Alpes-Métropole")
         self.assertEqual(canteen_site["pat_list"], "1294,1295")
@@ -67,52 +69,72 @@ class CanteenETLOpenDataTest(TestCase):
         self.assertEqual(canteen_site["production_type"], "site")
         self.assertEqual(canteen_site["economic_model"], "public")
         self.assertEqual(canteen_site["sector_list"], "Hôpitaux,Crèche")
-        self.assertTrue(pd.isna(canteen_site["line_ministry"]))
+        self.assertIsNone(canteen_site["line_ministry"])
         self.assertTrue(canteen_site["declaration_donnees_2022"])
         self.assertFalse(canteen_site["declaration_donnees_2025"])
         self.assertTrue(canteen_site["active_on_ma_cantine"])
 
-        canteen_site_without_manager = etl.df[etl.df.id == self.canteen_site_without_manager.id].iloc[0]
+        canteen_site_without_manager = rows[self.canteen_site_without_manager.id]
         self.assertFalse(canteen_site_without_manager["active_on_ma_cantine"])
 
-        canteen_site_earlier = etl.df[etl.df.id == self.canteen_site_earlier.id].iloc[0]
+        canteen_site_earlier = rows[self.canteen_site_earlier.id]
         self.assertEqual(canteen_site_earlier["sector_list"], "Supérieur et Universitaire")
         self.assertEqual(canteen_site_earlier["line_ministry"], "Enseignement supérieur et Recherche")
         self.assertTrue(canteen_site_earlier["active_on_ma_cantine"])
 
-        canteen_satellite = etl.df[etl.df.id == self.canteen_satellite.id].iloc[0]
+        canteen_satellite = rows[self.canteen_satellite.id]
         self.assertEqual(canteen_satellite["groupe_id"], self.canteen_groupe.id)
 
     def test_canteen_load_dataset(self, mock):
         mock_post_validate_file_against_schema(mock)
-
-        test_cases = [
-            {
-                "name": " Load valid dataset",
-                "data": pd.DataFrame({"index": [0], "name": ["a valid name"]}),
-                "expected_length": 1,
-            },
-            {
-                "name": " Load valid dataset with special characters",
-                "data": pd.DataFrame({"index": [0], "name": ["a valid name with our csv sep ;"]}),
-                "expected_length": 1,
-            },
-        ]
+        schema = json.load(open("data/schemas/export_opendata/schema_cantines.json"))
+        schema_cols = [i["name"] for i in schema["fields"]]
+        # special characters: csv separators, quotes & line break
+        Canteen.objects.filter(id=self.canteen_site.id).update(name='a name, with "quotes" ; and a\nline break')
 
         etl = ETL_OPEN_DATA_CANTEEN()
         etl.dataset_name += "_test"  # Avoid interferring with other files
+        etl.extract_dataset()
+        etl.load_dataset()
 
-        for tc in test_cases:
-            etl.df = tc["data"]
+        with default_storage.open(f"open_data/{etl.dataset_name}.csv", "r") as csv_file:
+            csv_rows = list(csv.reader(csv_file))
+        self.assertEqual(csv_rows[0], schema_cols)
+        self.assertEqual(len(csv_rows), 1 + 4)
+        csv_canteen_site = next(row for row in csv_rows if row[0] == str(self.canteen_site.id))
+        self.assertEqual(csv_canteen_site[1], 'a name, with "quotes" ; and a\nline break')
+        self.assertEqual(csv_canteen_site[schema_cols.index("line_ministry")], "")  # None
+        self.assertEqual(csv_canteen_site[schema_cols.index("active_on_ma_cantine")], "True")
+
+        with default_storage.open(f"open_data/{etl.dataset_name}.xlsx", "rb") as xlsx_file:
+            xlsx_rows = list(openpyxl.load_workbook(xlsx_file).active.iter_rows(values_only=True))
+        self.assertEqual(list(xlsx_rows[0]), schema_cols)
+        self.assertEqual(len(xlsx_rows), 1 + 4)
+        xlsx_canteen_site = next(row for row in xlsx_rows if row[0] == self.canteen_site.id)
+        self.assertEqual(xlsx_canteen_site[1], 'a name, with "quotes" ; and a\nline break')
+        self.assertIsNone(xlsx_canteen_site[schema_cols.index("line_ministry")])
+        self.assertIs(xlsx_canteen_site[schema_cols.index("active_on_ma_cantine")], True)
+
+        # only the first rows are validated
+        self.assertTrue(default_storage.exists(f"open_data/{etl.dataset_name}_to_validate.csv"))
+
+        # Cleaning files
+        for file_suffix in [".csv", ".xlsx", "_to_validate.csv"]:
+            default_storage.delete(f"open_data/{etl.dataset_name}{file_suffix}")
+
+    def test_canteen_load_dataset_invalid(self, mock):
+        mock.post(VALIDATA_PROD_API_URL, json={"error": "invalid"}, status_code=200)
+
+        etl = ETL_OPEN_DATA_CANTEEN()
+        etl.dataset_name += "_test_invalid"  # Avoid interferring with other files
+        etl.extract_dataset()
+
+        with self.assertRaises(Exception):
             etl.load_dataset()
-            with default_storage.open(f"open_data/{etl.dataset_name}.csv", "r") as csv_file:
-                output_dataframe = pd.read_csv(csv_file, sep=";")
-            self.assertEqual(tc["expected_length"], len(output_dataframe))
-            self.assertTrue(default_storage.exists(f"open_data/{etl.dataset_name}.xlsx"))
-
-            # Cleaning files
-            for file_extension in ["csv", "xlsx"]:
-                default_storage.delete(f"open_data/{etl.dataset_name}.{file_extension}")
+        # the files are not exported
+        self.assertFalse(default_storage.exists(f"open_data/{etl.dataset_name}.csv"))
+        self.assertFalse(default_storage.exists(f"open_data/{etl.dataset_name}.xlsx"))
+        default_storage.delete(f"open_data/{etl.dataset_name}_to_validate.csv")
 
 
 @requests_mock.Mocker()
