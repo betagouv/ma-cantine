@@ -150,7 +150,7 @@ const claimCanteen = (canteen) => {
     :pagination-options="[minPagination, 100, 200]"
     :rows-per-page="minPagination"
     pagination-wrapper-class="ma-cantine--table-pagination fr-mt-4w"
-    class="ma-cantine--table-wrap ma-cantine--table-sort"
+    class="ma-cantine--table-wrap ma-cantine--table-sort fr-mb-0"
   >
     <template #header="{ label }">
       <AppRawHTML :html="label" />
