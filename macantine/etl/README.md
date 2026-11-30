@@ -28,7 +28,7 @@ Deux jeux de données sont publiés :
 
 Fonctionnement :
 
-1. **Extraction** : queryset + serializer (`CanteenOpenDataSerializer`, `DiagnosticTeledeclaredOpenDataSerializer`) dans un dataframe pandas
+1. **Extraction** : queryset + serializer (`CanteenOpenDataSerializer`, `DiagnosticTeledeclaredOpenDataSerializer`), lus par lots et écrits au fil de l'eau dans les fichiers (sans pandas)
 2. **Transformation** : les colonnes sont alignées sur le schéma du jeu de données (`data/schemas/export_opendata/`). Attention : une colonne absente du schéma n'est pas exportée
 3. **Validation** : le fichier est validé par [Validata](https://validata.fr) avec le schéma publié sur Github. S'il est invalide, il n'est pas publié
 4. **Chargement** : les fichiers CSV et XLSX sont stockés sur notre S3 (`open_data/`)
