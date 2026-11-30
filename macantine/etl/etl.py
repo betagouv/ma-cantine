@@ -63,6 +63,12 @@ class ETL(ABC):
                 na_rep="",
                 encoding="utf_8_sig",
             )
+        return self.validate_file(to_validate_path)
+
+    def validate_file(self, to_validate_path) -> bool:
+        """
+        Validates a file (already in the storage) against the schema using Validata API.
+        """
         with default_storage.open(to_validate_path, "rb") as file:
             validata_response = validata.validate_file_against_schema(file, self.schema_url)
         if "error" in validata_response:

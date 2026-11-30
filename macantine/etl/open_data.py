@@ -1,8 +1,15 @@
+import csv
 import json
+import os
+import shutil
+import tempfile
+import time
 from io import BytesIO
+from itertools import batched
 
 import pandas as pd
 from django.core.files.storage import default_storage
+from openpyxl import Workbook
 
 import macantine.etl.utils
 from common.api.datagouv import (
@@ -24,6 +31,10 @@ from common.api.decoupage_administratif import (
 )
 from macantine.etl import etl
 from macantine.etl.etl import logger
+
+CHUNK_SIZE = 1000
+ROWS_TO_VALIDATE = 1000  # same as ETL.is_valid
+XLSX_SHEET_NAME = "Sheet1"  # same as pandas
 
 
 class OPEN_DATA(etl.TRANSFORMER_LOADER):
@@ -135,7 +146,16 @@ class OPEN_DATA(etl.TRANSFORMER_LOADER):
             raise Exception(f"Erreur lors de l'export du dataset {self.dataset_name}") from e
 
 
-class ETL_OPEN_DATA_CANTEEN(etl.EXTRACTOR, OPEN_DATA):
+class ETL_OPEN_DATA_CANTEEN(etl.ETL):
+    """
+    The Canteen dataset for open data (data.gouv.fr), without pandas: the rows are streamed,
+    so the memory usage doesn't depend on the number of canteens.
+    * Extract & transform: read the canteens by chunks, format each row (schema columns & types),
+      and write it to temporary csv & xlsx files
+    * Load: validate the first rows (Validata), then copy the files to the storage & update data.gouv
+    The files are the same as the ones generated with pandas (see OPEN_DATA), except the xlsx header (not bold).
+    """
+
     def __init__(self):
         super().__init__()
         self.dataset_name = "registre_cantines"
@@ -144,10 +164,108 @@ class ETL_OPEN_DATA_CANTEEN(etl.EXTRACTOR, OPEN_DATA):
         self.schema_url = MA_CANTINE_DATAGOUV_CANTEEN_SCHEMA_URL
         self.columns = [field["name"] for field in self.schema["fields"]]
         self.view = CanteenOpenDataListView
+        self.row_count = 0
+        self.rows_to_validate = []
+        self.tmp_dir = None
+
+    def len_dataset(self):
+        return self.row_count
+
+    def get_dataset(self):
+        raise NotImplementedError("The rows are streamed to the files: see get_rows()")
+
+    def format_row(self, canteen: dict) -> dict:
+        """
+        Same rules as OPEN_DATA._clean_dataset: schema columns (missing ones are empty), integers & floats
+        """
+        row = {}
+        for field in self.schema["fields"]:
+            value = canteen.get(field["name"])
+            if value == "<NA>":
+                value = ""
+            elif value is not None and field["type"] == "integer":
+                value = int(value)
+            elif value is not None and field["type"] == "float":
+                value = round(value, 4)
+            row[field["name"]] = value
+        return row
+
+    def get_rows(self):
+        """
+        The formatted rows (dicts), read from the database by chunks
+        """
+        view = self.view()
+        serializer_class = view.get_serializer_class()
+        canteen_ids = set()
+        for chunk in batched(view.get_queryset().iterator(chunk_size=CHUNK_SIZE), CHUNK_SIZE):
+            for canteen in serializer_class(chunk, many=True).data:
+                # same as drop_duplicates(subset=["id"]) (pandas)
+                if canteen["id"] in canteen_ids:
+                    continue
+                canteen_ids.add(canteen["id"])
+                yield self.format_row(canteen)
+
+    def extract_dataset(self):
+        start = time.time()
+        self.row_count = 0
+        self.rows_to_validate = []
+        self.tmp_dir = tempfile.TemporaryDirectory()
+
+        workbook = Workbook(write_only=True)
+        worksheet = workbook.create_sheet(XLSX_SHEET_NAME)
+        worksheet.append(self.columns)
+        with open(self._tmp_path("csv"), "w", encoding="utf-8", newline="") as csv_file:
+            csv_writer = csv.writer(csv_file, lineterminator="\n")
+            csv_writer.writerow(self.columns)
+            for row in self.get_rows():
+                values = list(row.values())
+                csv_writer.writerow(values)
+                worksheet.append(values)
+                if len(self.rows_to_validate) < ROWS_TO_VALIDATE:
+                    self.rows_to_validate.append(values)
+                self.row_count += 1
+        workbook.save(self._tmp_path("xlsx"))
+
+        end = time.time()
+        logger.info(f"Time spent on {self.dataset_name} extraction: {end - start:.2f} seconds ({self.row_count} rows)")
 
     def transform_dataset(self):
-        logger.info("Canteens: Clean dataset...")
-        self._clean_dataset()
+        # the rows are formatted during the extraction (see format_row)
+        pass
+
+    def is_valid(self, filepath) -> bool:
+        """
+        Same as ETL.is_valid: only the first rows are sent to Validata
+        """
+        to_validate_path = f"{filepath}_to_validate.csv"
+        with default_storage.open(to_validate_path, "w") as file:
+            csv_writer = csv.writer(file, delimiter=";", lineterminator="\n")
+            csv_writer.writerow(self.columns)
+            csv_writer.writerows(self.rows_to_validate)
+        return self.validate_file(to_validate_path)
+
+    def load_dataset(self, datagouv=True):
+        filepath = f"open_data/{self.dataset_name}"
+        try:
+            if not self.is_valid(filepath):
+                logger.error(f"The dataset {self.dataset_name} is invalid and therefore will not be exported to s3")
+                raise Exception(f"Le dataset {self.dataset_name} est invalide et ne peut pas être exporté.")
+            try:
+                for extension in ["csv", "xlsx"]:
+                    with (
+                        open(self._tmp_path(extension), "rb") as tmp_file,
+                        default_storage.open(f"{filepath}.{extension}", "wb") as file,
+                    ):
+                        shutil.copyfileobj(tmp_file, file)
+                if datagouv:
+                    update_dataset_resources(self.datagouv_dataset_id)
+            except Exception as e:
+                raise Exception(f"Erreur lors de l'export du dataset {self.dataset_name}") from e
+        finally:
+            self.tmp_dir.cleanup()
+
+    def _tmp_path(self, extension):
+        return os.path.join(self.tmp_dir.name, f"{self.dataset_name}.{extension}")
 
 
 class ETL_OPEN_DATA_TELEDECLARATIONS(etl.EXTRACTOR, OPEN_DATA):
