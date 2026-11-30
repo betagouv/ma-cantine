@@ -8,7 +8,7 @@ const loading = ref(false)
 const error = ref(false)
 
 /* Send invitation */
-const label = ref("Inviter à rejoindre le groupe")
+const label = ref("Inviter à rejoindre mon groupe")
 const sendInvitation = () => {
   loading.value = true
   error.value = false

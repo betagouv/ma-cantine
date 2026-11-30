@@ -123,6 +123,7 @@ const tabTitles = [
     <CanteenModalSatelliteAdd
       :open="modalAddSatelliteOpened"
       :groupId="canteenInformations.id"
+      :groupName="canteenInformations.name"
       @close="modalAddSatelliteOpened = false" />
     <CanteenModalSatelliteRemove
       v-if="satelliteToRemove"
