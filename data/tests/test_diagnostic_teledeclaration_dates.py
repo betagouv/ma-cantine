@@ -1,10 +1,16 @@
+from datetime import datetime
+
 from django.test import TestCase, override_settings
 from freezegun import freeze_time
+
 from data.models.diagnostic_teledeclaration_dates import (
+    CAMPAIGN_DATE_FIELDS,
+    get_campaign_dates_config,
     is_in_correction,
     is_in_teledeclaration,
     is_in_teledeclaration_or_correction,
 )
+from data.models.diagnostic_teledeclaration_fields import TELEDECLARATION_YEARS
 
 
 class TestCampaignDates(TestCase):
@@ -137,3 +143,38 @@ class TestIsInCorrectionYearOverride(TestCase):
         with freeze_time("2022-08-01"):
             self.assertFalse(is_in_correction())
             self.assertFalse(is_in_correction(2021))
+
+
+class TestCampaignDatesConfig(TestCase):
+    def test_every_year_has_a_complete_config(self):
+        expected_keys = {
+            *CAMPAIGN_DATE_FIELDS,
+            "legifrance_url",
+            "rapport_parlement_url",
+            "teledeclaration_pdf_version",
+        }
+        for year in TELEDECLARATION_YEARS:
+            with self.subTest(year=year):
+                config = get_campaign_dates_config(year)
+                self.assertEqual(set(config), expected_keys)
+                self.assertIsInstance(config["teledeclaration_start_date"], datetime)
+                self.assertIsInstance(config["teledeclaration_end_date"], datetime)
+
+    def test_dates_are_converted_to_start_and_end_of_day(self):
+        config = get_campaign_dates_config(2024)
+        self.assertEqual(config["teledeclaration_start_date"].isoformat(), "2025-01-07T00:00:00+01:00")
+        self.assertEqual(config["teledeclaration_end_date"].isoformat(), "2025-04-06T23:59:59.999999+02:00")
+
+    @override_settings(
+        TELEDECLARATION_START_DATE_OVERRIDE="2020-01-01",
+        CORRECTION_END_DATE_OVERRIDE="2020-02-01",
+    )
+    def test_overrides_only_apply_to_the_latest_year(self):
+        latest_year = max(TELEDECLARATION_YEARS)
+        config = get_campaign_dates_config(latest_year)
+        self.assertEqual(config["teledeclaration_start_date"].isoformat(), "2020-01-01T00:00:00+01:00")
+        self.assertEqual(config["correction_end_date"].isoformat(), "2020-02-01T23:59:59.999999+01:00")
+
+        config = get_campaign_dates_config(latest_year - 1)
+        self.assertNotEqual(config["teledeclaration_start_date"].year, 2020)
+        self.assertNotEqual(config["correction_end_date"].year, 2020)
