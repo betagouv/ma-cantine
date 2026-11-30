@@ -4,7 +4,7 @@ import AppLinkRouter from "@/components/AppLinkRouter.vue"
 import AppSeparator from "@/components/AppSeparator.vue"
 import CanteenButtonClaim from "@/components/CanteenButtonClaim.vue"
 import CanteenButtonJoin from "@/components/CanteenButtonJoin.vue"
-import CanteenButtonLink from "@/components/CanteenButtonLink.vue"
+import CanteenButtonAddGroup from "@/components/CanteenButtonAddGroup.vue"
 import urlService from "@/services/urls"
 
 /* Props */
@@ -127,7 +127,7 @@ const linkedCanteensLabel = computed(() => {
       <DsfrBadge type="success" label="La cantine est dans le groupe" small />
     </div>
     <div v-else-if="status === 'add-satellite'" class="fr-mt-1w">
-      <CanteenButtonLink :satId="id" :groupId="groupId" @satelliteAdded="$emit('select')" />
+      <CanteenButtonAddGroup :satId="id" :groupId="groupId" @invitationSent="$emit('select')" />
     </div>
   </div>
 </template>

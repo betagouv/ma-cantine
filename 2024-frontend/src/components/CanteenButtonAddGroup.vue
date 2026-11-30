@@ -1,23 +1,23 @@
 <script setup>
 import { ref } from "vue"
-import canteensService from "@/services/canteens"
+import invitationsService from "@/services/invitations"
 
 const props = defineProps(["satId", "groupId"])
-const emit = defineEmits(["satelliteAdded"])
+const emit = defineEmits(["invitationSent"])
 const loading = ref(false)
 const error = ref(false)
 
-/* Add Satellite */
-const label = ref("Ajouter la cantine à mon groupe")
-const addSatellite = () => {
+/* Send invitation */
+const label = ref("Inviter à rejoindre le groupe")
+const sendInvitation = () => {
   loading.value = true
   error.value = false
-  label.value = "Ajout en cours..."
-  canteensService
-    .linkSatellite(props.groupId, props.satId)
+  label.value = "Envoi en cours..."
+  invitationsService
+    .createInvitation("ADD_SATELLITE", props.groupId, props.satId)
     .then((response) => {
       if (response.status === "error") displayError(response)
-      else emit("satelliteAdded")
+      else emit("invitationSent")
     })
     .catch(displayError)
 }
@@ -30,5 +30,5 @@ const displayError = (serverError) => {
 
 <template>
   <div v-if="error" class="fr-error-text">{{ error }}</div>
-  <DsfrButton v-else secondary :label="label" @click="addSatellite()" :disabled="loading" />
+  <DsfrButton v-else secondary :label="label" @click="sendInvitation()" :disabled="loading" />
 </template>
