@@ -4,7 +4,6 @@ import os
 from decimal import Decimal
 
 import openpyxl
-import pandas as pd
 import requests_mock
 from django.core.files.storage import default_storage
 from django.test import TestCase
@@ -143,16 +142,25 @@ class TeledeclarationETLOpenDataTest(TestCase):
     def setUpTestData(cls):
         ETLCommonSetUpTestData(cls, with_diagnostics=True)
 
+    def mock_geo_apis(self, mock):
+        mock_fetch_communes(mock)
+        mock_fetch_epcis(mock)
+        mock_get_pat_dataset_resource(mock)
+        mock_get_pat_csv(mock)
+
     def test_teledeclaration_extract(self, mock):
+        self.mock_geo_apis(mock)
+
         # 2022: 3 teledeclarations (1 groupe) (TODO after 1TD1Site: remove groupe and split data by satellite)
         etl_td_2022 = ETL_OPEN_DATA_TELEDECLARATIONS(2022)
+        rows_2022 = list(etl_td_2022.get_rows())
         etl_td_2022.extract_dataset()
 
         self.assertEqual(Diagnostic.objects.filter(year=2022).count(), 3)
         self.assertEqual(Diagnostic.objects.filter(year=2022).teledeclared().count(), 3)
         self.assertEqual(etl_td_2022.len_dataset(), 3)
         self.assertEqual(
-            etl_td_2022.df.iloc[0]["id"], self.canteen_site_earlier_diagnostic_2022.teledeclaration_id
+            rows_2022[0]["id"], self.canteen_site_earlier_diagnostic_2022.teledeclaration_id
         )  # Order by teledeclaration created date ascending
 
         # 2023: 2 teledeclarations (1 groupe, 1 is cancelled, 1 is hidden (armee))
@@ -180,32 +188,26 @@ class TeledeclarationETLOpenDataTest(TestCase):
         self.assertEqual(etl_td_2025.len_dataset(), 1)
 
     def test_teledeclaration_transform(self, mock):
-        mock_fetch_communes(mock)
-        mock_fetch_epcis(mock)
-        mock_get_pat_dataset_resource(mock)
-        mock_get_pat_csv(mock)
+        self.mock_geo_apis(mock)
 
         schema = json.load(open("data/schemas/export_opendata/schema_teledeclarations.json"))
         schema_cols = [i["name"] for i in schema["fields"]]
 
         etl_td_2024 = ETL_OPEN_DATA_TELEDECLARATIONS(2024)
-        etl_td_2024.extract_dataset()
-        etl_td_2024.transform_dataset()
+        rows = {row["canteen_id"]: row for row in etl_td_2024.get_rows()}
 
         # Check the schema matching
-        self.assertEqual(len(etl_td_2024.df.columns), len(schema_cols))
-        self.assertEqual(set(etl_td_2024.df.columns), set(schema_cols))
-        self.assertEqual(etl_td_2024.len_dataset(), 3)
+        for row in rows.values():
+            self.assertEqual(list(row.keys()), schema_cols)
+        self.assertEqual(len(rows), 3)
 
-        canteen_site_earlier_diagnostic_2024 = etl_td_2024.df[
-            etl_td_2024.df.canteen_id == self.canteen_site_earlier.id
-        ].iloc[0]
+        canteen_site_earlier_diagnostic_2024 = rows[self.canteen_site_earlier.id]
         self.assertEqual(canteen_site_earlier_diagnostic_2024["canteen_sector_list"], "Supérieur et Universitaire")
         self.assertEqual(
             canteen_site_earlier_diagnostic_2024["canteen_line_ministry"], "Enseignement supérieur et Recherche"
         )
 
-        canteen_site_diagnostic_2024 = etl_td_2024.df[etl_td_2024.df.canteen_id == self.canteen_site.id].iloc[0]
+        canteen_site_diagnostic_2024 = rows[self.canteen_site.id]
         self.assertEqual(canteen_site_diagnostic_2024["id"], self.canteen_site_diagnostic_2024.teledeclaration_id)
         self.assertEqual(canteen_site_diagnostic_2024["year"], 2024)
         self.assertEqual(canteen_site_diagnostic_2024["version"], str(TELEDECLARATION_CURRENT_VERSION))
@@ -229,9 +231,43 @@ class TeledeclarationETLOpenDataTest(TestCase):
         self.assertEqual(canteen_site_diagnostic_2024["canteen_region"], "84")
         self.assertEqual(canteen_site_diagnostic_2024["canteen_region_lib"], "Auvergne-Rhône-Alpes")
         self.assertEqual(canteen_site_diagnostic_2024["canteen_sector_list"], "Hôpitaux,Crèche")
-        self.assertTrue(pd.isna(canteen_site_diagnostic_2024["canteen_line_ministry"]))
+        self.assertIsNone(canteen_site_diagnostic_2024["canteen_line_ministry"])
         self.assertEqual(canteen_site_diagnostic_2024["teledeclaration_ratio_bio"], Decimal("0.4"))
         self.assertEqual(canteen_site_diagnostic_2024["teledeclaration_ratio_egalim_hors_bio"], Decimal("0.3"))
+
+    def test_teledeclaration_load_dataset(self, mock):
+        self.mock_geo_apis(mock)
+        mock_post_validate_file_against_schema(mock)
+        schema = json.load(open("data/schemas/export_opendata/schema_teledeclarations.json"))
+        schema_cols = [i["name"] for i in schema["fields"]]
+
+        for year, expected_row_count in [(2024, 3), (2021, 0)]:  # 2021: empty dataset
+            with self.subTest(year=year):
+                etl = ETL_OPEN_DATA_TELEDECLARATIONS(year)
+                etl.dataset_name += "_test"  # Avoid interferring with other files
+                etl.extract_dataset()
+                etl.load_dataset()
+
+                with default_storage.open(f"open_data/{etl.dataset_name}.csv", "r") as csv_file:
+                    csv_rows = list(csv.reader(csv_file))
+                self.assertEqual(csv_rows[0], schema_cols)
+                self.assertEqual(len(csv_rows), 1 + expected_row_count)
+
+                with default_storage.open(f"open_data/{etl.dataset_name}.xlsx", "rb") as xlsx_file:
+                    xlsx_rows = list(openpyxl.load_workbook(xlsx_file).active.iter_rows(values_only=True))
+                self.assertEqual(list(xlsx_rows[0]), schema_cols)
+                self.assertEqual(len(xlsx_rows), 1 + expected_row_count)
+
+                if expected_row_count:
+                    csv_td = next(
+                        row for row in csv_rows if row[0] == str(self.canteen_site_diagnostic_2024.teledeclaration_id)
+                    )
+                    self.assertEqual(csv_td[schema_cols.index("teledeclaration_ratio_bio")], "0.4000")
+                    self.assertEqual(csv_td[schema_cols.index("canteen_department_lib")], "Isère")
+
+                # Cleaning files
+                for file_suffix in [".csv", ".xlsx", "_to_validate.csv"]:
+                    default_storage.delete(f"open_data/{etl.dataset_name}{file_suffix}")
 
     @freeze_time(date_in_campaign(2022))
     def test_update_ressource(self, mock):
