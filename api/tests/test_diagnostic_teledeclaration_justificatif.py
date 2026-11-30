@@ -650,4 +650,4 @@ class DiagnosticTeledeclarationJustificatif2026Test(APITestCase):
 
         html = self._render(diagnostic)
 
-        self.assertIn("2 janvier 2027", html)
+        self.assertIn("14 janvier 2027", html)
