@@ -4,7 +4,6 @@ import { useRootStore } from "@/stores/root"
 import { formatDate, formatSiretOrSiren } from "@/utils"
 import canteensTableService from "@/services/canteensTable.js"
 import invitationsService from "@/services/invitations.js"
-import AppDropdownMenu from "@/components/AppDropdownMenu.vue"
 import AppRawHTML from "@/components/AppRawHTML.vue"
 
 /* Settings */
@@ -42,7 +41,7 @@ const tableHeaders = [
     headerAttrs: { class: "fr-col-2" },
   },
   {
-    key: "actions",
+    key: "cancel",
     label: "",
     headerAttrs: { class: "fr-col-2" },
   },
@@ -58,8 +57,8 @@ const tableRows = computed(() => {
         const id = canteen.id
         const creationDate = canteen.invitationCreationDate ? formatDate(canteen.invitationCreationDate, { year: "numeric", month: "2-digit", day: "2-digit" }) : ""
         const status = getStatusBadge(canteen.invitationStatus)
-        const actions = {
-          links: getDropdownLinks(canteen),
+        const cancel = {
+          canCancel: canteen.invitationStatus === "SENT",
           canteen,
         }
 
@@ -69,7 +68,7 @@ const tableRows = computed(() => {
           id,
           creationDate,
           status,
-          actions,
+          cancel,
         }
       })
 })
@@ -88,23 +87,7 @@ const getStatusBadge = (invitationStatus) => {
   }
 }
 
-/* Actions */
-const getDropdownLinks = (canteen) => {
-  const actions = []
-  // only pending invitations can be cancelled (the backend refuses the others)
-  if (canteen.invitationStatus === "SENT") {
-    actions.push({
-      label: "Annuler",
-      emitEvent: "cancelInvitation",
-    })
-  }
-  return actions
-}
-
-const clickAction = (emitEvent, canteen) => {
-  if (emitEvent === "cancelInvitation") cancelInvitation(canteen)
-}
-
+/* Cancel */
 const cancelInvitation = (canteen) => {
   invitationsService
     .cancelInvitation(canteen.invitationId)
@@ -153,9 +136,9 @@ const cancelInvitation = (canteen) => {
       <template v-else-if="colKey === 'status'">
         <DsfrBadge v-if="cell" :label="cell.label" :type="cell.type" small />
       </template>
-      <template v-else-if="colKey === 'actions'">
-        <div v-if="cell.links.length > 0" class="fr-grid-row fr-grid-row--right">
-          <AppDropdownMenu label="Actions" :links="cell.links" size="small" @click="(event) => clickAction(event, cell.canteen)" />
+      <template v-else-if="colKey === 'cancel'">
+        <div v-if="cell.canCancel" class="fr-grid-row fr-grid-row--right">
+          <DsfrButton tertiary label="Annuler" size="sm" @click="cancelInvitation(cell.canteen)" />
         </div>
       </template>
       <template v-else>
