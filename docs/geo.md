@@ -24,7 +24,8 @@ Le "pivot" est le champ `city_insee_code`. De là en découle, grâce aux APIs, 
 
 ### Recherche Entreprises
 
-Elle nous permet de récupérer, à partir d'un Siret, le code Insee d'une cantine. Mais aussi d'autres informations géographiques et administratives.
+* Cantines avec SIRET : elle nous permet de récupérer le code Insee de l'établissement (pré-rempli par le frontend à la création, ou récupéré par le signal `post_save` s'il manque), ainsi que son état administratif (`siret_etat_administratif`, `siret_inconnu`)
+* Cantines avec SIREN (sans SIRET) : elle ne fournit que le nom de l'unité légale. Ses données géographiques sont celles du siège, pas de la cantine : elles ne sont pas utilisées. La commune est choisie par l'utilisateur (via le code postal, API Découpage Administratif)
 
 Une partie de ces informations administratives est stockée dans le champ `recherche_entreprises_data` (voir la FAQ ci-dessous).
 
