@@ -426,7 +426,7 @@ psycopg2-binary==2.9.12
     #   ma-cantine
 ptyprocess==0.7.0 ; sys_platform != 'emscripten' and sys_platform != 'win32'
     # via pexpect
-pure-eval==0.2.3
+pure-eval==0.2.4
     # via stack-data
 py-serializable==2.1.0
     # via cyclonedx-python-lib
