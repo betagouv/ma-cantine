@@ -43,7 +43,7 @@ const tableHeaders = [
   },
   {
     key: "actions",
-    label: "Actions",
+    label: "<span class=\"fr-sr-only\">Actions</span>",
     headerAttrs: { class: "fr-col-2" },
   },
 ]
