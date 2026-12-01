@@ -23,11 +23,6 @@ const tableHeaders = [
     headerAttrs: { class: "fr-col-4" },
   },
   {
-    key: "status",
-    label: "Statut",
-    headerAttrs: { class: "fr-col-2" },
-  },
-  {
     key: "siretSiren",
     label: "SIRET / SIREN",
     headerAttrs: { class: "fr-col-3" },
@@ -36,6 +31,11 @@ const tableHeaders = [
     key: "id",
     label: "ID",
     headerAttrs: { class: "fr-col-1" },
+  },
+  {
+    key: "status",
+    label: "Statut",
+    headerAttrs: { class: "fr-col-2" },
   },
   {
     key: "actions",
