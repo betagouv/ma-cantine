@@ -19,7 +19,7 @@ const createGroupInvitation = (canteenId, satelliteId) => {
 }
 
 const getGroupInvitations = (canteenId) => {
-  return fetch(`/api/v1/invitations/?category=ADD_SATELLITE&creation_canteen=${canteenId}&direction=SENT`, {
+  return fetch(`/api/v1/invitations/?category=ADD_SATELLITE&creation_canteen=${canteenId}`, {
     method: "GET",
     headers: {
       "X-CSRFToken": window.CSRF_TOKEN || "",
