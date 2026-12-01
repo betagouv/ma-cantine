@@ -7,7 +7,7 @@ import canteenService from "@/services/canteens.js"
 import canteensTableService from "@/services/canteensTable.js"
 import GestionnaireGuides from "@/components/GestionnaireGuides.vue"
 import GestionnaireEmptyCanteen from "@/components/GestionnaireEmptyCanteen.vue"
-import CanteensTable from "@/components/CanteensTable.vue"
+import CanteensTableManagedByUser from "@/components/CanteensTableManagedByUser.vue"
 import CanteenModalExport from "@/components/CanteenModalExport.vue"
 import AppDropdownMenu from "@/components/AppDropdownMenu.vue"
 import AppLoader from "@/components/AppLoader.vue"
@@ -148,7 +148,7 @@ const tableIsEmpty = computed(() => {
         <span v-if="search && filterTeledeclaration"> et </span>
         <span v-if="filterTeledeclaration">un « bilan {{ filterTeledeclaration === '1' ? 'télédéclaré' : 'non télédéclaré' }} »</span>
       </p>
-      <CanteensTable v-else :canteens="canteensTable" />
+      <CanteensTableManagedByUser v-else :canteens="canteensTable" />
     </div>
   </section>
   <section class="ma-cantine--bg-blue fr-py-4w">
