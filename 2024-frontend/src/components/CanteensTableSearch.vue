@@ -1,13 +1,15 @@
 <script setup>
-import { computed, ref } from "vue"
+import { computed, ref, watch } from "vue"
 import canteensTableService from "@/services/canteensTable.js"
 
-const props = defineProps(["rows", "singular", "plural", "noResults"])
+const props = defineProps(["canteens"])
+const emit = defineEmits(["filter"])
 
 /* Search */
 const search = ref("")
 const isSearching = ref(false)
-const rowsDisplayed = computed(() => isSearching.value ? canteensTableService.searchCanteensBySiretOrSirenOrName(search.value, props.rows) : props.rows)
+const canteensDisplayed = computed(() => isSearching.value ? canteensTableService.searchCanteensBySiretOrSirenOrName(search.value, props.canteens) : props.canteens)
+watch(canteensDisplayed, (canteens) => emit("filter", canteens), { immediate: true })
 
 const updateSearch = () => {
   if (search.value.trim() === "") isSearching.value = false
@@ -19,16 +21,16 @@ const clickSearch = () => {
 
 /* Count sentence */
 const countSentence = computed(() => {
-  const count = rowsDisplayed.value.length
+  const count = canteensDisplayed.value.length
   const number = getPrettyCount(count)
   if (!isSearching.value) return number
   return `${number} pour la recherche « ${search.value} »`
 })
 
 const getPrettyCount = (count) => {
-  if (count === 0) return `${props.noResults} ${props.singular}`
-  else if (count === 1) return `1 ${props.singular}`
-  else return `${count} ${props.plural}`
+  if (count === 0) return "Aucune cantine"
+  else if (count === 1) return "1 cantine"
+  else return `${count} cantines`
 }
 </script>
 
@@ -48,5 +50,4 @@ const getPrettyCount = (count) => {
       />
     </div>
   </div>
-  <slot v-if="rowsDisplayed.length > 0" :rows="rowsDisplayed" />
 </template>

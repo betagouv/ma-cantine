@@ -7,8 +7,8 @@ import { useStoreTeledeclaration } from "@/stores/teledeclaration.js"
 import { useRootStore } from "@/stores/root"
 import canteenService from "@/services/canteens.js"
 import invitationsService from "@/services/invitations.js"
-import CanteensTable from "@/components/CanteensTable.vue"
 import GestionnaireSidebarTitle from "@/components/GestionnaireSidebarTitle.vue"
+import CanteensTableSearch from "@/components/CanteensTableSearch.vue"
 import CanteensTableSatellites from "@/components/CanteensTableSatellites.vue"
 import CanteensTableInvitations from "@/components/CanteensTableInvitations.vue"
 import CanteenModalSatelliteAdd from "@/components/CanteenModalSatelliteAdd.vue"
@@ -26,6 +26,7 @@ const satelliteToRemove = ref()
 
 /* Satellites  */
 const satellites = ref([])
+const satellitesDisplayed = ref([])
 
 const updateSatellites = () => {
   canteenService.fetchSatellites(canteenInformations.value.id).then((response) => {
@@ -42,6 +43,7 @@ const onSatellitesChanged = () => {
 
 /* Invited canteens */
 const invitedCanteens = ref([])
+const invitedCanteensDisplayed = ref([])
 
 const updateInvitedCanteens = () => {
   invitationsService.getGroupInvitations(canteenInformations.value.id).then((response) => {
@@ -85,34 +87,20 @@ const tabTitles = [
         Attention, vous pouvez modifier des cantines uniquement si vous êtes gestionnaire de ces cantines.
         Si ce n’est pas le cas : contactez le (ou les) gestionnaire(s) de la cantine concernée afin qu’il(s) vous invite(nt). Les cantines dont vous êtes gestionnaire sont soulignées et clicables.
       </DsfrAlert>
-        <CanteensTable
-          :rows="satellites"
-          singular="cantine"
-          plural="cantines"
-          no-results="Aucune"
-        >
-          <template #default="{ rows }">
-            <CanteensTableSatellites
-              :satellites="rows"
-              :groupe="canteenInformations"
-              @updateSatellites="onSatellitesChanged"
-              @showModalRemoveSatellite="showModalRemoveSatellite" />
-          </template>
-        </CanteensTable>
+        <CanteensTableSearch :canteens="satellites" @filter="(canteens) => satellitesDisplayed = canteens" />
+        <CanteensTableSatellites
+          v-if="satellitesDisplayed.length > 0"
+          :satellites="satellitesDisplayed"
+          :groupe="canteenInformations"
+          @updateSatellites="onSatellitesChanged"
+          @showModalRemoveSatellite="showModalRemoveSatellite" />
       </DsfrTabContent>
       <DsfrTabContent panel-id="panel-cantines-invitees" tab-id="tab-cantines-invitees">
-        <CanteensTable
-          :rows="invitedCanteens"
-          singular="cantine"
-          plural="cantines"
-          no-results="Aucune"
-        >
-          <template #default="{ rows }">
-            <CanteensTableInvitations
-              :canteens="rows"
-              @updateInvitations="updateInvitedCanteens" />
-          </template>
-        </CanteensTable>
+        <CanteensTableSearch :canteens="invitedCanteens" @filter="(canteens) => invitedCanteensDisplayed = canteens" />
+        <CanteensTableInvitations
+          v-if="invitedCanteensDisplayed.length > 0"
+          :canteens="invitedCanteensDisplayed"
+          @updateInvitations="updateInvitedCanteens" />
       </DsfrTabContent>
     </DsfrTabs>
     <CanteenModalSatelliteAdd
