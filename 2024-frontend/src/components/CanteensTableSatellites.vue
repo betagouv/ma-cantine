@@ -74,7 +74,7 @@ const getDropdownLinks = (sat) => {
   switch (true) {
     case sat.isManagedByUser:
       actions.push({
-        label: "Modifier la cantine",
+        label: "Modifier",
         to: { name: 'GestionnaireCantineRestaurantModifier', params: { canteenUrlComponent: sat.isManagedByUser ? urlService.getCanteenUrl(sat) : "" } },
       })
       break

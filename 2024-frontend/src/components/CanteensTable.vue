@@ -80,7 +80,7 @@ const getDropdownLinks = (canteen) => {
   const canteenIsGroupe = canteen.productionType === "groupe"
   const links = [
     {
-      label: canteenIsGroupe ? "Modifier le groupe" : "Modifier la cantine",
+      label: "Modifier l'établissement",
       to: { name: canteenIsGroupe ? "GestionnaireCantineGroupeModifier" : "GestionnaireCantineRestaurantModifier", params: { canteenUrlComponent: canteenUrlComponent } },
     },
     {
