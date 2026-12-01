@@ -23,13 +23,9 @@ class CampaignDatesTest(TestCase):
         self.assertEqual(is_in_correction(year), in_correction)
 
     def test_date_before_campaign(self):
-        for year in [2023, 2024, 2025]:
+        for year in [2023, 2024, 2025, 2026]:
             with self.subTest(year=year), freeze_time(date_before_campaign(year)):
                 self.assert_campaign_state(year, False, False)
-
-    def test_date_before_campaign_starting_on_january_first(self):
-        with self.assertRaises(AssertionError):
-            date_before_campaign(2026)
 
     def test_date_in_campaign(self):
         for year in CAMPAIGN_DATES:

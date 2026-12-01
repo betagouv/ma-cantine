@@ -61,11 +61,10 @@ CAMPAIGN_DATES = {
         "rapport_parlement_url": None,
         "teledeclaration_pdf_version": "justificatif_2023",
     },
-    # NOTE: dates approximates ! on en a besoin pour les tests.
     2026: {
         "teledeclaration_start_date": (
             convert_date_string_to_datetime(settings.TELEDECLARATION_START_DATE_OVERRIDE)
-            or datetime(2027, 1, 1, 0, 0, 0, 0, tzinfo=zoneinfo.ZoneInfo("Europe/Paris"))
+            or datetime(2027, 1, 13, 0, 0, 0, 0, tzinfo=zoneinfo.ZoneInfo("Europe/Paris"))
         ),
         "teledeclaration_end_date": (
             convert_date_string_to_datetime(settings.TELEDECLARATION_END_DATE_OVERRIDE, "end")
@@ -73,7 +72,7 @@ CAMPAIGN_DATES = {
         ),
         "correction_start_date": convert_date_string_to_datetime(settings.CORRECTION_START_DATE_OVERRIDE) or None,
         "correction_end_date": convert_date_string_to_datetime(settings.CORRECTION_END_DATE_OVERRIDE, "end") or None,
-        "legifrance_url": None,
+        "legifrance_url": "https://www.legifrance.gouv.fr/loda/id/JORFTEXT000055013395/2026-10-26",
         "rapport_parlement_url": None,
         "teledeclaration_pdf_version": "justificatif_2026",
     },
