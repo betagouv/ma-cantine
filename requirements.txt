@@ -430,7 +430,7 @@ pure-eval==0.2.3
     # via stack-data
 py-serializable==2.1.0
     # via cyclonedx-python-lib
-pycparser==3.0 ; implementation_name != 'PyPy' and platform_python_implementation != 'PyPy'
+pycparser==3.12 ; implementation_name != 'PyPy' and platform_python_implementation != 'PyPy'
     # via cffi
 pydantic==2.14.4
     # via
