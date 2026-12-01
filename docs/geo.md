@@ -59,12 +59,16 @@ On stocke actuellement en dur la liste des départements et des régions ([data/
 * Pour éviter de devoir stocker l'ensemble des données et faire des mapping à la volée
 * Pour avoir les même données disponibles partout (App, Admin, Metabase, Open Data)
 
-### Pourquoi stocker les départements et les régions, mais pas les communes et les epcis ?
+### Pourquoi stocker la liste des départements et des régions, mais pas celle des communes, des EPCI et des PAT ?
 
-* Choix historique
-* Parce que ça ne change pas souvent
-* Pas besoin d'appel API pour récupérer le libellé
-* Il y a un mapping entre départements et régions
+Côté backend, les départements & régions sont stockés en dur ([data/models/geo.py](../data/models/geo.py)), alors que les communes & EPCI viennent de l'API Découpage Administratif, et les PAT du jeu de données Data Gouv (avec du cache).
+
+* Taille : une centaine de départements & une vingtaine de régions, contre ~35 000 communes, ~1 250 EPCI & ~450 PAT
+* Fréquence de MAJ : les départements & régions ne changent (quasiment) jamais, contre une MAJ annuelle des communes & EPCI (fusions de communes, périmètres des EPCI) et semestrielle des PAT
+* Logique métier : les départements & régions servent de `choices` aux champs du modèle (validation), et le code s'appuie sur certaines valeurs (groupes EGalim des régions d'outre-mer, filtres des statistiques, mapping entre départements et régions). Aucune logique ne dépend d'une commune, d'un EPCI ou d'un PAT en particulier
+* Pas besoin d'appel API pour récupérer les libellés des départements & régions
+
+À noter : les cantines stockent leurs propres valeurs (`city`, `epci`, `pat_list`, avec leurs libellés), et le frontend stocke toutes les listes en JSON (`2024-frontend/src/data/`, voir les MAJ ci-dessous).
 
 ### Pourquoi on utilise du cache ?
 
