@@ -80,7 +80,7 @@ const canteenSentence = computed(() => {
 
 const canteensTable = computed(() => {
   let canteensToDisplay = [...allCanteens.value]
-  if (search.value) canteensToDisplay = canteensTableService.searchCanteensBySiretOrSirenOrName(search.value, canteensToDisplay)
+  if (search.value) canteensToDisplay = canteensTableService.searchCanteens(search.value, canteensToDisplay, { searchById: false })
   if (filterTeledeclaration.value) {
     const teledeclarationFilterValue = filterTeledeclaration.value === '1'
     canteensToDisplay = canteensTableService.filterCanteensByTeledeclaration(teledeclarationFilterValue, canteensToDisplay)

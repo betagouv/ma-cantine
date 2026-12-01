@@ -8,7 +8,7 @@ const emit = defineEmits(["filter"])
 /* Search */
 const search = ref("")
 const isSearching = ref(false)
-const canteensDisplayed = computed(() => isSearching.value ? canteensTableService.searchCanteensBySiretOrSirenOrName(search.value, props.canteens) : props.canteens)
+const canteensDisplayed = computed(() => isSearching.value ? canteensTableService.searchCanteens(search.value, props.canteens) : props.canteens)
 watch(canteensDisplayed, (canteens) => emit("filter", canteens), { immediate: true })
 
 const updateSearch = () => {
@@ -36,15 +36,15 @@ const getPrettyCount = (count) => {
 
 <template>
   <div class="fr-grid-row fr-mb-2w fr-grid-row--middle">
-    <div class="fr-col-12 fr-col-md-6">
+    <div class="fr-col-12 fr-col-md-5">
       <p class="fr-mb-md-0">{{ countSentence }}</p>
     </div>
-    <div class="fr-col-12 fr-col-md-6">
+    <div class="fr-col-12 fr-col-md-7">
       <DsfrSearchBar
         v-model="search"
         label="Rechercher"
         button-text="Rechercher"
-        placeholder="Rechercher par le nom, siret ou siren de l'établissement"
+        placeholder="Rechercher par le nom, ID, siret ou siren de la cantine"
         @update:modelValue="updateSearch"
         @search="clickSearch"
       />
