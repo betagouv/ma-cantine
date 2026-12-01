@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from "vue"
-import { formatSiretOrSiren } from "@/utils"
+import { formatDate, formatSiretOrSiren } from "@/utils"
 import canteensTableService from "@/services/canteensTable.js"
 import urlService from "@/services/urls.js"
 import AppDropdownMenu from "@/components/AppDropdownMenu.vue"
@@ -16,12 +16,7 @@ const tableHeaders = [
   {
     key: "name",
     label: "Nom",
-    headerAttrs: { class: "fr-col-4" },
-  },
-  {
-    key: "status",
-    label: "Statut",
-    headerAttrs: { class: "fr-col-2" },
+    headerAttrs: { class: "fr-col-3" },
   },
   {
     key: "siretSiren",
@@ -32,6 +27,16 @@ const tableHeaders = [
     key: "id",
     label: "ID",
     headerAttrs: { class: "fr-col-1" },
+  },
+  {
+    key: "creationDate",
+    label: "Envoyée le",
+    headerAttrs: { class: "fr-col-1" },
+  },
+  {
+    key: "status",
+    label: "Statut",
+    headerAttrs: { class: "fr-col-2" },
   },
   {
     key: "actions",
@@ -48,6 +53,7 @@ const tableRows = computed(() => {
         const canteenSiretOrSiren = canteensTableService.getSiretOrSirenInfos(canteen)
         const siretSiren = formatSiretOrSiren(canteenSiretOrSiren)
         const id = canteen.id
+        const creationDate = canteen.invitationCreationDate ? formatDate(canteen.invitationCreationDate, { year: "numeric", month: "2-digit", day: "2-digit" }) : ""
         const status = getStatusBadge(canteen.invitationStatus)
         const actions = {
           links: getDropdownLinks(canteen),
@@ -57,6 +63,7 @@ const tableRows = computed(() => {
           name,
           siretSiren,
           id,
+          creationDate,
           status,
           actions,
         }

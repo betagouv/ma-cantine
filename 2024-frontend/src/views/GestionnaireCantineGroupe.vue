@@ -55,6 +55,7 @@ const updateInvitedCanteens = () => {
       .map((invitation) => ({
         ...invitation.invitedCanteen,
         invitationStatus: invitation.status,
+        invitationCreationDate: invitation.creationDate,
         isManagedByUser: rootStore.canteenPreviews.some((canteen) => canteen.id === invitation.invitedCanteen.id),
       }))
   })
