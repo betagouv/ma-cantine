@@ -150,9 +150,9 @@ CSV_PURCHASE_CHUNK_LINES= Optionnel - Définit le nombre de lignes dans chaque c
 
 ### Dates des campagnes
 
-Elles sont définies dans le fichier `macantine.utils.CAMPAIGN_DATES`.
+Elles sont définies dans les fichiers `teledeclaration/<année>/campagne.json` (chargés dans `CAMPAIGN_DATES`, dans [data/models/diagnostic_teledeclaration_dates.py](../data/models/diagnostic_teledeclaration_dates.py)).
 
-Il est possible de les overrider (pour l'année en cours) grâce aux variables d'environment suivantes :
+Il est possible de les overrider (pour la dernière année) grâce aux variables d'environment suivantes :
 ```
 TELEDECLARATION_START_DATE_OVERRIDE= Optionnel (exemple : `2025-01-07`)
 TELEDECLARATION_END_DATE_OVERRIDE= Optionnel

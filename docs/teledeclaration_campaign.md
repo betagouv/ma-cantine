@@ -2,8 +2,7 @@
 
 ## Avant la campagne
 
-* ajouter les dates dans [models/diagnostic_teledeclaration_dates.py](../data/models/diagnostic_teledeclaration_dates.py)
-* créer le dossier et les fichiers pour l'année dans `teledeclaration/<année>`
+* créer le dossier et les fichiers pour l'année dans `teledeclaration/<année>` : `champs.json` et `campagne.json` (dates de la campagne, lien Légifrance, version du justificatif PDF)
 * modifier l'année du fichier de configuration importé dans [services/tunnelTeledeclaration.js](../2024-frontend/src/services/tunnelTeledeclaration.js)
 * ajouter l'année dans `TELEDECLARATION_YEARS` dans [models/diagnostic_teledeclaration_fields.py](../data/models/diagnostic_teledeclaration_fields.py)
 * ajouter les groupes de champs dans [models/diagnostic_teledeclaration_field_groups.py](../data/models/diagnostic_teledeclaration_field_groups.py)

@@ -101,7 +101,7 @@ cd 2024-frontend && npm run dev  # Port 5173
 **Common Pitfalls:**
 - Don't run `python -m pip` directly (use `uv` instead)
 - Node version: Use LTS
-- Campaign dates hardcoded in `macantine.utils.CAMPAIGN_DATES`; use env overrides for testing
+- Campaign dates in `teledeclaration/<year>/campagne.json` (loaded into `CAMPAIGN_DATES`, `data/models/diagnostic_teledeclaration_dates.py`); use env overrides (latest year) for testing
 - Remember 2 frontends run simultaneously on different ports; access app via Django port (8000)
 
 ## Testing & Validation
