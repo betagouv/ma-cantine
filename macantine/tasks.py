@@ -167,6 +167,26 @@ def fill_missing_canteen_geo_fields_from_insee_code(canteen, communes_details, e
     return updated_fields
 
 
+def overwrite_canteen_pat_fields_from_insee_code(canteen, pat_mapping):
+    """
+    Update the canteen's PAT fields to match the PAT dataset, using its city_insee_code
+    - existing values are overwritten (replaced, or cleared if the commune doesn't belong to a PAT anymore)
+    - in memory only: the caller is responsible for saving the canteen
+    Input: mapping from map_pat_list_to_communes_insee_code()
+    Output: list of the updated field names (empty if nothing was updated)
+    """
+    updated_fields = []
+    expected_pat_list = fetch_commune_pat_list(canteen.city_insee_code, pat_mapping, "id") or []
+    expected_pat_lib_list = fetch_commune_pat_list(canteen.city_insee_code, pat_mapping, "lib") or []
+    if canteen.pat_list != expected_pat_list:
+        canteen.pat_list = expected_pat_list
+        updated_fields.append("pat_list")
+    if canteen.pat_lib_list != expected_pat_lib_list:
+        canteen.pat_lib_list = expected_pat_lib_list
+        updated_fields.append("pat_lib_list")
+    return updated_fields
+
+
 @app.task()
 def delete_old_historical_records():
     """
