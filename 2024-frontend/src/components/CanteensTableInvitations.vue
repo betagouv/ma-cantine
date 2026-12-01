@@ -1,14 +1,17 @@
 <script setup>
 import { computed } from "vue"
+import { useRootStore } from "@/stores/root"
 import { formatDate, formatSiretOrSiren } from "@/utils"
 import canteensTableService from "@/services/canteensTable.js"
-import urlService from "@/services/urls.js"
+import invitationsService from "@/services/invitations.js"
 import AppDropdownMenu from "@/components/AppDropdownMenu.vue"
 import AppRawHTML from "@/components/AppRawHTML.vue"
 
 /* Settings */
 const minPagination = 50
 const props = defineProps(["canteens"])
+const emit = defineEmits(["updateInvitations"])
+const store = useRootStore()
 const showPagination = computed(() => props.canteens.length > minPagination)
 
 /* Table */
@@ -57,6 +60,7 @@ const tableRows = computed(() => {
         const status = getStatusBadge(canteen.invitationStatus)
         const actions = {
           links: getDropdownLinks(canteen),
+          canteen,
         }
 
         return {
@@ -87,13 +91,32 @@ const getStatusBadge = (invitationStatus) => {
 /* Actions */
 const getDropdownLinks = (canteen) => {
   const actions = []
-  if (canteen.isManagedByUser) {
+  // only pending invitations can be cancelled (the backend refuses the others)
+  if (canteen.invitationStatus === "SENT") {
     actions.push({
-      label: "Modifier la cantine",
-      to: { name: "GestionnaireCantineRestaurantModifier", params: { canteenUrlComponent: urlService.getCanteenUrl(canteen) } },
+      label: "Annuler",
+      emitEvent: "cancelInvitation",
     })
   }
   return actions
+}
+
+const clickAction = (emitEvent, canteen) => {
+  if (emitEvent === "cancelInvitation") cancelInvitation(canteen)
+}
+
+const cancelInvitation = (canteen) => {
+  invitationsService
+    .cancelInvitation(canteen.invitationId)
+    .then((response) => {
+      if (response.status === "error") return store.notifyServerError(response)
+      store.notify({
+        title: "Invitation annulée",
+        message: `L'invitation envoyée à la cantine ${canteen.name} a été annulée.`,
+        status: "success",
+      })
+      emit("updateInvitations")
+    })
 }
 </script>
 
@@ -132,7 +155,7 @@ const getDropdownLinks = (canteen) => {
       </template>
       <template v-else-if="colKey === 'actions'">
         <div v-if="cell.links.length > 0" class="fr-grid-row fr-grid-row--right">
-          <AppDropdownMenu label="Actions" :links="cell.links" size="small" />
+          <AppDropdownMenu label="Actions" :links="cell.links" size="small" @click="(event) => clickAction(event, cell.canteen)" />
         </div>
       </template>
       <template v-else>
