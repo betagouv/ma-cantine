@@ -10,6 +10,20 @@ models:
       Metabase 964. Les chaînes vides sont remplacées par null sur toutes les colonnes texte
       où les données en contenaient (relevé du 05/10/2026).
       Les tests de ce mart ne tournent qu'en dev : la tâche de nuit lance `dbt run`, pas `dbt test`.
+    tests:
+      - dbt_utils.expression_is_true:
+          expression: "(recherche_entreprises_statut is null) = (recherche_entreprises_source is null)"
+      - dbt_utils.expression_is_true:
+          expression: >
+            coalesce(recherche_entreprises_source, '') = 'siret'
+            or (etablissement_ferme is null and etablissement_naf is null
+                and etablissement_adresse is null and etablissement_latitude is null
+                and etablissement_longitude is null)
+      - dbt_utils.expression_is_true:
+          expression: >
+            coalesce(recherche_entreprises_statut, '') = 'ok'
+            or (organisme_cesse is null and organisme_nature_juridique is null
+                and etablissement_ferme is null)
     columns:
       - name: id
         description: Identifiant unique de la cantine. = `id` dans le RNC.
@@ -156,6 +170,69 @@ models:
         description: Date de dernière modification de la cantine. = `modification_date` dans le RNC.
       - name: creation_source
         description: Canal de création de la cantine (application, API, import…).
+      - name: recherche_entreprises_statut
+        description: >
+          Résultat de la recherche du SIRET (à défaut du SIREN) dans l'API Recherche Entreprises :
+          ok (trouvé) ou not_found (inconnu de l'INSEE). Vide si jamais récupéré (cantine sans
+          SIRET ni SIREN, ou créée depuis le dernier passage de la commande) ou si le SIRET / SIREN
+          a changé depuis. Données remplies à la main par les devs
+          (`canteen_update_recherche_entreprises_data_using_siret_or_siren`), pas en temps réel.
+          Absent du RNC.
+        tests:
+          - accepted_values:
+              values: ['ok', 'not_found']
+      - name: recherche_entreprises_source
+        description: >
+          Identifiant interrogé : siret, ou siren pour une cantine sans SIRET (les groupes
+          notamment). Avec siren, les colonnes etablissement_* sont vides.
+        tests:
+          - accepted_values:
+              values: ['siret', 'siren']
+      - name: recherche_entreprises_date
+        description: >
+          Date et heure (UTC) de la récupération. Les fermetures postérieures ne sont visibles
+          qu'après un nouveau passage de la commande.
+      - name: etablissement_ferme
+        description: >
+          Vrai si l'établissement (le SIRET de la cantine) est fermé à l'INSEE (état « F »), faux
+          s'il est actif (« A »). Vide pour une cantine qui n'a qu'un SIREN : impossible alors de
+          savoir si la cantine est fermée. Ne pas confondre avec organisme_cesse.
+      - name: etablissement_date_fermeture
+        description: Date de fermeture de l'établissement, si l'INSEE la connaît.
+      - name: etablissement_naf
+        description: >
+          Code NAF (rév. 2) de l'établissement, par exemple 56.29B (autres services de
+          restauration) ou 85.20Z (enseignement primaire). Plus précis que organisme_naf.
+          Code seulement, libellés dans la nomenclature INSEE.
+      - name: etablissement_adresse
+        description: >
+          Adresse de l'établissement selon l'INSEE. Vide si l'INSEE la masque (diffusion
+          restreinte) ou si la donnée a été récupérée avant le 25/11/2026 (champ ajouté ensuite).
+      - name: etablissement_latitude
+        description: Latitude de l'établissement selon l'INSEE (mêmes cas de vide que l'adresse).
+      - name: etablissement_longitude
+        description: Longitude de l'établissement selon l'INSEE (mêmes cas de vide que l'adresse).
+      - name: organisme_cesse
+        description: >
+          Vrai si l'unité légale (le SIREN, l'organisme gestionnaire) a cessé son activité à
+          l'INSEE (état « C »), faux si elle est active (« A »). Renseigné pour les cantines avec
+          SIRET comme pour celles qui n'ont qu'un SIREN. Ne pas confondre avec etablissement_ferme.
+      - name: organisme_date_fermeture
+        description: Date de cessation de l'unité légale, si l'INSEE la connaît.
+      - name: organisme_nature_juridique
+        description: >
+          Catégorie juridique INSEE de l'unité légale (4 chiffres), par exemple 7210 (commune).
+          Code seulement, libellés dans la nomenclature INSEE.
+      - name: organisme_public
+        description: >
+          Vrai si la catégorie juridique commence par 4 (personne morale de droit public soumise
+          au droit commercial) ou 7 (personne morale et organisme soumis au droit administratif).
+          Vide si la catégorie est inconnue. Donnée INSEE, à distinguer de modele_economique,
+          déclaré par la cantine.
+      - name: organisme_naf
+        description: >
+          Code NAF (rév. 2) de l'unité légale, souvent 84.11Z (administration publique générale)
+          pour une commune : moins parlant que etablissement_naf.
 
   - name: mart_teledeclarations
     description: >
