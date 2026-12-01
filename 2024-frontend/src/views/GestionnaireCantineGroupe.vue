@@ -147,7 +147,6 @@ const tabTitles = [
           v-if="satellitesDisplayed.length > 0"
           :satellites="satellitesDisplayed"
           :groupe="canteenInformations"
-          @updateSatellites="onSatellitesChanged"
           @showModalRemoveSatellite="showModalRemoveSatellite" />
       </DsfrTabContent>
       <DsfrTabContent panel-id="panel-cantines-invitees" tab-id="tab-cantines-invitees">

@@ -1,18 +1,14 @@
 <script setup>
 import { computed } from "vue"
-import { useRootStore } from "@/stores/root"
 import { formatSiretOrSiren } from "@/utils"
-import managersService from "@/services/managers.js"
 import canteensTableService from "@/services/canteensTable.js"
-import urlService from "@/services/urls.js"
 import AppDropdownMenu from "@/components/AppDropdownMenu.vue"
 import AppRawHTML from "@/components/AppRawHTML.vue"
 
 /* Settings */
 const minPagination = 50
 const props = defineProps(["satellites", "groupe"])
-const emit = defineEmits(["showModalRemoveSatellite", "updateSatellites"])
-const store = useRootStore()
+const emit = defineEmits(["showModalRemoveSatellite"])
 const showPagination = computed(() => props.satellites.length > minPagination)
 
 /* Table */
@@ -54,7 +50,7 @@ const tableRows = computed(() => {
         const id = sat.id
         const status = sat.isClean ? "" : "À corriger"
         const actions =  {
-          links: getDropdownLinks(sat),
+          links: getDropdownLinks(),
           canteen: sat,
         }
 
@@ -69,73 +65,17 @@ const tableRows = computed(() => {
 })
 
 /* Actions */
-const getDropdownLinks = (sat) => {
-  const actions = []
-  switch (true) {
-    case sat.isManagedByUser:
-      actions.push({
-        label: "Modifier",
-        to: { name: 'GestionnaireCantineRestaurantModifier', params: { canteenUrlComponent: sat.isManagedByUser ? urlService.getCanteenUrl(sat) : "" } },
-      })
-      break
-    case sat.canBeClaimed:
-      actions.push({
-        label: "Revendiquer la cantine",
-        emitEvent: 'claimCanteen',
-      })
-      break
-    case !sat.isManagedByUser && !sat.canBeClaimed:
-      actions.push({
-        label: "Demander à rejoindre",
-        emitEvent: 'joinCanteen',
-      })
-      break
-  }
-
-  actions.push({
-    label: "Retirer du groupe",
-    emitEvent: 'showModalRemoveSatellite',
-  })
-
-  return actions
+const getDropdownLinks = () => {
+  return [
+    {
+      label: "Retirer du groupe",
+      emitEvent: "showModalRemoveSatellite",
+    },
+  ]
 }
 
 const clickAction = (emitEvent, canteen) => {
-  if (emitEvent === 'joinCanteen') joinCanteen(canteen)
-  else if (emitEvent === 'claimCanteen') claimCanteen(canteen)
-  else if (emitEvent === 'showModalRemoveSatellite') emit('showModalRemoveSatellite', canteen)
-}
-
-const joinCanteen = (canteen) => {
-  const userInfos = {
-    email: store.loggedUser.email,
-    name: `${store.loggedUser.firstName} ${store.loggedUser.lastName}`,
-  }
-  managersService
-    .teamJoinRequest(canteen.id, userInfos)
-    .then(() => {
-      store.notify({
-        title: "Demande envoyée",
-        message: `Nous avons contacté l'équipe de la cantine ${canteen.name}. Ces derniers reviendront vers vous pour accepter ou non votre demande.`,
-      })
-    })
-    .catch(store.notifyServerError)
-}
-
-/* Claim a canteen */
-const claimCanteen = (canteen) => {
-  managersService
-    .claimCanteen(canteen.id)
-    .then((response) => {
-      if (response.id) {
-        store.notify({
-          title: "Cantine revendiquée",
-          message: `Vous êtes maintenant gestionnaire de la cantine ${canteen.name}.`,
-        })
-        emit('updateSatellites')
-      } else store.notifyServerError(response)
-    })
-    .catch(store.notifyServerError)
+  if (emitEvent === "showModalRemoveSatellite") emit("showModalRemoveSatellite", canteen)
 }
 </script>
 
