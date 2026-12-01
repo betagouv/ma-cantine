@@ -1,6 +1,5 @@
 <script setup>
 import { computed, ref } from "vue"
-import { storeToRefs } from "pinia"
 import { useRoute } from "vue-router"
 import { useStoreTeledeclaration } from "@/stores/teledeclaration"
 import { formatSiretOrSiren } from "@/utils"
@@ -10,18 +9,11 @@ import tunnelTeledeclarationService from "@/services/tunnelTeledeclaration"
 /* Settings */
 const minPagination = 50
 const teledeclarationStore = useStoreTeledeclaration()
-const { groupeCanteensMealCount } = storeToRefs(teledeclarationStore)
-const showPagination = computed(() => groupeCanteensMealCount.value.length > minPagination)
+const props = defineProps(["canteens"])
+const showPagination = computed(() => props.canteens.length > minPagination)
 const errors = ref({})
 const route = useRoute()
 const displayedErrors = computed(() => teledeclarationStore.getDisplayedErrors(route.meta))
-
-/* Total */
-const canteenSentence = computed(() => {
-  const count = groupeCanteensMealCount.value.length
-  if (count <= 1) return `${count} cantine`
-  return `${count} cantines`
-})
 
 /* Table */
 const tableHeaders = [
@@ -53,7 +45,7 @@ const tableHeaders = [
 ]
 
 const tableRows = computed(() => {
-  return groupeCanteensMealCount.value.map((canteen) => {
+  return props.canteens.map((canteen) => {
     const canteenSiretOrSiren = canteensTableService.getSiretOrSirenInfos(canteen)
     const error = errors.value[canteen.id] || tunnelTeledeclarationService.getGroupeCanteenMealCountError(canteen, displayedErrors.value)
     return {
@@ -80,7 +72,6 @@ const updateMealCount = async (id, value) => {
 </script>
 
 <template>
-  <p class="fr-mb-0 fr-text--lead">{{ canteenSentence }}</p>
   <DsfrDataTable
     title="Répartition des couverts annuels entre mes cantines"
     no-caption
