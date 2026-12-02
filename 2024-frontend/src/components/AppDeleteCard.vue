@@ -4,7 +4,7 @@ const emit = defineEmits(["click"])
 </script>
 
 <template>
-  <div class="fr-container fr-background-alt--red-marianne fr-p-4w">
+  <div class="fr-background-alt--red-marianne fr-p-4w">
     <h3 class="fr-h6 fr-text-default--error fr-mb-2w">
       <span v-if="icon" :class="icon"></span>
       {{ title }}
