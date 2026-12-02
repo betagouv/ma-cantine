@@ -73,7 +73,7 @@ On stock actuellement en dure la liste des départements ([data/department_choic
 
 ### Comment compléter les données géographiques manquantes ?
 
-Lancer la commande `python manage.py canteen_fill_missing_geo_data_using_city_insee_code` ("apply") : elle remplit les champs vides des cantines ayant un `city_insee_code`, sans écraser les valeurs existantes.
+Lancer la commande `python manage.py canteen_update_geo_data_using_city_insee_code` ("apply") : elle remplit les champs vides des cantines ayant un `city_insee_code`, sans écraser les valeurs existantes.
 
 ### Comment remplir le champ `recherche_entreprises_data` ?
 
@@ -97,4 +97,4 @@ voir [common/api/datagouv.py](../common/api/datagouv.py)
 
 * mettre à jour le fichier source
 * reset le cache (`cache.clear()`)
-* lancer la commande de mise à jour des cantines : `python manage.py canteen_update_pat_data_using_city_insee_code` ("apply")
+* lancer la commande de mise à jour des cantines : `python manage.py canteen_update_geo_data_using_city_insee_code --fields pat_list pat_lib_list --overwrite` ("apply")
