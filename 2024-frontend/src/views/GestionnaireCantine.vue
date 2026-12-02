@@ -1,9 +1,10 @@
 <script setup>
 import { useRouter } from "vue-router"
-import { computed } from "vue"
+import { computed, ref } from "vue"
 import { storeToRefs } from "pinia"
 import { useStoreCanteen } from "@/stores/canteen.js"
 import AppDeleteCard from "@/components/AppDeleteCard.vue"
+import CanteenModalDelete from "@/components/CanteenModalDelete.vue"
 import GestionnaireSidebarTitle from "@/components/GestionnaireSidebarTitle.vue"
 import CanteenDisplayInformations from "@/components/CanteenDisplayInformations.vue"
 
@@ -19,7 +20,7 @@ const goToEdit = () => {
 
 /* Archive */
 const archiveLabel = computed(() => canteenInformations.value?.isGroupe ? "Archiver ce groupe" : "Archiver cette cantine")
-const goToArchive = () => router.push({ name: "GestionnaireCantineArchiver" })
+const showDeleteModal = ref(false)
 </script>
 
 <template>
@@ -39,7 +40,7 @@ const goToArchive = () => router.push({ name: "GestionnaireCantineArchiver" })
     icon="mdi mdi-archive"
     :title="archiveLabel"
     :button-label="archiveLabel"
-    @click="goToArchive"
+    @click="showDeleteModal = true"
   >
     <p class="fr-mb-0">
       <span v-if="canteenInformations.isGroupe">La gestion groupée des cantines du groupe n’est plus pertinente ?</span>
@@ -49,4 +50,5 @@ const goToArchive = () => router.push({ name: "GestionnaireCantineArchiver" })
       Attention : si vous archivez un groupe, les cantines seront uniquement dissociées du groupe, mais ne seront pas archivées.
     </p>
   </AppDeleteCard>
+  <CanteenModalDelete :opened="showDeleteModal" @close="showDeleteModal = false" />
 </template>
