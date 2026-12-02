@@ -70,6 +70,35 @@ class DiagnosticListApiTest(APITestCase):
         self.assertEqual(results[0]["id"], self.diagnostic_2021_teledeclared.id)
         self.assertEqual(results[1]["id"], self.diagnostic_2022_cancelled.id)
 
+    @authenticate
+    def test_list_diagnostics_with_2020_diagnostic(self):
+        """
+        Diagnostics before the first teledeclaration year (2021) should not break the list
+        """
+        self.canteen.managers.add(authenticate.user)
+        diagnostic_2020 = DiagnosticFactory(
+            canteen=self.canteen,
+            year=2020,
+            diagnostic_type=Diagnostic.DiagnosticType.SIMPLE,
+            valeur_totale=1000,
+            valeur_bio=0,
+        )
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        results = response.json()["results"]
+        self.assertEqual(len(results), 3)
+        self.assertEqual(results[0]["id"], diagnostic_2020.id)
+
+        response = self.client.get(
+            reverse("diagnostic_retrieve_update", kwargs={"canteen_pk": self.canteen.id, "pk": diagnostic_2020.id})
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+        response = self.client.get(reverse("single_canteen", kwargs={"pk": self.canteen.id}))
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
     def test_list_diagnostics_via_oauth2(self):
         user, token = get_oauth2_token("canteen:read")
         self.canteen.managers.add(user)
