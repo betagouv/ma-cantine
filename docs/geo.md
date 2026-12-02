@@ -97,10 +97,10 @@ voir [common/api/decoupage_administratif.py](../common/api/decoupage_administrat
 * Backend : rien à faire, l'API Découpage Administratif est appelée en direct (cache de 7 jours)
 * Frontend : regénérer les fichiers JSON avec `python manage.py generate_geo_data_to_json --scope <scope>`, puis les copier dans `2024-frontend/src/data/` :
   * `--scope city` : `city.json` → `communes.json`
-  * `--scope city_with_epci` : `city_with_epci.json` → `communes_avec_epci.json`
   * `--scope epci` : `epci.json` → `epcis.json`
   * `--scope department` : `department.json` → `departements.json`
   * `--scope region` : `region.json` → `regions.json`
+  * `--scope city_with_epci` : `city_with_epci.json`, mapping complet des communes (avec code EPCI, SIREN, population...), à générer à la demande (non utilisé par le frontend)
 * Frontend (legacy) : `frontend/src/departments.json` est maintenu à la main (format différent)
 * Cantines existantes : `canteen_update_geo_data_using_city_insee_code` ne remplit que les champs vides (`--overwrite` uniquement pour les PAT pour l'instant)
 
