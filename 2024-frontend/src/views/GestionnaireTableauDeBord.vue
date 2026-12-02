@@ -53,6 +53,11 @@ const { receivedInvitationsPending } = storeToRefs(useStoreInvitations())
 const invitationSelected = ref(null)
 const showInvitationModal = ref(false)
 
+const invitedCanteenAction = computed(() => {
+  const invitedCanteenId = invitationSelected.value?.invitedCanteen.id
+  return allCanteens.value.find((canteen) => canteen.id === invitedCanteenId)?.action
+})
+
 const openInvitationModal = (invitation) => {
   invitationSelected.value = invitation
   showInvitationModal.value = true
@@ -184,6 +189,7 @@ const tableIsEmpty = computed(() => {
   <CanteenModalInvitation
     :opened="showInvitationModal"
     :invitation="invitationSelected"
+    :canteen-action="invitedCanteenAction"
     @close="showInvitationModal = false"
   />
   <CanteenModalExport :opened="modalExportOpened" @close="modalExportOpened = false" />
