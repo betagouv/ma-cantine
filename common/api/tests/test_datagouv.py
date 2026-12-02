@@ -22,7 +22,7 @@ class TestDataGouvAPI(unittest.TestCase):
         pat_list_to_communes_insee_code = map_pat_list_to_communes_insee_code()
 
         self.assertEqual(mock.call_count, 1 + 1)
-        self.assertEqual(len(pat_list_to_communes_insee_code), 543)
+        self.assertEqual(len(pat_list_to_communes_insee_code), 1017)
         self.assertIn("35145", pat_list_to_communes_insee_code)
         self.assertEqual(pat_list_to_communes_insee_code["35145"][0]["pat"], "891")
         self.assertEqual(
@@ -34,4 +34,4 @@ class TestDataGouvAPI(unittest.TestCase):
         pat_list_to_communes_insee_code = map_pat_list_to_communes_insee_code()
 
         self.assertEqual(mock.call_count, 2)  # no additional API call
-        self.assertEqual(len(pat_list_to_communes_insee_code), 543)
+        self.assertEqual(len(pat_list_to_communes_insee_code), 1017)

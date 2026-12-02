@@ -100,6 +100,7 @@ class TestRechercheEntrepriseAPI(unittest.TestCase):
             self.assertEqual(result, tc["expected_outcome"])
 
     def test_fetch_geo_data_from_siret_invalid_siret(self, mock_is_valid_length_siret):
+        mock_is_valid_length_siret.return_value = False  # patched to True for the whole class
         canteen_siret = "invalid_siret"
         result = fetch_geo_data_from_siret(canteen_siret)
         self.assertIsNone(result)
