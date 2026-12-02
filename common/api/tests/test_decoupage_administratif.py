@@ -24,28 +24,28 @@ class TestDecoupageAdministratifAPI(unittest.TestCase):
 
         communes_details = map_communes_infos()
 
-        self.assertEqual(mock.call_count, 1)
-        self.assertEqual(len(communes_details), 3)
-        self.assertCountEqual(list(communes_details.keys()), ["01002", "38185", "59512"])
+        self.assertEqual(mock.call_count, 2)  # communes + arrondissements (see fetch_communes_with_more_fields)
+        self.assertEqual(len(communes_details), 4)
+        self.assertCountEqual(list(communes_details.keys()), ["01002", "38185", "59512", "34172"])
         self.assertEqual(communes_details["01002"]["city"], "L'Abergement-de-Varey")
         self.assertEqual(communes_details["01002"]["postal_code_list"], ["01640"])
         self.assertEqual(communes_details["01002"]["department"], "01")
         self.assertEqual(communes_details["01002"]["region"], "84")
-        self.assertIsNone(communes_details["01002"]["epci"])  # Not all cities are part of an EPCI
+        self.assertEqual(communes_details["01002"]["epci"], "240100883")
         self.assertEqual(communes_details["38185"]["city"], "Grenoble")
 
         self.assertEqual(fetch_commune_detail("01002", communes_details, "city"), "L'Abergement-de-Varey")
-        self.assertEqual(fetch_commune_detail("01002", communes_details, "epci"), None)
+        self.assertEqual(fetch_commune_detail("01002", communes_details, "epci"), "240100883")
         self.assertEqual(fetch_commune_detail("01002", communes_details, "city"), "L'Abergement-de-Varey")
-        self.assertEqual(fetch_commune_detail("01002", communes_details, "epci"), None)
+        self.assertEqual(fetch_commune_detail("01002", communes_details, "epci"), "240100883")
         self.assertEqual(fetch_commune_detail("01003", communes_details, "city"), None)
         self.assertEqual(fetch_commune_detail("01003", communes_details, "epci"), None)
 
         # Second call to test caching
         communes_details = map_communes_infos()
 
-        self.assertEqual(mock.call_count, 1)  # no additional API call
-        self.assertEqual(len(communes_details), 2)
+        self.assertEqual(mock.call_count, 2)  # no additional API call
+        self.assertEqual(len(communes_details), 4)
 
     def test_map_epcis_code_name(self, mock):
         mock_fetch_epcis(mock)
@@ -53,7 +53,7 @@ class TestDecoupageAdministratifAPI(unittest.TestCase):
         epci_names = map_epcis_code_name()
 
         self.assertEqual(mock.call_count, 1)
-        self.assertEqual(len(epci_names), 2)
+        self.assertEqual(len(epci_names), 4)
         self.assertEqual(epci_names["200000172"], "CC Faucigny - Glières")
         self.assertEqual(epci_names["200040715"], "Grenoble-Alpes-Métropole")
 
