@@ -23,8 +23,10 @@ from common.api.datagouv.client import update_dataset_resources
 from common.api.datagouv.pat import fetch_commune_pat_list, map_pat_list_to_communes_insee_code
 from common.api.decoupage_administratif import (
     fetch_commune_detail,
+    fetch_commune_epci,
     fetch_epci_name,
     map_communes_infos,
+    map_epci_to_communes_insee_code,
     map_epcis_code_name,
 )
 from data.models.geo import Department, Region
@@ -198,6 +200,7 @@ class ETL_OPEN_DATA_TELEDECLARATIONS(OPEN_DATA):
             self.geo_mappings = {
                 "communes_infos": map_communes_infos(),
                 "epcis_names": map_epcis_code_name(),
+                "epci_mapping": map_epci_to_communes_insee_code(),
                 "pat_mapping": map_pat_list_to_communes_insee_code(),
                 "department_names": {i.value: i.label for i in Department},
                 "region_names": {i.value: i.label for i in Region},
@@ -211,10 +214,11 @@ class ETL_OPEN_DATA_TELEDECLARATIONS(OPEN_DATA):
 
         geo_mappings = self.get_geo_mappings()
         city_insee_code = row["canteen_city_insee_code"]
-        for geo_detail_type in ["department", "region", "epci"]:
+        for geo_detail_type in ["department", "region"]:
             row[f"canteen_{geo_detail_type}"] = fetch_commune_detail(
                 city_insee_code, geo_mappings["communes_infos"], geo_detail_type
             )
+        row["canteen_epci"] = fetch_commune_epci(city_insee_code, geo_mappings["epci_mapping"])
         row["canteen_epci_lib"] = fetch_epci_name(row["canteen_epci"], geo_mappings["epcis_names"])
         for column, geo_detail_type in [("canteen_pat_list", "id"), ("canteen_pat_lib_list", "lib")]:
             pat_list = fetch_commune_pat_list(city_insee_code, geo_mappings["pat_mapping"], geo_detail_type)

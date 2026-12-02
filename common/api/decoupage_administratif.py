@@ -2,6 +2,7 @@ import logging
 import json
 import requests
 
+from common.api.datagouv.client import DATAGOUV_API_URL, get_dataset_resource
 from common.cache.utils import CACHE_TIMEOUT_7_days, get_or_set_cache
 from common.utils.utils import normalize_geo_label
 
@@ -12,6 +13,18 @@ logger = logging.getLogger(__name__)
 # API DOCUMENTATION: https://geo.api.gouv.fr/decoupage-administratif
 
 DECOUPAGE_ADMINISTRATIF_API_URL = "https://geo.api.gouv.fr"
+
+# DECOUPAGE ADMINISTRATIF (data.gouv.fr)
+# URL: https://www.data.gouv.fr/datasets/decoupage-administratif-1
+# Note: 1 resource per year & per level (the JSON files of the @etalab/decoupage-administratif package, also used by the API)
+# Note: the year is pinned (like the PAT): to update it, change the year & the resource ids (see docs/geo.md)
+# Note: for now, only the EPCI come from data.gouv.fr (the other levels still come from the API)
+
+DECOUPAGE_ADMINISTRATIF_DATAGOUV_DATASET_ID = "decoupage-administratif-1"
+DECOUPAGE_ADMINISTRATIF_DATAGOUV_YEAR = 2025
+DECOUPAGE_ADMINISTRATIF_DATAGOUV_RESOURCE_IDS = {
+    "epci": "4f02ce39-2a91-4a8b-85cb-c6a0f912516b",  # Données EPCI 2025
+}
 
 CITY_WITH_ARRONDISSEMENTS = [
     {
@@ -106,18 +119,39 @@ def fetch_communes_with_more_fields(with_arrondissements=True):
     return get_or_set_cache(cache_key, compute_communes_with_more_fields, CACHE_TIMEOUT_7_days)
 
 
+def fetch_decoupage_administratif_datagouv_resource(level):
+    """
+    Download the JSON file of a level (e.g. "epci") for the pinned year (see DECOUPAGE_ADMINISTRATIF_DATAGOUV_*)
+    """
+    resource_id = DECOUPAGE_ADMINISTRATIF_DATAGOUV_RESOURCE_IDS[level]
+    resource = get_dataset_resource(DECOUPAGE_ADMINISTRATIF_DATAGOUV_DATASET_ID, resource_id)
+    if not resource or not resource.get("url"):
+        raise requests.exceptions.HTTPError(f"Découpage administratif data.gouv.fr resource not found: {resource_id}")
+    response = requests.get(resource["url"], timeout=50)
+    response.raise_for_status()
+    return response.json()
+
+
 def fetch_epcis():
     """
-    Fields returned: nom, code (codesDepartements, codesRegions, population)
+    EPCI (à fiscalité propre) of the pinned year, from data.gouv.fr (see DECOUPAGE_ADMINISTRATIF_DATAGOUV_*)
+    Fields returned: code, nom, membres (the insee codes of their communes)
     """
 
     def compute_epcis():
-        api_url = f"{DECOUPAGE_ADMINISTRATIF_API_URL}/epcis?fields=nom,code"
-        response = requests.get(api_url, timeout=50)
-        response.raise_for_status()
-        return response.json()
+        epcis = fetch_decoupage_administratif_datagouv_resource("epci")
+        # the file is BIG (4 MB). So we only keep the fields we need.
+        return [
+            {
+                "code": epci["code"],
+                "nom": epci["nom"],
+                "membres": [commune["code"] for commune in epci.get("membres", [])],
+            }
+            for epci in epcis
+        ]
 
-    return get_or_set_cache(f"{CACHE_KEY_PREFIX}_epcis", compute_epcis, CACHE_TIMEOUT_7_days)
+    cache_key = f"{CACHE_KEY_PREFIX}_epcis_{DECOUPAGE_ADMINISTRATIF_DATAGOUV_RESOURCE_IDS['epci']}"
+    return get_or_set_cache(cache_key, compute_epcis, CACHE_TIMEOUT_7_days)
 
 
 def fetch_communes_from_epci(epci):
@@ -193,6 +227,40 @@ def map_epcis_code_name():
     except requests.exceptions.HTTPError as e:
         logger.info(e)
     return epcis_names
+
+
+def map_epci_to_communes_insee_code():
+    """
+    Create a dict that maps communes with their EPCI
+    Input: a list of epcis, with their member communes (see fetch_epcis)
+    Output: a dict with the commune's insee code as pivot. {"38185": "200040715"}
+    Note: a commune belongs to at most 1 EPCI (some communes don't belong to any EPCI)
+    Note: the arrondissements of Paris, Lyon & Marseille are not members: see fetch_commune_epci
+    """
+    epci_mapping = {}
+    try:
+        epcis = fetch_epcis()
+        for epci in epcis:
+            for city_insee_code in epci["membres"]:
+                epci_mapping[city_insee_code] = epci["code"]
+    except requests.exceptions.HTTPError as e:
+        logger.info(e)
+    return epci_mapping
+
+
+def fetch_commune_epci(code_insee_commune, epci_mapping):
+    """
+    Provide the EPCI code of a city, given the insee code of the city (see map_epci_to_communes_insee_code)
+    The arrondissements of Paris, Lyon & Marseille get the EPCI of their city
+    """
+    if not code_insee_commune:
+        return None
+    if code_insee_commune in epci_mapping:
+        return epci_mapping[code_insee_commune]
+    for city in CITY_WITH_ARRONDISSEMENTS:
+        if code_insee_commune.startswith(city["codeArrondissementPrefix"]):
+            return epci_mapping.get(city["code"])
+    return None
 
 
 def fetch_commune_detail(code_insee_commune, commune_details, geo_detail_type):
@@ -272,22 +340,59 @@ def mock_fetch_communes(mock, success=True):
         mock.get(api_url_with_more_fields, text="", status_code=403)
 
 
+DECOUPAGE_ADMINISTRATIF_DATAGOUV_EPCI_URL_MOCK = (
+    "https://unpkg.com/@etalab/decoupage-administratif@5.3.0/data/epci.json"
+)
+
+
 def mock_fetch_epcis(mock, success=True):
-    api_url = f"{DECOUPAGE_ADMINISTRATIF_API_URL}/epcis?fields=nom,code"
+    resource_id = DECOUPAGE_ADMINISTRATIF_DATAGOUV_RESOURCE_IDS["epci"]
+    mock.get(
+        f"{DATAGOUV_API_URL}/datasets/{DECOUPAGE_ADMINISTRATIF_DATAGOUV_DATASET_ID}/resources/{resource_id}",
+        text=json.dumps(
+            {"id": resource_id, "title": "Données EPCI 2025", "url": DECOUPAGE_ADMINISTRATIF_DATAGOUV_EPCI_URL_MOCK}
+        ),
+        status_code=200,
+    )
     if success:
         mock.get(
-            api_url,
+            DECOUPAGE_ADMINISTRATIF_DATAGOUV_EPCI_URL_MOCK,
             text=json.dumps(
                 [
-                    {"nom": "CC Faucigny - Glières", "code": "200000172"},
-                    {"nom": "Grenoble-Alpes-Métropole", "code": "200040715"},
-                    {"nom": "Métropole Européenne de Lille", "code": "200093201"},
+                    {"code": "200000172", "nom": "CC Faucigny - Glières", "type": "CC", "membres": []},
                     {
-                        "nom": "Montpellier Méditerranée Métropole ",
+                        "code": "200040715",
+                        "nom": "Grenoble-Alpes-Métropole",
+                        "type": "METRO",
+                        "membres": [{"code": "38185", "nom": "Grenoble"}],
+                    },
+                    {
+                        "code": "200054781",
+                        "nom": "Métropole du Grand Paris",
+                        "type": "METRO",
+                        "membres": [{"code": "75056", "nom": "Paris"}],
+                    },
+                    {
+                        "code": "200093201",
+                        "nom": "Métropole Européenne de Lille",
+                        "type": "METRO",
+                        "membres": [{"code": "59512", "nom": "Roubaix"}],
+                    },
+                    {
+                        "code": "240100883",
+                        "nom": "CC de la Plaine de l'Ain",
+                        "type": "CC",
+                        "membres": [{"code": "01002", "nom": "L'Abergement-de-Varey"}],
+                    },
+                    # trailing space: see normalize_geo_label
+                    {
                         "code": "243400017",
-                    },  # trailing space: see normalize_geo_label
+                        "nom": "Montpellier Méditerranée Métropole ",
+                        "type": "METRO",
+                        "membres": [{"code": "34172", "nom": "Montpellier"}],
+                    },
                 ]
             ),
         )
     else:
-        mock.get(api_url, text="", status_code=403)
+        mock.get(DECOUPAGE_ADMINISTRATIF_DATAGOUV_EPCI_URL_MOCK, text="", status_code=403)

@@ -5,8 +5,10 @@ from api.views.utils import update_change_reason
 from common.api.datagouv.pat import fetch_commune_pat_list, map_pat_list_to_communes_insee_code
 from common.api.decoupage_administratif import (
     fetch_commune_detail,
+    fetch_commune_epci,
     fetch_epci_name,
     map_communes_infos,
+    map_epci_to_communes_insee_code,
     map_epcis_code_name,
 )
 from common.api.recherche_entreprises import fetch_geo_data_from_siret
@@ -75,10 +77,11 @@ def _update_canteen_geo_data_from_insee_code(canteen):
     # fetch geo data from API Découpage Administratif & DataGouv
     communes_details = map_communes_infos()
     epcis_names = map_epcis_code_name()
+    epci_mapping = map_epci_to_communes_insee_code()
     pat_mapping = map_pat_list_to_communes_insee_code()
 
     updated_fields = fill_missing_canteen_geo_fields_from_insee_code(
-        canteen, communes_details, epcis_names, pat_mapping
+        canteen, communes_details, epcis_names, epci_mapping, pat_mapping
     )
     # save
     if updated_fields:
@@ -87,12 +90,15 @@ def _update_canteen_geo_data_from_insee_code(canteen):
         return True
 
 
-def fill_missing_canteen_geo_fields_from_insee_code(canteen, communes_details, epcis_names, pat_mapping):  # noqa C901
+def fill_missing_canteen_geo_fields_from_insee_code(  # noqa C901
+    canteen, communes_details, epcis_names, epci_mapping, pat_mapping
+):
     """
     Fill the canteen's missing (empty) geo fields, using its city_insee_code
     - existing values are never overwritten
     - in memory only: the caller is responsible for saving the canteen
-    Input: mappings from map_communes_infos(), map_epcis_code_name() & map_pat_list_to_communes_insee_code()
+    Input: mappings from map_communes_infos(), map_epcis_code_name(), map_epci_to_communes_insee_code()
+    & map_pat_list_to_communes_insee_code()
     Output: list of the updated field names (empty if nothing was updated)
     """
     updated_fields = []
@@ -109,7 +115,7 @@ def fill_missing_canteen_geo_fields_from_insee_code(canteen, communes_details, e
                 canteen.city = city
                 updated_fields.append("city")
         if not canteen.epci:
-            epci = fetch_commune_detail(canteen.city_insee_code, communes_details, "epci")
+            epci = fetch_commune_epci(canteen.city_insee_code, epci_mapping)
             if epci:
                 canteen.epci = epci
                 updated_fields.append("epci")
@@ -161,4 +167,24 @@ def overwrite_canteen_pat_fields_from_insee_code(canteen, pat_mapping):
     if canteen.pat_lib_list != expected_pat_lib_list:
         canteen.pat_lib_list = expected_pat_lib_list
         updated_fields.append("pat_lib_list")
+    return updated_fields
+
+
+def overwrite_canteen_epci_fields_from_insee_code(canteen, epci_mapping, epcis_names):
+    """
+    Update the canteen's EPCI fields to match the EPCI dataset, using its city_insee_code
+    - existing values are overwritten (replaced, or cleared if the commune doesn't belong to an EPCI anymore)
+    - in memory only: the caller is responsible for saving the canteen
+    Input: mappings from map_epci_to_communes_insee_code() & map_epcis_code_name()
+    Output: list of the updated field names (empty if nothing was updated)
+    """
+    updated_fields = []
+    expected_epci = fetch_commune_epci(canteen.city_insee_code, epci_mapping)
+    expected_epci_lib = fetch_epci_name(expected_epci, epcis_names)
+    if canteen.epci != expected_epci:
+        canteen.epci = expected_epci
+        updated_fields.append("epci")
+    if canteen.epci_lib != expected_epci_lib:
+        canteen.epci_lib = expected_epci_lib
+        updated_fields.append("epci_lib")
     return updated_fields

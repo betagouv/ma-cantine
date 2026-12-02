@@ -33,7 +33,7 @@ class SiretToGeoDataBotTest(TestCase):
 
         tasks.update_canteen_geo_fields_from_siret(canteen_without_city_insee_code)
 
-        self.assertEqual(mock.call_count, 6)
+        self.assertEqual(mock.call_count, 7)  # EPCI: data.gouv resource + file
         canteen_without_city_insee_code.refresh_from_db()
         self.assertEqual(canteen_without_city_insee_code.city_insee_code, "59512")
         self.assertEqual(canteen_without_city_insee_code.city, "Roubaix")
@@ -65,7 +65,7 @@ class CityInseeCodeToGeoDataBotTest(TestCase):
 
         tasks.update_canteen_geo_data_from_insee_code(canteen_with_city_insee_code)
 
-        self.assertEqual(mock.call_count, 5)
+        self.assertEqual(mock.call_count, 6)  # EPCI: data.gouv resource + file
         canteen_with_city_insee_code.refresh_from_db()
         self.assertEqual(canteen_with_city_insee_code.city_insee_code, "59512")
         self.assertEqual(canteen_with_city_insee_code.city, "Roubaix")

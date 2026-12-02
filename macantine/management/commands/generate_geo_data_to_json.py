@@ -72,8 +72,7 @@ class Command(MaCantineBaseCommand):
 
         elif scope == "epci":
             epci_list = fetch_epcis()
-            # no need to filter, already contains only the code and name
-            epci_list = [{**epci, "nom": normalize_geo_label(epci["nom"])} for epci in epci_list]
+            epci_list = [{"code": epci["code"], "nom": normalize_geo_label(epci["nom"])} for epci in epci_list]
             # export to JSON file
             with open("epci.json", "w", encoding="utf-8") as f:
                 json.dump(epci_list, f, ensure_ascii=False, indent=2)

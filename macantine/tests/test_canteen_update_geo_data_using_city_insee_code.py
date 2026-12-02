@@ -143,9 +143,9 @@ class CanteenUpdateGeoDataUsingCityInseeCodeCommandOptionsTest(TestCase):
         with self.assertRaises(CommandError):
             call_command(COMMAND_NAME, overwrite=True)
 
-    def test_overwrite_only_pat_fields(self, mock):
+    def test_overwrite_only_pat_and_epci_fields(self, mock):
         with self.assertRaises(CommandError):
-            call_command(COMMAND_NAME, fields=["pat_list", "epci"], overwrite=True)
+            call_command(COMMAND_NAME, fields=["pat_list", "department"], overwrite=True)
 
     def test_fields_requires_overwrite(self, mock):
         with self.assertRaises(CommandError):
@@ -362,3 +362,57 @@ class CanteenUpdateGeoDataUsingCityInseeCodeCommandOverwritePATTest(TestCase):
 
         self.assertEqual(len(canteen.pat_list), 2)  # updated
         self.assertEqual(len(canteen.pat_lib_list), 2)  # updated
+
+
+@requests_mock.Mocker()
+class CanteenUpdateGeoDataUsingCityInseeCodeCommandOverwriteEPCITest(TestCase):
+    def setUp(self):
+        cache.clear()  # clear cache before each test
+
+    def test_canteen_epci_overwritten(self, mock):
+        mock_fetch_epcis(mock)
+        canteen_ok = CanteenFactory(city_insee_code="38185", epci="200040715", epci_lib="Grenoble-Alpes-Métropole")
+        canteen_outdated = CanteenFactory(city_insee_code="38185", epci="245701222", epci_lib="CA du Val de Fensch")
+        canteen_missing = CanteenFactory(city_insee_code="34172", epci=None, epci_lib=None)
+        canteen_not_in_epci = CanteenFactory(
+            city_insee_code="99999", epci="200040715", epci_lib="Grenoble-Alpes-Métropole"
+        )
+        canteen_arrondissement = CanteenFactory(city_insee_code="75115", epci=None, epci_lib=None)
+        modification_date = canteen_outdated.modification_date
+
+        call_command(COMMAND_NAME, fields=["epci", "epci_lib"], overwrite=True, apply=True)
+
+        for canteen in [canteen_ok, canteen_outdated, canteen_missing, canteen_not_in_epci, canteen_arrondissement]:
+            canteen.refresh_from_db()
+        self.assertEqual(canteen_ok.history.count(), 0)  # unchanged: not saved
+        self.assertEqual((canteen_outdated.epci, canteen_outdated.epci_lib), ("200040715", "Grenoble-Alpes-Métropole"))
+        self.assertEqual(canteen_outdated.modification_date, modification_date)
+        self.assertIn("Données EPCI MAJ (2025)", canteen_outdated.history.first().history_change_reason)
+        self.assertEqual(
+            (canteen_missing.epci, canteen_missing.epci_lib), ("243400017", "Montpellier Méditerranée Métropole")
+        )
+        self.assertEqual((canteen_not_in_epci.epci, canteen_not_in_epci.epci_lib), (None, None))  # cleared
+        self.assertEqual(
+            (canteen_arrondissement.epci, canteen_arrondissement.epci_lib), ("200054781", "Métropole du Grand Paris")
+        )
+
+    def test_canteen_other_geo_fields_not_updated(self, mock):
+        mock_fetch_epcis(mock)
+        canteen = CanteenFactory(city_insee_code="38185", epci=None, epci_lib=None, pat_list=[], department=None)
+
+        call_command(COMMAND_NAME, fields=["epci", "epci_lib"], overwrite=True, apply=True)
+
+        canteen.refresh_from_db()
+        self.assertEqual(canteen.epci, "200040715")
+        self.assertEqual(canteen.pat_list, [])
+        self.assertIsNone(canteen.department)
+
+    def test_overwrite_epci_dataset_unavailable(self, mock):
+        mock_fetch_epcis(mock, success=False)
+        canteen = CanteenFactory(city_insee_code="38185", epci="245701222", epci_lib="CA du Val de Fensch")
+
+        with self.assertRaises(CommandError):
+            call_command(COMMAND_NAME, fields=["epci", "epci_lib"], overwrite=True, apply=True)
+
+        canteen.refresh_from_db()
+        self.assertEqual(canteen.epci, "245701222")  # not cleared
