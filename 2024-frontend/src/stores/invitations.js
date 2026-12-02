@@ -19,7 +19,7 @@ const useStoreInvitations = defineStore("invitations", () => {
   }
 
   /* Get */
-  function getReceivedInvitationsPendingByCanteen(canteenId) {
+  function getCanteenInvitations(canteenId) {
     return receivedInvitationsPending.value.filter((invitation) => invitation.invitedCanteen.id === canteenId)
   }
 
@@ -50,7 +50,7 @@ const useStoreInvitations = defineStore("invitations", () => {
     receivedInvitationsPending,
     initStore,
     fetchReceivedInvitations,
-    getReceivedInvitationsPendingByCanteen,
+    getCanteenInvitations,
     acceptInvitation,
     declineInvitation,
     deleteStore,
