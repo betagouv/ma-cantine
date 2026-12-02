@@ -7,7 +7,6 @@ import GestionnaireCantineGroupeAjouter from "@/views/GestionnaireCantineGroupeA
 import GestionnaireCantineGroupeModifier from "@/views/GestionnaireCantineGroupeModifier.vue"
 import GestionnaireCantineRestaurantAjouter from "@/views/GestionnaireCantineRestaurantAjouter.vue"
 import GestionnaireCantineRestaurantModifier from "@/views/GestionnaireCantineRestaurantModifier.vue"
-import GestionnaireCantineArchiver from "@/views/GestionnaireCantineArchiver.vue"
 import GestionnaireGaspillageAlimentaire from "@/views/GestionnaireGaspillageAlimentaire.vue"
 import GestionnaireGaspillageAlimentaireModifier from "@/views/GestionnaireGaspillageAlimentaireModifier.vue"
 import GestionnaireTableauDeBord from "@/views/GestionnaireTableauDeBord.vue"
@@ -82,18 +81,6 @@ const routes = [
     children: [
       canteenRoutes,
       tunnelRoutes,
-      {
-        path: "archiver",
-        name: "GestionnaireCantineArchiver",
-        component: GestionnaireCantineArchiver,
-        meta: {
-          title: "Archiver mon établissement",
-          breadcrumbs: [
-            { to: { name: "GestionnaireTableauDeBord" }, title: "Mon tableau de bord" },
-            { to: { name: "GestionnaireCantine" }, useCanteenName: true },
-          ],
-        },
-      },
       {
         path: "modifier",
         name: "GestionnaireCantineRestaurantModifier",
