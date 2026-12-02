@@ -13,6 +13,7 @@ import CanteensTableManagedByUser from "@/components/CanteensTableManagedByUser.
 import CanteenModalExport from "@/components/CanteenModalExport.vue"
 import AppDropdownMenu from "@/components/AppDropdownMenu.vue"
 import AppInvitationCard from "@/components/AppInvitationCard.vue"
+import CanteenModalInvitation from "@/components/CanteenModalInvitation.vue"
 import AppLoader from "@/components/AppLoader.vue"
 import AppJeDonneMonAvis from "@/components/AppJeDonneMonAvis.vue"
 import FilterByBase from "@/components/FilterByBase.vue"
@@ -49,6 +50,13 @@ const clickDropdownMenu = (emitEvent) => {
 
 /* INVITATIONS */
 const { receivedInvitationsPending } = storeToRefs(useStoreInvitations())
+const invitationSelected = ref(null)
+const showInvitationModal = ref(false)
+
+const openInvitationModal = (invitation) => {
+  invitationSelected.value = invitation
+  showInvitationModal.value = true
+}
 
 /* SEARCH AND FILTERS */
 const search = ref()
@@ -172,6 +180,11 @@ const tableIsEmpty = computed(() => {
   <AppJeDonneMonAvis
     url="https://jedonnemonavis.numerique.gouv.fr/Demarches/3661?button=4069"
     title="Qu'avez-vous pensé de la page Tableau de bord ?"
+  />
+  <CanteenModalInvitation
+    :opened="showInvitationModal"
+    :invitation="invitationSelected"
+    @close="showInvitationModal = false"
   />
   <CanteenModalExport :opened="modalExportOpened" @close="modalExportOpened = false" />
 </template>
