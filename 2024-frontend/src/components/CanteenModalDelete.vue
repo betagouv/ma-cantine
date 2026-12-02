@@ -20,22 +20,25 @@ const title = computed(() => {
 })
 
 const deleteCanteen = () => {
-  const canteenName = canteenInformations.value.name
+  const { name, isGroupe } = canteenInformations.value
   loading.value = true
   canteenService
     .deleteCanteen(canteenInformations.value.id)
     .then((response) => {
       if (response.status === "error") displayError(response)
-      else {
-        rootStore.notify({
-          message: `L'établissement « ${canteenName} » a bien été archivé, s'il s'agit d'une erreur vous pouvez nous contacter à l'adresse ${window.CONTACT_EMAIL}.`,
-          status: "success",
-          title: "Établissement archivé",
-        })
-        router.push({ name: "GestionnaireTableauDeBord" })
-      }
+      else displaySuccess(name, isGroupe)
     })
     .catch(displayError)
+}
+
+const displaySuccess = (name, isGroupe) => {
+  const archived = isGroupe ? `Le groupe « ${name} » a bien été archivé` : `La cantine « ${name} » a bien été archivée`
+  rootStore.notify({
+    message: `${archived}, s'il s'agit d'une erreur vous pouvez nous contacter à l'adresse ${window.CONTACT_EMAIL}.`,
+    status: "success",
+    title: isGroupe ? "Groupe archivé" : "Cantine archivée",
+  })
+  router.push({ name: "GestionnaireTableauDeBord" })
 }
 
 const displayError = (error) => {
