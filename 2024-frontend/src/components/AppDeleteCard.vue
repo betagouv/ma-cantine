@@ -9,7 +9,13 @@ const emit = defineEmits(["click"])
       <span v-if="icon" :class="icon"></span>
       {{ title }}
     </h3>
-    <slot />
-    <DsfrButton :label="buttonLabel" tertiary class="fr-mt-2w" @click="emit('click')" />
+    <div class="fr-grid-row">
+      <div class="fr-col-12 fr-col-md-8">
+        <slot />
+      </div>
+      <div class="fr-col-12 fr-col-md-4 fr-grid-row fr-grid-row--right fr-grid-row--top">
+        <DsfrButton :label="buttonLabel" tertiary size="sm" class="fr-mt-2w fr-mt-md-0" @click="emit('click')" />
+      </div>
+    </div>
   </div>
 </template>
