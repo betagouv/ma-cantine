@@ -3,8 +3,10 @@ import { ref, computed } from "vue"
 import { useRootStore } from "@/stores/root.js"
 import { useStoreInvitations } from "@/stores/invitations.js"
 import { getDefaultErrorMessage } from "@/services/api.js"
+import urlService from "@/services/urls.js"
+import AppLinkRouter from "@/components/AppLinkRouter.vue"
 
-const props = defineProps(["opened", "invitation"])
+const props = defineProps(["opened", "invitation", "canteenAction"])
 const emit = defineEmits(["close"])
 const rootStore = useRootStore()
 const invitationsStore = useStoreInvitations()
@@ -15,6 +17,14 @@ const errorMessage = ref(null)
 const creationCanteenName = computed(() => props.invitation?.creationCanteen.name)
 const invitedCanteenName = computed(() => props.invitation?.invitedCanteen.name)
 const title = computed(() => `Souhaitez-vous rejoindre le groupe « ${creationCanteenName.value} » ?`)
+
+/* Teledeclaration */
+const isTeledeclared = computed(() => props.canteenAction === "95_nothing")
+const cancelTeledeclarationLink = computed(() => ({
+  name: "GestionnaireCantineTeledeclarationEnCours",
+  params: { canteenUrlComponent: urlService.getCanteenUrl(props.invitation.invitedCanteen) },
+  hash: "#annuler-teledeclaration",
+}))
 
 /* Actions */
 const close = () => {
@@ -68,9 +78,16 @@ const displayError = (error) => {
       <span class="fr-text--bold">En déclinant l’invitation,</span>
       votre cantine restera indépendante du groupe. Vous devrez renseigner vous-même le volet obligatoire sur les approvisionnements et pourrez compléter les autres volets, qui sont facultatifs.
     </p>
-    <p class="fr-text--bold">Souhaitez-vous rejoindre le groupe ?</p>
+    <p class="fr-text--bold fr-mb-0">Souhaitez-vous rejoindre le groupe ?</p>
+    <p v-if="isTeledeclared" class="fr-message fr-message--error fr-mt-1w">
+      <span>
+        La cantine a déjà télédéclaré. Rendez-vous sur sa page
+        <AppLinkRouter :to="cancelTeledeclarationLink" title="pour annuler la télédéclaration" />
+        avant de pouvoir rejoindre le groupe.
+      </span>
+    </p>
     <p v-if="errorMessage" class="fr-error-text fr-mb-0">{{ errorMessage }}</p>
-    <div v-else class="ma-cantine--flex-end">
+    <div v-else class="ma-cantine--flex-end fr-mt-2w">
       <DsfrButton
         secondary
         label="Non, décliner"
@@ -80,7 +97,7 @@ const displayError = (error) => {
       <DsfrButton
         primary
         label="Oui, accepter"
-        :disabled="loading"
+        :disabled="loading || isTeledeclared"
         @click="acceptInvitation"
       />
     </div>
