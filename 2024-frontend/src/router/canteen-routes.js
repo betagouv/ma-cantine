@@ -14,7 +14,7 @@ const canteenRoutes = {
   path: "",
   component: LayoutSidebarCanteen,
   meta: {
-    storesRequired: ["canteen", "purchaseSummary", "teledeclaration", "campaignDates"],
+    storesRequired: ["canteen", "purchaseSummary", "teledeclaration", "campaignDates", "invitations"],
   },
   children: [
     {
