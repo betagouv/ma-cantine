@@ -40,5 +40,5 @@ jobs:
 
       - name: Check requirements.txt is up to date with uv.lock
         run: |
-          uv export --no-hashes --output-file=requirements.txt
+          uv export --no-hashes --no-dev --output-file=requirements.txt
           git diff --exit-code requirements.txt
