@@ -82,7 +82,7 @@ const displayError = (error) => {
     <p v-if="isTeledeclared" class="fr-message fr-message--error fr-mt-1w">
       <span>
         La cantine a déjà télédéclaré. Rendez-vous sur sa page
-        <AppLinkRouter :to="cancelTeledeclarationLink" title="pour annuler la télédéclaration" />
+        <AppLinkRouter :to="cancelTeledeclarationLink" @click="close" title="pour annuler la télédéclaration" />
         avant de pouvoir rejoindre le groupe.
       </span>
     </p>
