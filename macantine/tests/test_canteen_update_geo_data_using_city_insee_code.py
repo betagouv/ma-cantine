@@ -173,6 +173,23 @@ class CanteenUpdateGeoDataUsingCityInseeCodeCommandOverwritePATTest(TestCase):
         self.assertEqual(canteen.modification_date, modification_date)
         self.assertIn("Données PAT MAJ", canteen.history.first().history_change_reason)
 
+    def test_canteen_pat_lib_list_decoded(self, mock):
+        # the PAT csv is Windows-1252, served with a "charset=utf-8" header (see mock_get_pat_csv)
+        mock_get_pat_dataset_resource(mock)
+        mock_get_pat_csv(mock)
+        canteen = CanteenFactory(city_insee_code="38039", pat_list=[], pat_lib_list=[])
+
+        call_command(COMMAND_NAME, fields=["pat_list", "pat_lib_list"], overwrite=True, apply=True)
+
+        canteen.refresh_from_db()
+        self.assertEqual(
+            canteen.pat_lib_list,
+            [
+                "PAT du Département de l'Isère",
+                "Projet Alimentaire inter Territorial de la Grande région grenobloise",
+            ],
+        )
+
     def test_canteen_ok(self, mock):
         mock_get_pat_dataset_resource(mock)
         mock_get_pat_csv(mock)
