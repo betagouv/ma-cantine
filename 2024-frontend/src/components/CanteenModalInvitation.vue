@@ -1,0 +1,88 @@
+<script setup>
+import { ref, computed } from "vue"
+import { useRootStore } from "@/stores/root.js"
+import { useStoreInvitations } from "@/stores/invitations.js"
+import { getDefaultErrorMessage } from "@/services/api.js"
+
+const props = defineProps(["opened", "invitation"])
+const emit = defineEmits(["close"])
+const rootStore = useRootStore()
+const invitationsStore = useStoreInvitations()
+const loading = ref(false)
+const errorMessage = ref(null)
+
+/* Content */
+const creationCanteenName = computed(() => props.invitation?.creationCanteen.name)
+const invitedCanteenName = computed(() => props.invitation?.invitedCanteen.name)
+const title = computed(() => `Souhaitez-vous rejoindre le groupe « ${creationCanteenName.value} » ?`)
+
+/* Actions */
+const close = () => {
+  errorMessage.value = null
+  emit("close")
+}
+
+const acceptInvitation = () => {
+  loading.value = true
+  invitationsStore
+    .acceptInvitation(props.invitation.id)
+    .then((response) => {
+      if (response?.status === "error" || response instanceof Error) displayError(response)
+      else displaySuccess("Invitation acceptée", `La cantine « ${invitedCanteenName.value} » a rejoint le groupe « ${creationCanteenName.value} ».`)
+    })
+}
+
+const declineInvitation = () => {
+  loading.value = true
+  invitationsStore
+    .declineInvitation(props.invitation.id)
+    .then((response) => {
+      if (response?.status === "error" || response instanceof Error) displayError(response)
+      else displaySuccess("Invitation déclinée", `La cantine « ${invitedCanteenName.value} » reste indépendante du groupe « ${creationCanteenName.value} ».`)
+    })
+}
+
+const displaySuccess = (title, message) => {
+  loading.value = false
+  rootStore.notify({ status: "success", title, message })
+  close()
+}
+
+const displayError = (error) => {
+  loading.value = false
+  errorMessage.value = error?.message || getDefaultErrorMessage()
+}
+</script>
+
+<template>
+  <DsfrModal
+    :opened="opened"
+    :title="title"
+    @close="close"
+  >
+    <p>
+      <span class="fr-text--bold">En acceptant l’invitation,</span>
+      vous rattachez votre cantine au groupe et autorisez son gestionnaire à télédéclarer pour votre compte vos approvisionnements et, le cas échéant, les autres volets de la loi EGalim. Vous pourrez toujours ajouter des approvisionnements et renseigner ou modifier les autres volets.
+    </p>
+    <p>
+      <span class="fr-text--bold">En déclinant l’invitation,</span>
+      votre cantine restera indépendante du groupe. Vous devrez renseigner vous-même le volet obligatoire sur les approvisionnements et pourrez compléter les autres volets, qui sont facultatifs.
+    </p>
+    <p class="fr-text--bold">Souhaitez-vous rejoindre le groupe ?</p>
+    <p v-if="errorMessage" class="fr-error-text fr-mb-0">{{ errorMessage }}</p>
+    <div v-else class="ma-cantine--flex-end">
+      <DsfrButton
+        secondary
+        label="Non, décliner"
+        :disabled="loading"
+        @click="declineInvitation"
+      />
+      <DsfrButton
+        primary
+        label="Oui, accepter"
+        :disabled="loading"
+        @click="acceptInvitation"
+      />
+    </div>
+  </DsfrModal>
+</template>
