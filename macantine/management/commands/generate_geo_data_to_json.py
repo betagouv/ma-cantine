@@ -4,7 +4,6 @@ from common.utils.utils import normalize_geo_label
 from common.api.datagouv import fetch_pats
 from common.api.decoupage_administratif import (
     fetch_communes,
-    fetch_communes_with_more_fields,
     fetch_departements,
     fetch_epcis,
     fetch_regions,
@@ -24,7 +23,7 @@ class Command(MaCantineBaseCommand):
             "--scope",
             dest="scope",
             type=str,
-            choices=["region", "department", "pat", "epci", "city", "city_with_epci"],
+            choices=["region", "department", "pat", "epci", "city"],
             required=True,
             help="Scope of the geo data to generate (region, department, pat, epci, city)",
         )
@@ -87,24 +86,6 @@ class Command(MaCantineBaseCommand):
                     "nom": normalize_geo_label(city["nom"]),
                     "codeDepartement": city["codeDepartement"],
                     # "codeRegion": city["codeRegion"],
-                }
-                for city in city_list
-            ]
-            # export to JSON file
-            with open(f"{scope}.json", "w", encoding="utf-8") as f:
-                json.dump(city_list_filtered, f, ensure_ascii=False, indent=2)
-
-        elif scope == "city_with_epci":
-            city_list = fetch_communes_with_more_fields()
-            city_list_filtered = [
-                {
-                    "code": city["code"],
-                    "nom": normalize_geo_label(city["nom"]),
-                    "siren": city["siren"] if "siren" in city else None,
-                    "population": city["population"] if "population" in city else None,
-                    "codeDepartement": city["codeDepartement"],
-                    "codeRegion": city["codeRegion"],
-                    "codeEpci": city["codeEpci"] if "codeEpci" in city else None,
                 }
                 for city in city_list
             ]
