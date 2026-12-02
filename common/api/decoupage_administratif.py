@@ -3,6 +3,7 @@ import json
 import requests
 
 from common.cache.utils import CACHE_TIMEOUT_7_days, get_or_set_cache
+from common.utils.utils import normalize_geo_label
 
 logger = logging.getLogger(__name__)
 
@@ -168,7 +169,7 @@ def map_communes_infos():
         communes = fetch_communes_with_more_fields()
         for commune in communes:
             commune_details[commune["code"]] = {}
-            commune_details[commune["code"]]["city"] = commune.get("nom", None)
+            commune_details[commune["code"]]["city"] = normalize_geo_label(commune.get("nom", None))
             commune_details[commune["code"]]["postal_code_list"] = commune.get("codesPostaux", [])
             commune_details[commune["code"]]["department"] = commune.get("codeDepartement", None)
             commune_details[commune["code"]]["region"] = commune.get("codeRegion", None)
@@ -188,7 +189,7 @@ def map_epcis_code_name():
     try:
         epcis = fetch_epcis()
         for epci in epcis:
-            epcis_names[epci["code"]] = epci["nom"]
+            epcis_names[epci["code"]] = normalize_geo_label(epci["nom"])
     except requests.exceptions.HTTPError as e:
         logger.info(e)
     return epcis_names
@@ -224,7 +225,7 @@ def mock_fetch_communes(mock, success=True):
             text=json.dumps(
                 [
                     {
-                        "nom": "L'Abergement-de-Varey",
+                        "nom": "L\u2019Abergement-de-Varey",  # typographic quote: see normalize_geo_label
                         "code": "01002",
                         "codeDepartement": "01",
                         "siren": "210100020",
@@ -281,7 +282,10 @@ def mock_fetch_epcis(mock, success=True):
                     {"nom": "CC Faucigny - Glières", "code": "200000172"},
                     {"nom": "Grenoble-Alpes-Métropole", "code": "200040715"},
                     {"nom": "Métropole Européenne de Lille", "code": "200093201"},
-                    {"nom": "Montpellier Méditerranée Métropole", "code": "243400017"},
+                    {
+                        "nom": "Montpellier Méditerranée Métropole ",
+                        "code": "243400017",
+                    },  # trailing space: see normalize_geo_label
                 ]
             ),
         )

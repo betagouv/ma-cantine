@@ -35,6 +35,19 @@ class CanteenUpdateGeoDataUsingCityInseeCodeCommandTest(TestCase):
         mock_get_pat_dataset_resource(mock)
         mock_get_pat_csv(mock)
 
+    def test_canteen_geo_labels_normalized(self, mock):
+        # the mocked commune & EPCI names contain a typographic quote & a trailing space (see normalize_geo_label)
+        self.mock_apis(mock)
+        canteen = CanteenFactory(siret="21340172201787", city_insee_code="01002", **GEO_FIELDS_EMPTY)
+        canteen_montpellier = CanteenFactory(siret="21380185500072", city_insee_code="34172", **GEO_FIELDS_EMPTY)
+
+        call_command(COMMAND_NAME, apply=True)
+
+        canteen.refresh_from_db()
+        self.assertEqual(canteen.city, "L'Abergement-de-Varey")
+        canteen_montpellier.refresh_from_db()
+        self.assertEqual(canteen_montpellier.epci_lib, "Montpellier Méditerranée Métropole")
+
     def test_canteen_with_missing_geo_data(self, mock):
         self.mock_apis(mock)
         # e.g. SIRET canteen created via the frontend: city_insee_code, city & postal_code already filled
