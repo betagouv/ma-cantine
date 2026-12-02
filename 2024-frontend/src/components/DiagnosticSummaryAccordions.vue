@@ -4,7 +4,7 @@ import { useRouter } from "vue-router"
 import AppLinkRouter from "@/components/AppLinkRouter.vue"
 import DiagnosticSummaryAppro from "@/components/DiagnosticSummaryAppro.vue"
 import DiagnosticSummaryThematiques from "@/components/DiagnosticSummaryThematiques.vue"
-import DiagnosticModalCancel from "@/components/DiagnosticModalCancel.vue"
+import DiagnosticModalEditApprovisionnements from "@/components/DiagnosticModalEditApprovisionnements.vue"
 
 const props = defineProps(['volets', 'open', 'anchorName', 'isTeledeclared', 'diagnosticRecap'])
 const activeAccordion = ref(props.open)
@@ -65,7 +65,7 @@ const isVoletTeledeclared = (volet) => {
       </div>
     </DsfrAccordion>
   </DsfrAccordionsGroup>
-  <DiagnosticModalCancel :opened="showCancelModal" @close="showCancelModal = false" />
+  <DiagnosticModalEditApprovisionnements :opened="showCancelModal" @close="showCancelModal = false" />
 </template>
 
 <style lang="scss" scoped>
