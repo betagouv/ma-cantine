@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from "vue"
+import { computed, ref } from "vue"
 import { storeToRefs } from "pinia"
 import { useRouter } from "vue-router"
 import { useStoreCanteen } from "@/stores/canteen.js"
@@ -13,6 +13,8 @@ import DiagnosticSatellitesLinked from "@/components/DiagnosticSatellitesLinked.
 import DiagnosticPurchasesLinked from "@/components/DiagnosticPurchasesLinked.vue"
 import DiagnosticSummary from "@/components/DiagnosticSummary.vue"
 import DiagnosticPdf from "@/components/DiagnosticPdf.vue"
+import DiagnosticModalCancel from "@/components/DiagnosticModalCancel.vue"
+import AppDeleteCard from "@/components/AppDeleteCard.vue"
 
 const rootStore = useRootStore()
 const canteenStore = useStoreCanteen()
@@ -60,6 +62,9 @@ const createDiagnostic = () => {
 }
 const goToTunnel = (pageName) => router.push({ name: pageName })
 const showError = (message) => rootStore.notifyServerError(message)
+
+/* Cancel teledeclaration */
+const showCancelModal = ref(false)
 </script>
 <template>
   <DsfrAlert class="fr-mb-4w" title="Nouvelle télédéclaration en cours de développement" description="Dans le cadre d'amélioration de la télédéclaration 2027, cette page est en cours de développement et n'est pas encore complète ou stabilisée. Vous pouvez toutefois déjà commencer à l'utiliser mais il est possible que vous rencontriez des bugs ou des fonctionnalités non disponibles." type="warning" />
@@ -121,4 +126,13 @@ const showError = (message) => rootStore.notifyServerError(message)
     <DiagnosticSatellitesLinked class="fr-mt-4w" :canteen-informations="canteenInformations" />
     <DiagnosticPurchasesLinked class="fr-mt-4w" />
   </div>
+  <AppDeleteCard
+    v-if="isTeledeclared"
+    title="Annuler la télédéclaration"
+    button-label="Annuler ma télédéclaration"
+    @click="showCancelModal = true"
+  >
+    <p class="fr-mb-0">En annulant votre télédéclaration vos données resteront saisies mais non télédéclarées.</p>
+  </AppDeleteCard>
+  <DiagnosticModalCancel :opened="showCancelModal" @close="showCancelModal = false" />
 </template>
