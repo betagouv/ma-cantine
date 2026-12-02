@@ -55,6 +55,7 @@ const displayError = (error) => {
   <DsfrModal
     :opened="opened"
     :title="sentences.title"
+    icon="fr-icon-archive-fill"
     @close="emit('close')"
   >
     <p class="fr-mb-1w">En archivant l'établissement :</p>
@@ -62,8 +63,9 @@ const displayError = (error) => {
       <li>il sera automatiquement masqué de votre tableau de bord</li>
       <li>il sera retiré du registre national des cantines</li>
       <li>il sera retiré de l’annuaire des cantines</li>
-      <li>tous les bilans déjà déclarés seront conservés</li>
+      <li>tous les bilans déjà télédéclarés seront conservés</li>
     </ul>
+    <p class="fr-text--bold">Souhaitez-vous archiver votre {{ canteenInformations.isGroupe ? "groupe" : "cantine" }} ?</p>
     <div class="ma-cantine--flex-end">
       <DsfrButton
         secondary

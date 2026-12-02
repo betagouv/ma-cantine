@@ -38,7 +38,7 @@ const cancelTeledeclaration = () => {
       En annulant votre télédéclaration l'ensemble des données restent saisies mais votre télédéclaration passera en statut
       <DsfrBadge label="À télédéclarer" type="warning" no-icon small />.
     </p>
-    <p class="fr-text--bold">Confirmez-vous l’annulation de votre télédéclaration ?</p>
+    <p class="fr-text--bold">Souhaitez-vous annuler votre télédéclaration ?</p>
     <div class="ma-cantine--flex-end">
       <DsfrButton
         secondary

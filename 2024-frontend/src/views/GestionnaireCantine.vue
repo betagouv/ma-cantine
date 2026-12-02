@@ -37,7 +37,7 @@ const showDeleteModal = ref(false)
   />
   <AppDeleteCard
     class="fr-mt-6w"
-    icon="mdi mdi-archive"
+    icon="fr-icon-archive-fill"
     :title="archiveLabel"
     :button-label="archiveLabel"
     @click="showDeleteModal = true"
@@ -46,8 +46,8 @@ const showDeleteModal = ref(false)
       <span v-if="canteenInformations.isGroupe">La gestion groupée des cantines du groupe n’est plus pertinente ?</span>
       <span v-else>Vous ne souhaitez plus faire apparaître cette cantine sur la plateforme <em>ma cantine</em> ?</span>
     </p>
-    <p v-if="canteenInformations.isGroupe" class="fr-mb-0 fr-mt-2w">
-      Attention : si vous archivez un groupe, les cantines seront uniquement dissociées du groupe, mais ne seront pas archivées.
+    <p v-if="canteenInformations.isGroupe" class="fr-mb-0">
+      Si vous archivez un groupe, les cantines seront uniquement dissociées du groupe, mais ne seront pas archivées.
     </p>
   </AppDeleteCard>
   <CanteenModalDelete :opened="showDeleteModal" @close="showDeleteModal = false" />
