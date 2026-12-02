@@ -116,11 +116,11 @@ renamed as (
             then re -> 'etablissement' ->> 'adresse'
         end                                                     as etablissement_adresse,
         case
-            when re -> 'etablissement' ->> 'latitude' ~ '^-?[0-9]+(\.[0-9]+)?(e[-+]?[0-9]+)?$'
+            when re -> 'etablissement' ->> 'latitude' ~ '^-?[0-9]+(\.[0-9]+)?$'
             then (re -> 'etablissement' ->> 'latitude')::double precision
         end                                                     as etablissement_latitude,
         case
-            when re -> 'etablissement' ->> 'longitude' ~ '^-?[0-9]+(\.[0-9]+)?(e[-+]?[0-9]+)?$'
+            when re -> 'etablissement' ->> 'longitude' ~ '^-?[0-9]+(\.[0-9]+)?$'
             then (re -> 'etablissement' ->> 'longitude')::double precision
         end                                                     as etablissement_longitude
         --creation_mtm_source,
