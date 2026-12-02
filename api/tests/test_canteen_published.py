@@ -65,6 +65,20 @@ class CanteenPublishedListApiTest(APITestCase):
             self.assertFalse("managers" in received_canteen)
             self.assertFalse("managerInvitations" in received_canteen)
 
+    def test_get_published_canteens_with_2020_diagnostic(self):
+        """
+        Diagnostics before the first TELEDECLARATION_YEARS year (2021) should not break the badges
+        """
+        canteen = CanteenFactory(region=Region.corse)
+        DiagnosticFactory(canteen=canteen, year=2020, valeur_totale=1000, valeur_bio=0)
+
+        response = self.client.get(reverse("published_canteens"))
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        body = response.json()
+        self.assertEqual(body["results"][0]["badges"]["year"], 2020)
+        self.assertFalse(body["results"][0]["badges"]["appro"])
+
 
 class CanteenPublishedListFilterApiTest(APITestCase):
     def test_search_single_result(self):
@@ -621,6 +635,15 @@ class CanteenPublishedListFilterApiTest(APITestCase):
 
 
 class PublishedCanteenDetailApiTest(APITestCase):
+    def test_get_single_published_canteen_with_2020_diagnostic(self):
+        canteen = CanteenFactory(region=Region.corse)
+        DiagnosticFactory(canteen=canteen, year=2020, valeur_totale=1000, valeur_bio=0)
+
+        response = self.client.get(reverse("single_published_canteen", kwargs={"pk": canteen.id}))
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.json()["badges"]["year"], 2020)
+
     def test_get_single_published_canteen(self):
         """
         We are able to get a single published canteen.

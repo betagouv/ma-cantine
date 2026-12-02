@@ -1,3 +1,6 @@
+from data.models.diagnostic_teledeclaration_fields import get_teledeclaration_year
+
+# one entry per TELEDECLARATION_YEARS year (see the tests)
 TELEDECLARATION_FIELD_GROUPS = {
     2021: {
         "APPRO_FAMILIES": [
@@ -229,9 +232,12 @@ TELEDECLARATION_FIELD_GROUPS = {
 
 
 def get_teledeclaration_field_groups(year, label):
-    year = int(year) if year else None
-    if year not in TELEDECLARATION_FIELD_GROUPS:
-        raise ValueError(f"Field 'year' expected one of {list(TELEDECLARATION_FIELD_GROUPS.keys())} but got '{year}'.")
+    """
+    The years are the TELEDECLARATION_YEARS (see get_teledeclaration_year):
+    years before the first one (e.g. 2020 diagnostics) use the first year's field groups,
+    other unknown years (e.g. a year after the last one) raise a ValueError.
+    """
+    year = get_teledeclaration_year(year)
     if label == "APPRO_LABELS":
         return (
             TELEDECLARATION_FIELD_GROUPS[year]["APPRO_LABELS_EGALIM"]

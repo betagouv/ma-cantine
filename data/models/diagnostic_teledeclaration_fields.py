@@ -18,11 +18,29 @@ VOLETS_TUNNEL_PROGRESS_FIELD_MAPPING = {
 VOLETS_EDITABLE_WHEN_IS_TELEDECLARED_ALREADY = ["GASPILLAGE", "DIVERSIFICATION", "PLASTIQUE", "INFORMATION"]
 
 
-@cache
+def get_teledeclaration_year(year):
+    """
+    The year of the fields configuration to use for a bilan year
+    - years before the first teledeclaration year (e.g. 2020 diagnostics) use the first year's configuration
+    - other unknown years (e.g. a year after the last teledeclaration year) raise a ValueError
+    """
+    year = int(year) if year else None
+    if year and year < min(TELEDECLARATION_YEARS):
+        year = min(TELEDECLARATION_YEARS)
+    if year not in TELEDECLARATION_YEARS:
+        raise ValueError(f"Field 'year' expected one of {TELEDECLARATION_YEARS} but got '{year}'.")
+    return year
+
+
 def get_teledeclaration_config(year):
     """
     The fields configuration of a bilan year: teledeclaration/<year>/champs.json
     """
+    return _get_teledeclaration_config(get_teledeclaration_year(year))
+
+
+@cache
+def _get_teledeclaration_config(year):
     config_path = Path(settings.BASE_DIR) / "teledeclaration" / str(year) / "champs.json"
     return json.loads(config_path.read_text(encoding="utf-8"))
 
@@ -89,9 +107,7 @@ def _get_teledeclaration_fields(year, volet, diagnostic_type=None, required=Fals
     """
     diagnostic_type (SIMPLE / COMPLETE) is only used by the APPROVISIONNEMENT volet
     """
-    year = int(year) if year else None
-    if year not in TELEDECLARATION_YEARS:
-        raise ValueError(f"Field 'year' expected one of {TELEDECLARATION_YEARS} but got '{year}'.")
+    year = get_teledeclaration_year(year)
     if volet not in VOLETS:
         raise ValueError(f"Volet expected one of {VOLETS} but got '{volet}'.")
     volet_fields = get_teledeclaration_config(year)[volet]
@@ -136,9 +152,7 @@ def get_teledeclaration_fields_all_volets(year, diagnostic_type):
     """
     All the fields of all the volets for a given year (diagnostic_type is used by the APPROVISIONNEMENT volet)
     """
-    year = int(year) if year else None
-    if year not in TELEDECLARATION_YEARS:
-        raise ValueError(f"Field 'year' expected one of {TELEDECLARATION_YEARS} but got '{year}'.")
+    year = get_teledeclaration_year(year)
     return [field for volet in VOLETS for field in get_teledeclaration_fields_all(year, volet, diagnostic_type)]
 
 

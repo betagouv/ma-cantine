@@ -15,6 +15,7 @@ from data.models.diagnostic_teledeclaration_fields import (
     get_teledeclaration_fields_required,
     get_teledeclaration_latest_verbose_names,
     get_teledeclaration_verbose_names,
+    get_teledeclaration_year,
     get_tunnel_progress_field,
 )
 
@@ -237,17 +238,45 @@ class TeledeclarationFieldsTest(SimpleTestCase):
         # depends on the year
         self.assertNotIn("service_type", get_fields_editable_when_is_teledeclared_already(2023))
         self.assertIn("service_type", get_fields_editable_when_is_teledeclared_already(2024))
+        # years before the first teledeclaration year: fallback (the campaign period validation still applies)
+        self.assertEqual(
+            get_fields_editable_when_is_teledeclared_already(2020),
+            get_fields_editable_when_is_teledeclared_already(min(TELEDECLARATION_YEARS)),
+        )
         with self.assertRaises(ValueError):
-            get_fields_editable_when_is_teledeclared_already(2020)
+            get_fields_editable_when_is_teledeclared_already(max(TELEDECLARATION_YEARS) + 1)
+
+    def test_year_before_first_teledeclaration_year(self):
+        # e.g. 2019 & 2020 diagnostics: fallback to the first teledeclaration year
+        first_year = min(TELEDECLARATION_YEARS)
+        for year in [2019, 2020, "2020"]:
+            with self.subTest(year=year):
+                self.assertEqual(get_teledeclaration_year(year), first_year)
+                self.assertEqual(get_teledeclaration_config(year), get_teledeclaration_config(first_year))
+                self.assertEqual(
+                    get_teledeclaration_fields_required(year, "APPROVISIONNEMENT", "SIMPLE"),
+                    get_teledeclaration_fields_required(first_year, "APPROVISIONNEMENT", "SIMPLE"),
+                )
+                self.assertEqual(
+                    get_teledeclaration_fields_all_volets(year, "SIMPLE"),
+                    get_teledeclaration_fields_all_volets(first_year, "SIMPLE"),
+                )
 
     def test_errors(self):
+        next_year = max(TELEDECLARATION_YEARS) + 1
+        for year in [None, next_year]:
+            with self.subTest(year=year):
+                with self.assertRaises(ValueError):
+                    get_teledeclaration_year(year)
+                with self.assertRaises(ValueError):
+                    get_teledeclaration_config(year)
         with self.assertRaises(ValueError):
-            get_teledeclaration_fields_all(2020, "APPROVISIONNEMENT", "SIMPLE")
+            get_teledeclaration_fields_all(next_year, "APPROVISIONNEMENT", "SIMPLE")
         with self.assertRaises(ValueError):
             get_teledeclaration_fields_all(2025, "UNKNOWN")
         with self.assertRaises(ValueError):
             get_teledeclaration_fields_all(2025, "APPROVISIONNEMENT")  # APPROVISIONNEMENT requires a diagnostic_type
         with self.assertRaises(ValueError):
-            get_teledeclaration_fields_all_volets(2020, "SIMPLE")
+            get_teledeclaration_fields_all_volets(next_year, "SIMPLE")
         with self.assertRaises(ValueError):
             get_teledeclaration_fields_all_volets(2025, None)  # APPROVISIONNEMENT requires a diagnostic_type
