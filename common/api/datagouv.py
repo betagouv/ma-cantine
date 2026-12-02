@@ -53,6 +53,8 @@ MA_CANTINE_DATAGOUV_TELEDECLARATION_SCHEMA_URL = f"{settings.GITHUB_RAW_BASE_URL
 # Note: data updated twice a year
 # Note: communes can belong to multiple PATs
 # Note: why do we use the ISO-8859-1 csv? because the other one contains even weirder characters like "AgglomÃ©ration"
+# Note: this csv is in fact Windows-1252 (e.g. "œ", "’"), but it is served with a "charset=utf-8" header:
+# we decode it explicitly as cp1252 (see fetch_pats), otherwise the accented characters become "�"
 
 PAT_DATAGOUV_DATASET_ID = "pat-projets-alimentaires-territoriaux-description"
 PAT_DATAGOUV_URL = f"https://www.data.gouv.fr/datasets/{PAT_DATAGOUV_DATASET_ID}"
@@ -141,6 +143,8 @@ def fetch_pats():
         api_url = get_dataset_resource(PAT_DATAGOUV_DATASET_ID, PAT_DATAGOUV_RESOURCE_ID)
         api_response = requests.get(api_url["url"])
         api_response.raise_for_status()
+        # the server announces utf-8, but the file is Windows-1252 (see the PAT notes above)
+        api_response.encoding = "cp1252"
         reader = csv.DictReader(api_response.iter_lines(decode_unicode=True), delimiter=";")
         # the csv is BIG (4+ MB). So we only keep the fields we need.
         return [{field: row[field] for field in FIELDS_TO_KEEP} for row in reader]
@@ -223,6 +227,12 @@ def mock_get_pat_csv(mock, success=True):
         pat_csv_text += '1554;https://france-pat.fr/pat/pat-de-montpellier-mediterranee-metropole/;"PAT de Montpellier Méditerranée Métropole";"Politique Agroécologique et Alimentaire";Occitanie;Hérault;;34179,34227,34259,34116,34164,34244,34022,34134,34198,34295,34327,34087,34088,34120,34057,34169,34217,34249,34058,34090,34202,34027,34123,34172,34077,34270,34095,34337,34256,34129,34307\n'
         pat_csv_text += '1555;https://france-pat.fr/pat/pat-de-lherault/;"PAT du Département de l\'Hérault";"Vers une alimentation saine, durable et de qualité pour tous dans l’Hérault";Occitanie;Hérault;;34002,34018,34034,34050,34066,34082,34098,34114,34130,34146,34162,34178,34194,34210,34226,34242,34258,34274,34291,34307,34323,34340,34003,34019,34035,34051,34067,34083,34099,34115,34131,34147,34163,34179,34195,34211,34227,34243,34259,34276,34292,34308,34324,34341,34004,34020,34036,34052,34068,34084,34100,34116,34132,34148,34164,34180,34196,34212,34228,34244,34260,34277,34293,34309,34325,34342,34005,34021,34037,34053,34069,34085,34101,34117,34133,34149,34165,34181,34197,34213,34229,34245,34261,34278,34294,34310,34326,34343,34006,34022,34038,34054,34070,34086,34102,34118,34134,34150,34166,34182,34198,34214,34230,34246,34262,34279,34295,34311,34327,34344,34007,34023,34039,34055,34071,34087,34103,34119,34135,34151,34167,34183,34199,34215,34231,34247,34263,34280,34296,34312,34328,34008,34024,34040,34056,34072,34088,34104,34120,34136,34152,34168,34184,34200,34216,34232,34248,34264,34281,34297,34313,34329,34009,34025,34041,34057,34073,34089,34105,34121,34137,34153,34169,34185,34201,34217,34233,34249,34265,34282,34298,34314,34331,34010,34026,34042,34058,34074,34090,34106,34122,34138,34154,34170,34186,34202,34218,34234,34250,34266,34283,34299,34315,34332,34011,34027,34043,34059,34075,34091,34107,34123,34139,34155,34171,34187,34203,34219,34235,34251,34267,34284,34300,34316,34333,34012,34028,34044,34060,34076,34092,34108,34124,34140,34156,34172,34188,34204,34220,34236,34252,34268,34285,34301,34317,34334,34013,34029,34045,34061,34077,34093,34109,34125,34141,34157,34173,34189,34205,34221,34237,34253,34269,34286,34302,34318,34335,34014,34030,34046,34062,34078,34094,34110,34126,34142,34158,34174,34190,34206,34222,34238,34254,34270,34287,34303,34319,34336,34015,34031,34047,34063,34079,34095,34111,34127,34143,34159,34175,34191,34207,34223,34239,34255,34271,34288,34304,34320,34337,34016,34032,34048,34064,34080,34096,34112,34128,34144,34160,34176,34192,34208,34224,34240,34256,34272,34289,34305,34321,34338,34001,34017,34033,34049,34065,34081,34097,34113,34129,34145,34161,34177,34193,34209,34225,34241,34257,34273,34290,34306,34322,34339\n'
 
-        mock.get(api_url, text=pat_csv_text, status_code=200)
+        # same as the real file: Windows-1252 content, served with a "charset=utf-8" header
+        mock.get(
+            api_url,
+            content=pat_csv_text.encode("cp1252"),
+            headers={"Content-Type": "text/csv; charset=utf-8"},
+            status_code=200,
+        )
     else:
         mock.get(api_url, text="", status_code=403)
