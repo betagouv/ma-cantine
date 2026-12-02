@@ -1,6 +1,6 @@
 import json
 
-from common.utils.utils import clean_unicode_string
+from common.utils.utils import normalize_geo_label
 from common.api.datagouv import fetch_pats
 from common.api.decoupage_administratif import (
     fetch_communes,
@@ -38,6 +38,7 @@ class Command(MaCantineBaseCommand):
         if scope == "region":
             region_list = fetch_regions()
             # no need to filter, already contains only the code and name
+            region_list = [{**region, "nom": normalize_geo_label(region["nom"])} for region in region_list]
             # TODO: order by name
             # export to JSON file
             with open(f"{scope}.json", "w", encoding="utf-8") as f:
@@ -48,7 +49,7 @@ class Command(MaCantineBaseCommand):
             department_list_filtered = [
                 {
                     "code": department["code"],
-                    "nom": department["nom"],
+                    "nom": normalize_geo_label(department["nom"]),
                     # "codeRegion": department["codeRegion"],
                 }
                 for department in department_list
@@ -62,7 +63,7 @@ class Command(MaCantineBaseCommand):
             pat_list_filtered = [
                 {
                     "code": pat["id"],
-                    "nom": clean_unicode_string(pat["nom_administratif"]),
+                    "nom": normalize_geo_label(pat["nom_administratif"]),
                 }
                 for pat in pat_list
             ]
@@ -73,6 +74,7 @@ class Command(MaCantineBaseCommand):
         elif scope == "epci":
             epci_list = fetch_epcis()
             # no need to filter, already contains only the code and name
+            epci_list = [{**epci, "nom": normalize_geo_label(epci["nom"])} for epci in epci_list]
             # export to JSON file
             with open("epci.json", "w", encoding="utf-8") as f:
                 json.dump(epci_list, f, ensure_ascii=False, indent=2)
@@ -82,7 +84,7 @@ class Command(MaCantineBaseCommand):
             city_list_filtered = [
                 {
                     "code": city["code"],
-                    "nom": city["nom"],
+                    "nom": normalize_geo_label(city["nom"]),
                     "codeDepartement": city["codeDepartement"],
                     # "codeRegion": city["codeRegion"],
                 }
@@ -97,7 +99,7 @@ class Command(MaCantineBaseCommand):
             city_list_filtered = [
                 {
                     "code": city["code"],
-                    "nom": city["nom"],
+                    "nom": normalize_geo_label(city["nom"]),
                     "siren": city["siren"] if "siren" in city else None,
                     "population": city["population"] if "population" in city else None,
                     "codeDepartement": city["codeDepartement"],

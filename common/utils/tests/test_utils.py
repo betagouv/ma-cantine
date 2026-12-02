@@ -20,14 +20,21 @@ class UtilsTest(TestCase):
             with self.subTest(text=TUPLE):
                 self.assertEqual(utils_utils.normalize_string(TUPLE[0]), TUPLE[1])
 
-    def test_clean_unicode_string(self):
+    def test_normalize_geo_label(self):
         for TUPLE in [
-            ("Caf<U+00E9>", "Café"),
-            ("PAT dAzur", "PAT d'Azur"),
-            ("foo\x92bar\x07baz", "foo'barbaz"),
+            (
+                "PAT de la Communauté d\u2019Agglomération de l\u2019Ouest",
+                "PAT de la Communauté d'Agglomération de l'Ouest",
+            ),
+            ("PAT \u201cMange local\u201d \u2018ici\u2019", "PAT \"Mange local\" 'ici'"),
+            ("PAT de la Métropole de Brest ", "PAT de la Métropole de Brest"),
+            ("PAT Cœur de Savoie", "PAT Cœur de Savoie"),
+            ("PAT de l'Ise\u0300re", "PAT de l'Isère"),  # NFC
+            ("", ""),
+            (None, None),
         ]:
             with self.subTest(text=TUPLE):
-                self.assertEqual(utils_utils.clean_unicode_string(TUPLE[0]), TUPLE[1])
+                self.assertEqual(utils_utils.normalize_geo_label(TUPLE[0]), TUPLE[1])
 
 
 class CommandsTest(TestCase):

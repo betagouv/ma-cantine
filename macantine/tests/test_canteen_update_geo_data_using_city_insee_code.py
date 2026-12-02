@@ -35,6 +35,19 @@ class CanteenUpdateGeoDataUsingCityInseeCodeCommandTest(TestCase):
         mock_get_pat_dataset_resource(mock)
         mock_get_pat_csv(mock)
 
+    def test_canteen_geo_labels_normalized(self, mock):
+        # the mocked commune & EPCI names contain a typographic quote & a trailing space (see normalize_geo_label)
+        self.mock_apis(mock)
+        canteen = CanteenFactory(siret="21340172201787", city_insee_code="01002", **GEO_FIELDS_EMPTY)
+        canteen_montpellier = CanteenFactory(siret="21380185500072", city_insee_code="34172", **GEO_FIELDS_EMPTY)
+
+        call_command(COMMAND_NAME, apply=True)
+
+        canteen.refresh_from_db()
+        self.assertEqual(canteen.city, "L'Abergement-de-Varey")
+        canteen_montpellier.refresh_from_db()
+        self.assertEqual(canteen_montpellier.epci_lib, "Montpellier Méditerranée Métropole")
+
     def test_canteen_with_missing_geo_data(self, mock):
         self.mock_apis(mock)
         # e.g. SIRET canteen created via the frontend: city_insee_code, city & postal_code already filled
@@ -178,6 +191,7 @@ class CanteenUpdateGeoDataUsingCityInseeCodeCommandOverwritePATTest(TestCase):
         mock_get_pat_dataset_resource(mock)
         mock_get_pat_csv(mock)
         canteen = CanteenFactory(city_insee_code="38039", pat_list=[], pat_lib_list=[])
+        canteen_lille = CanteenFactory(city_insee_code="59512", pat_list=[], pat_lib_list=[])
 
         call_command(COMMAND_NAME, fields=["pat_list", "pat_lib_list"], overwrite=True, apply=True)
 
@@ -185,9 +199,13 @@ class CanteenUpdateGeoDataUsingCityInseeCodeCommandOverwritePATTest(TestCase):
         self.assertEqual(
             canteen.pat_lib_list,
             [
-                "PAT du Département de l'Isère",
+                "PAT du Département de l'Isère",  # normalized (see normalize_geo_label): ’ → ', trailing space
                 "Projet Alimentaire inter Territorial de la Grande région grenobloise",
             ],
+        )
+        canteen_lille.refresh_from_db()
+        self.assertEqual(
+            canteen_lille.pat_lib_list, ["PAT de la Métropole Européenne de Lille (MEL) - Cœur de métropole"]
         )
 
     def test_canteen_ok(self, mock):
