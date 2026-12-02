@@ -132,7 +132,9 @@ const showCancelModal = ref(false)
     button-label="Annuler ma télédéclaration"
     @click="showCancelModal = true"
   >
-    <p class="fr-mb-0">En annulant votre télédéclaration vos données resteront saisies mais non télédéclarées.</p>
+    <p class="fr-mb-0">
+      En annulant votre télédéclaration, vos données resteront saisies<span v-if="!canteenInformations.isGroupe"> et toujours visibles sur la page trouver une cantine votre page publique</span>.
+    </p>
   </AppDeleteCard>
   <DiagnosticModalCancel :opened="showCancelModal" @close="showCancelModal = false" />
 </template>
