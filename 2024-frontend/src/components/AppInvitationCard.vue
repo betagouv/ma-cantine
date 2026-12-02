@@ -26,7 +26,7 @@ const title = computed(() => {
       <div class="fr-col-12 fr-col-md-9">
         <p class="fr-text--bold fr-mb-0">{{ title }}</p>
         <p v-if="isAddSatellite" class="fr-mb-0 fr-text--sm fr-text-mention--grey">
-          Le groupe déclarera les appros pour cette cantine et éventuellement les autres volets thématiques EGalim.
+          Le groupe déclarera les approvisionnements pour cette cantine et éventuellement les autres volets thématiques EGalim.
           <a :href="documentation.groupesRestaurantsSatellites" target="_blank">En&nbsp;savoir&nbsp;plus&nbsp;sur&nbsp;la&nbsp;gestion&nbsp;groupée</a>
         </p>
       </div>
