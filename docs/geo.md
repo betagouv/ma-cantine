@@ -97,7 +97,6 @@ voir [common/api/decoupage_administratif.py](../common/api/decoupage_administrat
 * Backend : rien à faire, l'API Découpage Administratif est appelée en direct (cache de 7 jours)
 * Frontend : regénérer les fichiers JSON avec `python manage.py generate_geo_data_to_json --scope <scope>`, puis les copier dans `2024-frontend/src/data/` :
   * `--scope city` : `city.json` → `communes.json`
-  * `--scope city_with_epci` : `city_with_epci.json` → `communes_avec_epci.json`
   * `--scope epci` : `epci.json` → `epcis.json`
   * `--scope department` : `department.json` → `departements.json`
   * `--scope region` : `region.json` → `regions.json`
