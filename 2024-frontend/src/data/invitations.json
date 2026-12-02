@@ -1,0 +1,15 @@
+{
+  "category": {
+    "addSatellite": "ADD_SATELLITE"
+  },
+  "status": {
+    "sent": "SENT",
+    "accepted": "ACCEPTED",
+    "declined": "DECLINED",
+    "cancelled": "CANCELLED"
+  },
+  "direction": {
+    "sent": "SENT",
+    "received": "RECEIVED"
+  }
+}
