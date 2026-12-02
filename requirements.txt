@@ -272,6 +272,7 @@ importlib-metadata==9.0.1
 inflection==0.5.1
     # via drf-spectacular
 ipython==9.17.1
+    # via ma-cantine
 ipython-pygments-lexers==1.1.1
     # via ipython
 isodate==0.7.2
