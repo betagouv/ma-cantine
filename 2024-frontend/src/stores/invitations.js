@@ -18,6 +18,23 @@ const useStoreInvitations = defineStore("invitations", () => {
     receivedInvitations.value = Array.isArray(response) ? response : []
   }
 
+  /* Answer */
+  async function acceptInvitation(invitationId) {
+    const response = await invitationsService.acceptInvitation(invitationId)
+    if (isError(response)) return response
+    await fetchReceivedInvitations()
+    return response
+  }
+
+  async function declineInvitation(invitationId) {
+    const response = await invitationsService.declineInvitation(invitationId)
+    if (isError(response)) return response
+    await fetchReceivedInvitations()
+    return response
+  }
+
+  const isError = (response) => response?.status === "error" || response instanceof Error
+
   /* Empty store */
   function deleteStore() {
     receivedInvitations.value = []
@@ -28,6 +45,8 @@ const useStoreInvitations = defineStore("invitations", () => {
     receivedInvitationsPending,
     initStore,
     fetchReceivedInvitations,
+    acceptInvitation,
+    declineInvitation,
     deleteStore,
   }
 })
