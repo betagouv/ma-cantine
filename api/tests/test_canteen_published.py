@@ -67,7 +67,7 @@ class CanteenPublishedListApiTest(APITestCase):
 
     def test_get_published_canteens_with_2020_diagnostic(self):
         """
-        Diagnostics before the first year of TELEDECLARATION_FIELD_GROUPS (2021) should not break the badges
+        Diagnostics before the first TELEDECLARATION_YEARS year (2021) should not break the badges
         """
         canteen = CanteenFactory(region=Region.corse)
         DiagnosticFactory(canteen=canteen, year=2020, valeur_totale=1000, valeur_bio=0)

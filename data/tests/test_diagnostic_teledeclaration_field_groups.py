@@ -4,9 +4,14 @@ from data.models.diagnostic_teledeclaration_field_groups import (
     TELEDECLARATION_FIELD_GROUPS,
     get_teledeclaration_field_groups,
 )
+from data.models.diagnostic_teledeclaration_fields import TELEDECLARATION_YEARS
 
 
 class TeledeclarationFieldGroupsTest(TestCase):
+    def test_every_teledeclaration_year_has_field_groups(self):
+        # TELEDECLARATION_YEARS is the pivot: a new year must be added in both places
+        self.assertEqual(list(TELEDECLARATION_FIELD_GROUPS), TELEDECLARATION_YEARS)
+
     def test_get_teledeclaration_field_groups(self):
         self.assertEqual(
             get_teledeclaration_field_groups(2025, "APPRO_FAMILIES"),
