@@ -178,6 +178,7 @@ class CanteenUpdateGeoDataUsingCityInseeCodeCommandOverwritePATTest(TestCase):
         mock_get_pat_dataset_resource(mock)
         mock_get_pat_csv(mock)
         canteen = CanteenFactory(city_insee_code="38039", pat_list=[], pat_lib_list=[])
+        canteen_lille = CanteenFactory(city_insee_code="59512", pat_list=[], pat_lib_list=[])
 
         call_command(COMMAND_NAME, fields=["pat_list", "pat_lib_list"], overwrite=True, apply=True)
 
@@ -185,9 +186,13 @@ class CanteenUpdateGeoDataUsingCityInseeCodeCommandOverwritePATTest(TestCase):
         self.assertEqual(
             canteen.pat_lib_list,
             [
-                "PAT du Département de l'Isère",
+                "PAT du Département de l'Isère",  # normalized (see normalize_geo_label): ’ → ', trailing space
                 "Projet Alimentaire inter Territorial de la Grande région grenobloise",
             ],
+        )
+        canteen_lille.refresh_from_db()
+        self.assertEqual(
+            canteen_lille.pat_lib_list, ["PAT de la Métropole Européenne de Lille (MEL) - Cœur de métropole"]
         )
 
     def test_canteen_ok(self, mock):

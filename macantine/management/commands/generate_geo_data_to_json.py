@@ -1,6 +1,6 @@
 import json
 
-from common.utils.utils import clean_unicode_string
+from common.utils.utils import normalize_geo_label
 from common.api.datagouv import fetch_pats
 from common.api.decoupage_administratif import (
     fetch_communes,
@@ -62,7 +62,7 @@ class Command(MaCantineBaseCommand):
             pat_list_filtered = [
                 {
                     "code": pat["id"],
-                    "nom": clean_unicode_string(pat["nom_administratif"]),
+                    "nom": normalize_geo_label(pat["nom_administratif"]),
                 }
                 for pat in pat_list
             ]
