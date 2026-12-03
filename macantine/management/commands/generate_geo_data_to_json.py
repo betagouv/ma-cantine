@@ -2,8 +2,8 @@ import json
 
 from common.utils.utils import normalize_geo_label
 from common.api.datagouv.pat import fetch_pats
-from common.api.datagouv.decoupage_administratif import fetch_epcis
-from common.api.decoupage_administratif import fetch_communes, fetch_departements, fetch_regions
+from common.api.datagouv.decoupage_administratif import fetch_communes, fetch_epcis
+from common.api.decoupage_administratif import fetch_departements, fetch_regions
 from common.utils.commands import MaCantineBaseCommand
 
 
@@ -78,9 +78,8 @@ class Command(MaCantineBaseCommand):
             city_list_filtered = [
                 {
                     "code": city["code"],
-                    "nom": normalize_geo_label(city["nom"]),
                     "codeDepartement": city["codeDepartement"],
-                    # "codeRegion": city["codeRegion"],
+                    "nom": normalize_geo_label(city["nom"]),
                 }
                 for city in city_list
             ]

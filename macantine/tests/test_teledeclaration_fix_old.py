@@ -5,7 +5,7 @@ from django.test import TestCase
 
 from macantine.tests.test_etl_common import setUpTestData as ETLCommonSetUpTestData
 from common.api.datagouv.pat import mock_get_pat_csv, mock_get_pat_dataset_resource
-from common.api.decoupage_administratif import mock_fetch_communes
+from common.api.datagouv.decoupage_administratif import mock_fetch_communes, mock_fetch_epcis
 from data.models import Diagnostic
 
 
@@ -20,6 +20,7 @@ class TestTeledeclarationFixOldCommandTest(TestCase):
     @requests_mock.Mocker()
     def test_set_canteen_snapshot_epci_and_pat_list_from_city_insee_code(self, mock):
         mock_fetch_communes(mock)
+        mock_fetch_epcis(mock)
         mock_get_pat_dataset_resource(mock)
         mock_get_pat_csv(mock)
 
@@ -50,6 +51,7 @@ class TestTeledeclarationFixOldCommandTest(TestCase):
     @requests_mock.Mocker()
     def test_set_satellites_snapshot_epci_and_pat_list_from_city_insee_code(self, mock):
         mock_fetch_communes(mock)
+        mock_fetch_epcis(mock)
         mock_get_pat_dataset_resource(mock)
         mock_get_pat_csv(mock)
 

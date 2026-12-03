@@ -14,11 +14,12 @@ logger = logging.getLogger(__name__)
 # URL: https://www.data.gouv.fr/datasets/decoupage-administratif-1
 # Note: 1 resource per year & per level (the JSON files of the @etalab/decoupage-administratif package, also used by the API)
 # Note: the year is pinned (like the PAT): to update it, change the year & the resource ids (see docs/geo.md)
-# Note: for now, only the EPCI come from data.gouv.fr (the other levels still come from the API)
+# Note: for now, only the communes & EPCI come from data.gouv.fr (the other levels still come from the API)
 
 DECOUPAGE_ADMINISTRATIF_DATAGOUV_DATASET_ID = "decoupage-administratif-1"
 DECOUPAGE_ADMINISTRATIF_DATAGOUV_YEAR = 2025
 DECOUPAGE_ADMINISTRATIF_DATAGOUV_RESOURCE_IDS = {
+    "communes": "9dc54906-1e5b-4795-bc9f-6d0f537495dc",  # Données communes (...) 2025
     "epci": "4f02ce39-2a91-4a8b-85cb-c6a0f912516b",  # Données EPCI 2025
 }
 
@@ -60,6 +61,36 @@ def fetch_decoupage_administratif_datagouv_resource(level):
     return response.json()
 
 
+def fetch_communes():
+    """
+    Communes (current communes & arrondissements of Paris, Lyon & Marseille) of the pinned year, from data.gouv.fr
+    (see DECOUPAGE_ADMINISTRATIF_DATAGOUV_*)
+    Fields returned: code, nom, codeDepartement, codeRegion, codesPostaux (same names as the API)
+    - missing: codeEpci (see map_epci_to_communes_insee_code)
+    """
+
+    def compute_communes():
+        communes = fetch_decoupage_administratif_datagouv_resource("communes")
+        # the file is BIG (8 MB). So we only keep the communes & fields we need (and order by code)
+        return sorted(
+            [
+                {
+                    "code": commune["code"],
+                    "nom": commune["nom"],
+                    "codeDepartement": commune.get("departement"),
+                    "codeRegion": commune.get("region"),
+                    "codesPostaux": commune.get("codesPostaux", []),
+                }
+                for commune in communes
+                if commune.get("type") in ["commune-actuelle", "arrondissement-municipal"]
+            ],
+            key=lambda x: x["code"],
+        )
+
+    cache_key = f"{CACHE_KEY_PREFIX}_communes_{DECOUPAGE_ADMINISTRATIF_DATAGOUV_RESOURCE_IDS['communes']}"
+    return get_or_set_cache(cache_key, compute_communes, CACHE_TIMEOUT_7_days)
+
+
 def fetch_epcis():
     """
     EPCI (à fiscalité propre) of the pinned year, from data.gouv.fr (see DECOUPAGE_ADMINISTRATIF_DATAGOUV_*)
@@ -80,6 +111,40 @@ def fetch_epcis():
 
     cache_key = f"{CACHE_KEY_PREFIX}_epcis_{DECOUPAGE_ADMINISTRATIF_DATAGOUV_RESOURCE_IDS['epci']}"
     return get_or_set_cache(cache_key, compute_epcis, CACHE_TIMEOUT_7_days)
+
+
+def map_communes_infos():
+    """
+    Create a dict that maps cities with their name/postal_code/department/region/epci
+    Input: a list of communes (see fetch_communes) & the EPCI mapping (see map_epci_to_communes_insee_code)
+    Output: a dict with the commune's insee code as pivot. {"01001": {"city": "L'Abergement-Clémenciat", "postal_code_list": ["01400"], "department": "01", "region": "84", "epci": "200069193"}}
+    """
+    commune_details = {}
+    try:
+        communes = fetch_communes()
+        epci_mapping = map_epci_to_communes_insee_code()
+        for commune in communes:
+            commune_details[commune["code"]] = {}
+            commune_details[commune["code"]]["city"] = normalize_geo_label(commune.get("nom", None))
+            commune_details[commune["code"]]["postal_code_list"] = commune.get("codesPostaux", [])
+            commune_details[commune["code"]]["department"] = commune.get("codeDepartement", None)
+            commune_details[commune["code"]]["region"] = commune.get("codeRegion", None)
+            commune_details[commune["code"]]["epci"] = fetch_commune_epci(commune["code"], epci_mapping)
+    except requests.exceptions.HTTPError as e:
+        logger.info(e)
+    return commune_details
+
+
+def fetch_commune_detail(code_insee_commune, commune_details, geo_detail_type):
+    """
+    Provide EPCI code/ Department code/ Region code for a city, given the insee code of the city
+    """
+    if (
+        code_insee_commune
+        and code_insee_commune in commune_details.keys()
+        and geo_detail_type in commune_details[code_insee_commune].keys()
+    ):
+        return commune_details[code_insee_commune][geo_detail_type]
 
 
 def map_epcis_code_name():
@@ -138,6 +203,88 @@ def fetch_epci_name(code_insee_epci, epcis_names):
     """
     if code_insee_epci and code_insee_epci in epcis_names.keys():
         return epcis_names[code_insee_epci]
+
+
+DECOUPAGE_ADMINISTRATIF_DATAGOUV_COMMUNES_URL_MOCK = (
+    "https://unpkg.com/@etalab/decoupage-administratif@5.3.0/data/communes.json"
+)
+
+
+def mock_fetch_communes(mock, success=True):
+    resource_id = DECOUPAGE_ADMINISTRATIF_DATAGOUV_RESOURCE_IDS["communes"]
+    mock.get(
+        f"{DATAGOUV_API_URL}/datasets/{DECOUPAGE_ADMINISTRATIF_DATAGOUV_DATASET_ID}/resources/{resource_id}",
+        text=json.dumps(
+            {"id": resource_id, "title": "Données communes", "url": DECOUPAGE_ADMINISTRATIF_DATAGOUV_COMMUNES_URL_MOCK}
+        ),
+        status_code=200,
+    )
+    if success:
+        mock.get(
+            DECOUPAGE_ADMINISTRATIF_DATAGOUV_COMMUNES_URL_MOCK,
+            text=json.dumps(
+                [
+                    {
+                        "code": "01002",
+                        "nom": "L\u2019Abergement-de-Varey",  # typographic quote: see normalize_geo_label
+                        "type": "commune-actuelle",
+                        "departement": "01",
+                        "region": "84",
+                        "codesPostaux": ["01640"],
+                        "siren": "210100020",
+                        "population": 267,
+                    },
+                    {
+                        "code": "01015",
+                        "nom": "Arbignieu",
+                        "type": "commune-deleguee",  # not kept (only current communes & arrondissements)
+                        "chefLieu": "01015",
+                    },
+                    {
+                        "code": "34172",
+                        "nom": "Montpellier",
+                        "type": "commune-actuelle",
+                        "departement": "34",
+                        "region": "76",
+                        "codesPostaux": ["34000"],
+                        "siren": "213401722",
+                        "population": 290053,
+                    },
+                    {
+                        "code": "38185",
+                        "nom": "Grenoble",
+                        "type": "commune-actuelle",
+                        "departement": "38",
+                        "region": "84",
+                        "codesPostaux": ["38000", "38100"],
+                        "siren": "213801855",
+                        "population": 156389,
+                    },
+                    {
+                        "code": "59512",
+                        "nom": "Roubaix",
+                        "type": "commune-actuelle",
+                        "departement": "59",
+                        "region": "32",
+                        "codesPostaux": ["59100"],
+                        "siren": "215905126",
+                        "population": 98286,
+                    },
+                    {
+                        "code": "75115",
+                        "nom": "Paris 15e Arrondissement",
+                        "type": "arrondissement-municipal",
+                        "commune": "75056",
+                        "departement": "75",
+                        "region": "11",
+                        "codesPostaux": ["75015"],
+                        "population": 227746,
+                    },
+                ]
+            ),
+        )
+    else:
+        mock.get(DECOUPAGE_ADMINISTRATIF_DATAGOUV_COMMUNES_URL_MOCK, text="", status_code=403)
 
 
 DECOUPAGE_ADMINISTRATIF_DATAGOUV_EPCI_URL_MOCK = (

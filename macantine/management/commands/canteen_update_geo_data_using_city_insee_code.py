@@ -6,10 +6,10 @@ from django.core.management.base import CommandError
 from common.api.datagouv.pat import PAT_DATAGOUV_DATE, map_pat_list_to_communes_insee_code
 from common.api.datagouv.decoupage_administratif import (
     DECOUPAGE_ADMINISTRATIF_DATAGOUV_YEAR,
+    map_communes_infos,
     map_epci_to_communes_insee_code,
     map_epcis_code_name,
 )
-from common.api.decoupage_administratif import map_communes_infos
 from common.utils.commands import MaCantineBaseCommand
 from data.models import Canteen
 from macantine.tasks import (
