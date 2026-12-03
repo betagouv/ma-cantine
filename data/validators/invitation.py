@@ -41,7 +41,8 @@ def validate_invitation_invited_canteen_field(instance):
         - invited_canteen must be a satellite or a site (cannot be a groupe or a central)
         - if the invitation is pending (SENT):
             - invited_canteen cannot be already linked to a groupe
-            - invited_canteen cannot have another pending invitation (from this groupe or another one)
+            - invited_canteen cannot have another pending invitation from this groupe
+              (pending invitations from other groupes are allowed: they are declined when one is accepted)
     """
     from data.models import Canteen, Invitation  # avoid circular import
 
@@ -67,16 +68,13 @@ def validate_invitation_invited_canteen_field(instance):
                     category=Invitation.Category.ADD_SATELLITE,
                     status=Invitation.Status.SENT,
                     invited_canteen=value,
+                    creation_canteen_id=instance.creation_canteen_id,
                 )
                 if instance.id:
                     other_pending_invitations = other_pending_invitations.exclude(id=instance.id)
-                if other_pending_invitations.filter(creation_canteen_id=instance.creation_canteen_id).exists():
+                if other_pending_invitations.exists():
                     utils_utils.add_validation_error(
                         errors, field_name, "Cette cantine a déjà une invitation en attente de ce groupe."
-                    )
-                elif other_pending_invitations.exists():
-                    utils_utils.add_validation_error(
-                        errors, field_name, "Cette cantine a déjà une invitation en attente d'un autre groupe."
                     )
     except Canteen.DoesNotExist:
         # already handled by clean_fields()

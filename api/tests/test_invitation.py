@@ -228,14 +228,21 @@ class UserInvitationCreateApiTest(APITestCase):
         self.assertEqual(Invitation.objects.count(), 0)
 
     @authenticate
-    def test_cannot_create_if_pending_invitation(self):
+    def test_cannot_create_if_pending_invitation_from_same_groupe(self):
         self.canteen_groupe.managers.add(authenticate.user)
-        InvitationFactory(creation_canteen=self.canteen_groupe_other, invited_canteen=self.canteen_satellite)
+        InvitationFactory(creation_canteen=self.canteen_groupe, invited_canteen=self.canteen_satellite)
         response = self.client.post(self.url, self.payload, format="json")
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn(
-            "Cette cantine a déjà une invitation en attente d'un autre groupe.", response.json()["invitedCanteen"]
+            "Cette cantine a déjà une invitation en attente de ce groupe.", response.json()["invitedCanteen"]
         )
+
+    @authenticate
+    def test_create_if_pending_invitation_from_another_groupe(self):
+        self.canteen_groupe.managers.add(authenticate.user)
+        InvitationFactory(creation_canteen=self.canteen_groupe_other, invited_canteen=self.canteen_satellite)
+        response = self.client.post(self.url, self.payload, format="json")
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
     @authenticate
     @freeze_time(date_in_campaign(2024))
@@ -330,6 +337,18 @@ class UserInvitationAcceptApiTest(APITestCase):
         self.assertEqual(self.invitation.answer_user, authenticate.user)
         self.canteen_satellite.refresh_from_db()
         self.assertEqual(self.canteen_satellite.groupe, self.canteen_groupe)
+
+    @authenticate
+    def test_accept_declines_other_pending_invitations(self):
+        self.canteen_satellite.managers.add(authenticate.user)
+        invitation_other_groupe = InvitationFactory(
+            creation_canteen=self.canteen_groupe_other, invited_canteen=self.canteen_satellite
+        )
+        response = self.client.post(self.url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        invitation_other_groupe.refresh_from_db()
+        self.assertEqual(invitation_other_groupe.status, Invitation.Status.DECLINED)
+        self.assertEqual(invitation_other_groupe.answer_user, authenticate.user)
 
     @authenticate
     def test_cannot_accept_if_not_pending(self):

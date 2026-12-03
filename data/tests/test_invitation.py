@@ -108,13 +108,9 @@ class InvitationModelSaveTest(TestCase):
             "Cette cantine a déjà une invitation en attente de ce groupe.",
             context.exception.message_dict["invited_canteen"],
         )
-        # other groupe
-        with self.assertRaises(ValidationError) as context:
-            InvitationFactory(creation_canteen=self.canteen_groupe_2, invited_canteen=self.canteen_satellite)
-        self.assertIn(
-            "Cette cantine a déjà une invitation en attente d'un autre groupe.",
-            context.exception.message_dict["invited_canteen"],
-        )
+        # other groupe: allowed
+        invitation = InvitationFactory(creation_canteen=self.canteen_groupe_2, invited_canteen=self.canteen_satellite)
+        self.assertEqual(invitation.status, Invitation.Status.SENT)
 
     def test_invitation_invited_canteen_with_answered_invitations(self):
         for status in [Invitation.Status.ACCEPTED, Invitation.Status.DECLINED, Invitation.Status.CANCELLED]:
@@ -191,6 +187,26 @@ class InvitationModelAnswerTest(TestCase):
         self.assertEqual(self.invitation.status, Invitation.Status.ACCEPTED)
         self.assertEqual(self.invitation.answer_user, self.user)
         self.assertIsNotNone(self.invitation.answer_date)
+        self.canteen_satellite.refresh_from_db()
+        self.assertEqual(self.canteen_satellite.groupe, self.canteen_groupe)
+
+    def test_accept_declines_other_pending_invitations(self):
+        invitation_other_groupe = InvitationFactory(
+            creation_canteen=self.canteen_groupe_2, invited_canteen=self.canteen_satellite
+        )
+        invitation_other_canteen = InvitationFactory(creation_canteen=self.canteen_groupe_2)
+        self.invitation.accept(self.user)
+        self.assertEqual(self.invitation.status, Invitation.Status.ACCEPTED)
+        invitation_other_groupe.refresh_from_db()
+        self.assertEqual(invitation_other_groupe.status, Invitation.Status.DECLINED)
+        self.assertEqual(invitation_other_groupe.answer_user, self.user)
+        self.assertIsNotNone(invitation_other_groupe.answer_date)
+        invitation_other_canteen.refresh_from_db()
+        self.assertEqual(invitation_other_canteen.status, Invitation.Status.SENT)
+        # the declined invitation cannot be accepted anymore
+        with self.assertRaises(ValidationError) as context:
+            invitation_other_groupe.accept(self.user)
+        self.assertIn("L'invitation n'est plus en attente.", context.exception.message_dict["status"])
         self.canteen_satellite.refresh_from_db()
         self.assertEqual(self.canteen_satellite.groupe, self.canteen_groupe)
 
