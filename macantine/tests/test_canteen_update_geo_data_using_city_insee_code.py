@@ -6,7 +6,8 @@ from django.test import TestCase
 from django.utils import timezone
 
 from common.api.datagouv.pat import mock_get_pat_csv, mock_get_pat_dataset_resource
-from common.api.decoupage_administratif import mock_fetch_communes, mock_fetch_epcis
+from common.api.datagouv.decoupage_administratif import mock_fetch_epcis
+from common.api.decoupage_administratif import mock_fetch_communes
 from data.factories import CanteenFactory
 
 COMMAND_NAME = "canteen_update_geo_data_using_city_insee_code"

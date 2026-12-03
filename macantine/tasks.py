@@ -3,14 +3,13 @@ import logging
 
 from api.views.utils import update_change_reason
 from common.api.datagouv.pat import fetch_commune_pat_list, map_pat_list_to_communes_insee_code
-from common.api.decoupage_administratif import (
-    fetch_commune_detail,
+from common.api.datagouv.decoupage_administratif import (
     fetch_commune_epci,
     fetch_epci_name,
-    map_communes_infos,
     map_epci_to_communes_insee_code,
     map_epcis_code_name,
 )
+from common.api.decoupage_administratif import fetch_commune_detail, map_communes_infos
 from common.api.recherche_entreprises import fetch_geo_data_from_siret
 from data.models.geo import get_lib_department_from_code, get_lib_region_from_code
 

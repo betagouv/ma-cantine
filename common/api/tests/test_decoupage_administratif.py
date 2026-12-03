@@ -4,16 +4,7 @@ import requests_mock
 
 from django.core.cache import cache
 
-from common.api.decoupage_administratif import (
-    fetch_commune_detail,
-    fetch_commune_epci,
-    fetch_epci_name,
-    map_communes_infos,
-    map_epci_to_communes_insee_code,
-    map_epcis_code_name,
-    mock_fetch_communes,
-    mock_fetch_epcis,
-)
+from common.api.decoupage_administratif import fetch_commune_detail, map_communes_infos, mock_fetch_communes
 
 
 @requests_mock.Mocker()
@@ -48,35 +39,3 @@ class TestDecoupageAdministratifAPI(unittest.TestCase):
 
         self.assertEqual(mock.call_count, 2)  # no additional API call
         self.assertEqual(len(communes_details), 4)
-
-    def test_map_epcis_code_name(self, mock):
-        mock_fetch_epcis(mock)
-
-        epci_names = map_epcis_code_name()
-
-        self.assertEqual(mock.call_count, 2)  # data.gouv resource + file
-        self.assertEqual(len(epci_names), 6)
-        self.assertEqual(epci_names["200000172"], "CC Faucigny - Glières")
-        self.assertEqual(epci_names["200040715"], "Grenoble-Alpes-Métropole")
-
-        self.assertEqual(fetch_epci_name("200000172", epci_names), "CC Faucigny - Glières")
-        self.assertEqual(fetch_epci_name("200040715", epci_names), "Grenoble-Alpes-Métropole")
-        self.assertEqual(fetch_epci_name("200000439", epci_names), None)
-
-    def test_map_epci_to_communes_insee_code(self, mock):
-        mock_fetch_epcis(mock)
-
-        epci_mapping = map_epci_to_communes_insee_code()
-
-        self.assertEqual(mock.call_count, 2)  # data.gouv resource + file
-        self.assertEqual(epci_mapping["38185"], "200040715")
-        self.assertEqual(fetch_commune_epci("38185", epci_mapping), "200040715")
-        self.assertEqual(fetch_commune_epci("75056", epci_mapping), "200054781")
-        self.assertEqual(fetch_commune_epci("75115", epci_mapping), "200054781")  # arrondissement: EPCI of Paris
-        self.assertEqual(fetch_commune_epci("99999", epci_mapping), None)  # not in an EPCI
-        self.assertEqual(fetch_commune_epci(None, epci_mapping), None)
-
-    def test_map_epci_to_communes_insee_code_unavailable(self, mock):
-        mock_fetch_epcis(mock, success=False)
-
-        self.assertEqual(map_epci_to_communes_insee_code(), {})
