@@ -5,6 +5,7 @@ import requests_mock
 from django.core.cache import cache
 
 from common.api.datagouv.decoupage_administratif import (
+    DECOUPAGE_ADMINISTRATIF_DATAGOUV_RESOURCE_IDS,
     fetch_commune_detail,
     fetch_commune_epci,
     fetch_departements,
@@ -107,3 +108,24 @@ class TestDataGouvDecoupageAdministratif(unittest.TestCase):
         self.assertEqual(mock.call_count, 2)  # data.gouv resource + file
         self.assertEqual([r["code"] for r in regions], ["01", "11", "975"])  # ordered by code
         self.assertEqual(regions[1], {"code": "11", "nom": "Île-de-France"})
+
+    def test_cache_keys_contain_the_resource_id(self, mock):
+        # the resources are pinned: changing the year (new resources) uses new cache keys, no need to clear the cache
+        mock_fetch_communes(mock)
+        mock_fetch_epcis(mock)
+        mock_fetch_departements(mock)
+        mock_fetch_regions(mock)
+
+        map_communes_infos()  # communes & EPCI
+        fetch_departements()
+        fetch_regions()
+
+        for level, cache_level in [
+            ("communes", "communes"),
+            ("epci", "epcis"),
+            ("departements", "departements"),
+            ("regions", "regions"),
+        ]:
+            with self.subTest(level=level):
+                resource_id = DECOUPAGE_ADMINISTRATIF_DATAGOUV_RESOURCE_IDS[level]
+                self.assertIsNotNone(cache.get(f"api_datagouv_decoupage_administratif_{cache_level}_{resource_id}"))

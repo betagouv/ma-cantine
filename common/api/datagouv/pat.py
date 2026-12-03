@@ -5,7 +5,7 @@ import logging
 import requests
 
 from common.api.datagouv.client import DATAGOUV_API_URL, get_dataset_resource
-from common.cache.utils import CACHE_TIMEOUT_7_days, get_or_set_cache
+from common.cache.utils import CACHE_TIMEOUT_30_days, get_or_set_cache
 from common.utils.utils import normalize_geo_label
 
 logger = logging.getLogger(__name__)
@@ -30,6 +30,7 @@ PAT_DATAGOUV_CSV_URL = "https://static.data.gouv.fr/resources/pat-projets-alimen
 
 # ------------------------------------------------------------------------------
 # Caching
+# Note: the resource is pinned (its file never changes): the cache key contains the resource id, and lasts 30 days
 
 CACHE_KEY_PREFIX = "api_datagouv"
 
@@ -52,7 +53,9 @@ def fetch_pats():
         return [{field: row[field] for field in FIELDS_TO_KEEP} for row in reader]
 
     try:
-        return get_or_set_cache(f"{CACHE_KEY_PREFIX}_pats", compute_pats, CACHE_TIMEOUT_7_days)
+        return get_or_set_cache(
+            f"{CACHE_KEY_PREFIX}_pats_{PAT_DATAGOUV_RESOURCE_ID}", compute_pats, CACHE_TIMEOUT_30_days
+        )
     except requests.HTTPError as e:
         logger.info(e)
         return []

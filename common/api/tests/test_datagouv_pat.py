@@ -4,6 +4,7 @@ import requests_mock
 
 from django.core.cache import cache
 from common.api.datagouv.pat import (
+    PAT_DATAGOUV_RESOURCE_ID,
     map_pat_list_to_communes_insee_code,
     mock_get_pat_csv,
     mock_get_pat_dataset_resource,
@@ -35,3 +36,13 @@ class TestDataGouvAPI(unittest.TestCase):
 
         self.assertEqual(mock.call_count, 2)  # no additional API call
         self.assertEqual(len(pat_list_to_communes_insee_code), 1017)
+
+    def test_fetch_pats_cache_key_contains_the_resource_id(self, mock):
+        # the resource is pinned: changing it (new PAT dataset) uses a new cache key, no need to clear the cache
+        mock_get_pat_dataset_resource(mock)
+        mock_get_pat_csv(mock)
+
+        map_pat_list_to_communes_insee_code()
+
+        self.assertIsNotNone(cache.get(f"api_datagouv_pats_{PAT_DATAGOUV_RESOURCE_ID}"))
+        self.assertIsNone(cache.get("api_datagouv_pats"))
