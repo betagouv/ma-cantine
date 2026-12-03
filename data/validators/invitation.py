@@ -108,3 +108,27 @@ def validate_invitation_answer_fields(instance):
             errors, "answer_date", "Le champ doit être rempli une fois que l'invitation a reçu une réponse."
         )
     return errors
+
+
+def validate_invitation_accept(instance):
+    """
+    - only when accepting the invitation (not on create: the teledeclaration may be cancelled in the meantime)
+    - extra validation (for ADD_SATELLITE invitations), during the teledeclaration (or correction) campaign:
+        - invited_canteen must not have a teledeclared diagnostic for the current campaign year
+          (its data would be counted twice once the groupe teledeclares)
+    """
+    from data.models import Invitation  # avoid circular import
+
+    errors = {}
+    field_name = "invited_canteen"
+    if instance.category != Invitation.Category.ADD_SATELLITE or not is_in_teledeclaration_or_correction():
+        return errors
+    campaign_year = get_current_campaign_year()
+    value = getattr(instance, field_name)
+    if value.has_diagnostic_teledeclared_for_year(campaign_year):
+        utils_utils.add_validation_error(
+            errors,
+            field_name,
+            f"La cantine « {value.name} » a déjà télédéclaré son bilan {campaign_year} : elle ne peut pas rejoindre un groupe pendant la campagne, sauf si elle annule (corrige) sa télédéclaration.",
+        )
+    return errors

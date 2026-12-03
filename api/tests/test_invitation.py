@@ -255,6 +255,19 @@ class UserInvitationCreateApiTest(APITestCase):
         self.assertEqual(Invitation.objects.count(), 0)
 
     @authenticate
+    @freeze_time(date_in_campaign(2024))
+    def test_create_during_teledeclaration_if_invited_canteen_has_diagnostic_teledeclared(self):
+        # only checked when accepting the invitation
+        self.canteen_groupe.managers.add(authenticate.user)
+        canteen_manager = UserFactory()
+        self.canteen_satellite.managers.add(canteen_manager)
+        DiagnosticFactory(canteen=self.canteen_satellite, year=2024, valeur_totale=100).teledeclare(
+            applicant=canteen_manager
+        )
+        response = self.client.post(self.url, self.payload, format="json")
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+
+    @authenticate
     def test_cannot_create_from_a_canteen_that_is_not_a_groupe(self):
         self.canteen_site.managers.add(authenticate.user)
         payload = {**self.payload, "creationCanteen": self.canteen_site.id}
@@ -357,6 +370,25 @@ class UserInvitationAcceptApiTest(APITestCase):
         self.assertIn(
             f"Le groupe « {self.canteen_groupe.name} » a déjà télédéclaré son bilan 2024",
             response.json()["creationCanteen"][0],
+        )
+        self.invitation.refresh_from_db()
+        self.assertEqual(self.invitation.status, Invitation.Status.SENT)
+        self.canteen_satellite.refresh_from_db()
+        self.assertIsNone(self.canteen_satellite.groupe)
+
+    @authenticate
+    @freeze_time(date_in_campaign(2024))
+    def test_cannot_accept_during_teledeclaration_if_canteen_has_diagnostic_teledeclared(self):
+        self.canteen_satellite.managers.add(authenticate.user)
+        # the canteen teledeclared after receiving the invitation
+        DiagnosticFactory(canteen=self.canteen_satellite, year=2024, valeur_totale=100).teledeclare(
+            applicant=authenticate.user
+        )
+        response = self.client.post(self.url)
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn(
+            f"La cantine « {self.canteen_satellite.name} » a déjà télédéclaré son bilan 2024",
+            response.json()["invitedCanteen"][0],
         )
         self.invitation.refresh_from_db()
         self.assertEqual(self.invitation.status, Invitation.Status.SENT)
