@@ -11,6 +11,7 @@ dependencies = [
     "dbt-postgres>=1.9.0",
     "django==5.2.18",
     "django-anymail==15.3",
+    "django-axes[ipware]>=9.1.0",
     "django-ckeditor==6.7.3",
     "django-csp==3.8",
     "django-dirtyfields==1.9.9",
