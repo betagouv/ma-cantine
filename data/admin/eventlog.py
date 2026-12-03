@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.urls import reverse
 from django.utils.html import format_html
 
+from common.utils.commands import TRIGGER_CRON, TRIGGER_MANUAL
 from data.models import EventLog
 from imports.models import ImportType
 from data.admin.utils import ReadOnlyAdminMixin, json_pretty
@@ -31,6 +32,26 @@ class EventLogNameListFilter(admin.SimpleListFilter):
         return queryset
 
 
+class EventLogCommandTriggerListFilter(admin.SimpleListFilter):
+    """
+    How the command was started (data.trigger, see MaCantineBaseCommand): cron or manual
+    Only shown once the COMMAND category is selected
+    """
+
+    title = "déclenchement"
+    parameter_name = "trigger"
+
+    def lookups(self, request, model_admin):
+        if request.GET.get("category__exact") != EventLog.Category.COMMAND:
+            return []
+        return [(TRIGGER_CRON, "Cron"), (TRIGGER_MANUAL, "Manuel")]
+
+    def queryset(self, request, queryset):
+        if self.value():
+            return queryset.filter(data__trigger=self.value())
+        return queryset
+
+
 @admin.register(EventLog)
 class EventLogAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
     list_display = (
@@ -43,7 +64,14 @@ class EventLogAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
         "canteen",
         "message_short",
     )
-    list_filter = ["creation_date", "category", EventLogNameListFilter, "status", "api_oauth2_application"]
+    list_filter = [
+        "creation_date",
+        "category",
+        EventLogNameListFilter,
+        EventLogCommandTriggerListFilter,
+        "status",
+        "api_oauth2_application",
+    ]
     list_select_related = ["user", "api_oauth2_application", "canteen"]
     search_fields = (
         "name",
