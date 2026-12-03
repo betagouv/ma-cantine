@@ -2,6 +2,7 @@ import logging
 import json
 import requests
 
+from common.api.datagouv.decoupage_administratif import CITY_WITH_ARRONDISSEMENTS
 from common.cache.utils import CACHE_TIMEOUT_7_days, get_or_set_cache
 from common.utils.utils import normalize_geo_label
 
@@ -12,25 +13,6 @@ logger = logging.getLogger(__name__)
 # API DOCUMENTATION: https://geo.api.gouv.fr/decoupage-administratif
 
 DECOUPAGE_ADMINISTRATIF_API_URL = "https://geo.api.gouv.fr"
-
-CITY_WITH_ARRONDISSEMENTS = [
-    {
-        "code": "13055",
-        "nom": "Marseille",
-        "codeArrondissementPrefix": "132",
-    },
-    {
-        "code": "69123",
-        "nom": "Lyon",
-        "codeArrondissementPrefix": "6938",
-    },
-    {
-        "code": "75056",
-        "nom": "Paris",
-        "codeArrondissementPrefix": "751",
-    },
-]
-
 
 # ------------------------------------------------------------------------------
 # Caching
@@ -106,20 +88,6 @@ def fetch_communes_with_more_fields(with_arrondissements=True):
     return get_or_set_cache(cache_key, compute_communes_with_more_fields, CACHE_TIMEOUT_7_days)
 
 
-def fetch_epcis():
-    """
-    Fields returned: nom, code (codesDepartements, codesRegions, population)
-    """
-
-    def compute_epcis():
-        api_url = f"{DECOUPAGE_ADMINISTRATIF_API_URL}/epcis?fields=nom,code"
-        response = requests.get(api_url, timeout=50)
-        response.raise_for_status()
-        return response.json()
-
-    return get_or_set_cache(f"{CACHE_KEY_PREFIX}_epcis", compute_epcis, CACHE_TIMEOUT_7_days)
-
-
 def fetch_communes_from_epci(epci):
     """
     Fields returned: nom, code (codeDepartement, siren, codeEpci, codeRegion, codePostaux, population)
@@ -179,22 +147,6 @@ def map_communes_infos():
     return commune_details
 
 
-def map_epcis_code_name():
-    """
-    Create a dict that maps epci with their name
-    Input: a list of epcis. {"nom":"CC Faucigny - Glières","code":"200000172","codesDepartements":["74"],"codesRegions":["84"],"population":28363}
-    Output: a dict with the epci's code as pivot. {"200000172": "CC Faucigny - Glières"}
-    """
-    epcis_names = {}
-    try:
-        epcis = fetch_epcis()
-        for epci in epcis:
-            epcis_names[epci["code"]] = normalize_geo_label(epci["nom"])
-    except requests.exceptions.HTTPError as e:
-        logger.info(e)
-    return epcis_names
-
-
 def fetch_commune_detail(code_insee_commune, commune_details, geo_detail_type):
     """
     Provide EPCI code/ Department code/ Region code for a city, given the insee code of the city
@@ -205,14 +157,6 @@ def fetch_commune_detail(code_insee_commune, commune_details, geo_detail_type):
         and geo_detail_type in commune_details[code_insee_commune].keys()
     ):
         return commune_details[code_insee_commune][geo_detail_type]
-
-
-def fetch_epci_name(code_insee_epci, epcis_names):
-    """
-    Provide EPCI code for an epci, given its insee code
-    """
-    if code_insee_epci and code_insee_epci in epcis_names.keys():
-        return epcis_names[code_insee_epci]
 
 
 def mock_fetch_communes(mock, success=True):
@@ -270,24 +214,3 @@ def mock_fetch_communes(mock, success=True):
     else:
         mock.get(api_url, text="", status_code=403)
         mock.get(api_url_with_more_fields, text="", status_code=403)
-
-
-def mock_fetch_epcis(mock, success=True):
-    api_url = f"{DECOUPAGE_ADMINISTRATIF_API_URL}/epcis?fields=nom,code"
-    if success:
-        mock.get(
-            api_url,
-            text=json.dumps(
-                [
-                    {"nom": "CC Faucigny - Glières", "code": "200000172"},
-                    {"nom": "Grenoble-Alpes-Métropole", "code": "200040715"},
-                    {"nom": "Métropole Européenne de Lille", "code": "200093201"},
-                    {
-                        "nom": "Montpellier Méditerranée Métropole ",
-                        "code": "243400017",
-                    },  # trailing space: see normalize_geo_label
-                ]
-            ),
-        )
-    else:
-        mock.get(api_url, text="", status_code=403)

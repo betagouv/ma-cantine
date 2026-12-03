@@ -2,12 +2,8 @@ import json
 
 from common.utils.utils import normalize_geo_label
 from common.api.datagouv.pat import fetch_pats
-from common.api.decoupage_administratif import (
-    fetch_communes,
-    fetch_departements,
-    fetch_epcis,
-    fetch_regions,
-)
+from common.api.datagouv.decoupage_administratif import fetch_epcis
+from common.api.decoupage_administratif import fetch_communes, fetch_departements, fetch_regions
 from common.utils.commands import MaCantineBaseCommand
 
 
@@ -72,8 +68,7 @@ class Command(MaCantineBaseCommand):
 
         elif scope == "epci":
             epci_list = fetch_epcis()
-            # no need to filter, already contains only the code and name
-            epci_list = [{**epci, "nom": normalize_geo_label(epci["nom"])} for epci in epci_list]
+            epci_list = [{"code": epci["code"], "nom": normalize_geo_label(epci["nom"])} for epci in epci_list]
             # export to JSON file
             with open("epci.json", "w", encoding="utf-8") as f:
                 json.dump(epci_list, f, ensure_ascii=False, indent=2)

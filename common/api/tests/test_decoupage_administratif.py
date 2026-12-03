@@ -4,14 +4,7 @@ import requests_mock
 
 from django.core.cache import cache
 
-from common.api.decoupage_administratif import (
-    fetch_commune_detail,
-    fetch_epci_name,
-    map_communes_infos,
-    map_epcis_code_name,
-    mock_fetch_communes,
-    mock_fetch_epcis,
-)
+from common.api.decoupage_administratif import fetch_commune_detail, map_communes_infos, mock_fetch_communes
 
 
 @requests_mock.Mocker()
@@ -46,17 +39,3 @@ class TestDecoupageAdministratifAPI(unittest.TestCase):
 
         self.assertEqual(mock.call_count, 2)  # no additional API call
         self.assertEqual(len(communes_details), 4)
-
-    def test_map_epcis_code_name(self, mock):
-        mock_fetch_epcis(mock)
-
-        epci_names = map_epcis_code_name()
-
-        self.assertEqual(mock.call_count, 1)
-        self.assertEqual(len(epci_names), 4)
-        self.assertEqual(epci_names["200000172"], "CC Faucigny - Glières")
-        self.assertEqual(epci_names["200040715"], "Grenoble-Alpes-Métropole")
-
-        self.assertEqual(fetch_epci_name("200000172", epci_names), "CC Faucigny - Glières")
-        self.assertEqual(fetch_epci_name("200040715", epci_names), "Grenoble-Alpes-Métropole")
-        self.assertEqual(fetch_epci_name("200000439", epci_names), None)

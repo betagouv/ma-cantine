@@ -3,7 +3,8 @@ from django.test import TestCase
 from django.core.cache import cache
 
 from common.api.datagouv.pat import mock_get_pat_csv, mock_get_pat_dataset_resource
-from common.api.decoupage_administratif import mock_fetch_communes, mock_fetch_epcis
+from common.api.datagouv.decoupage_administratif import mock_fetch_epcis
+from common.api.decoupage_administratif import mock_fetch_communes
 from common.api.recherche_entreprises import mock_fetch_geo_data_from_siret
 from data.factories import CanteenFactory
 from macantine import tasks
@@ -33,7 +34,7 @@ class SiretToGeoDataBotTest(TestCase):
 
         tasks.update_canteen_geo_fields_from_siret(canteen_without_city_insee_code)
 
-        self.assertEqual(mock.call_count, 6)
+        self.assertEqual(mock.call_count, 7)  # EPCI: data.gouv resource + file
         canteen_without_city_insee_code.refresh_from_db()
         self.assertEqual(canteen_without_city_insee_code.city_insee_code, "59512")
         self.assertEqual(canteen_without_city_insee_code.city, "Roubaix")
@@ -65,7 +66,7 @@ class CityInseeCodeToGeoDataBotTest(TestCase):
 
         tasks.update_canteen_geo_data_from_insee_code(canteen_with_city_insee_code)
 
-        self.assertEqual(mock.call_count, 5)
+        self.assertEqual(mock.call_count, 6)  # EPCI: data.gouv resource + file
         canteen_with_city_insee_code.refresh_from_db()
         self.assertEqual(canteen_with_city_insee_code.city_insee_code, "59512")
         self.assertEqual(canteen_with_city_insee_code.city, "Roubaix")

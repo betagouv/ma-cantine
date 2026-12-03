@@ -116,6 +116,10 @@
     "nom": "CC du Val de Bouzanne"
   },
   {
+    "code": "200018653",
+    "nom": "CA CAP Excellence"
+  },
+  {
     "code": "200022986",
     "nom": "CC du Grand Pic Saint-Loup"
   },
@@ -194,6 +198,10 @@
   {
     "code": "200027308",
     "nom": "CC d'Auberive Vingeanne et Montsaugeonnais"
+  },
+  {
+    "code": "200027548",
+    "nom": "CC des Savanes"
   },
   {
     "code": "200029734",
@@ -788,6 +796,10 @@
     "nom": "CC Aunis Atlantique"
   },
   {
+    "code": "200041507",
+    "nom": "CA La Riviéra du Levant"
+  },
+  {
     "code": "200041515",
     "nom": "CC du Bassin de Pont-à-Mousson"
   },
@@ -826,6 +838,10 @@
   {
     "code": "200041762",
     "nom": "CA Rochefort Océan"
+  },
+  {
+    "code": "200041788",
+    "nom": "CA du Pays Nord Martinique"
   },
   {
     "code": "200041853",
@@ -1032,6 +1048,10 @@
     "nom": "CA Douaisis Agglo"
   },
   {
+    "code": "200044691",
+    "nom": "CA du Nord Grande Terre"
+  },
+  {
     "code": "200046977",
     "nom": "Métropole de Lyon"
   },
@@ -1050,6 +1070,10 @@
   {
     "code": "200049484",
     "nom": "CC Berry Grand Sud"
+  },
+  {
+    "code": "200050532",
+    "nom": "CC de Petite-Terre"
   },
   {
     "code": "200054781",
@@ -1120,12 +1144,28 @@
     "nom": "CC Porte Océane du Limousin"
   },
   {
+    "code": "200059871",
+    "nom": "CC du Centre-Ouest"
+  },
+  {
     "code": "200059889",
     "nom": "CU Grand Paris Seine et Oise"
   },
   {
     "code": "200060010",
     "nom": "CA Mauges Communauté"
+  },
+  {
+    "code": "200060457",
+    "nom": "CA de Dembeni / Mamoudzou"
+  },
+  {
+    "code": "200060465",
+    "nom": "CA du Grand Nord de Mayotte"
+  },
+  {
+    "code": "200060473",
+    "nom": "CC du Sud"
   },
   {
     "code": "200065563",
@@ -4926,46 +4966,6 @@
   {
     "code": "249500513",
     "nom": "CC du Vexin-Val de Seine"
-  },
-  {
-    "code": "200018653",
-    "nom": "CA CAP Excellence"
-  },
-  {
-    "code": "200027548",
-    "nom": "CC des Savanes"
-  },
-  {
-    "code": "200041507",
-    "nom": "CA La Riviéra du Levant"
-  },
-  {
-    "code": "200041788",
-    "nom": "CA du Pays Nord Martinique"
-  },
-  {
-    "code": "200044691",
-    "nom": "CA du Nord Grande Terre"
-  },
-  {
-    "code": "200050532",
-    "nom": "CC de Petite-Terre"
-  },
-  {
-    "code": "200059871",
-    "nom": "CC du Centre-Ouest"
-  },
-  {
-    "code": "200060457",
-    "nom": "CA de Dembeni / Mamoudzou"
-  },
-  {
-    "code": "200060465",
-    "nom": "CA du Grand Nord de Mayotte"
-  },
-  {
-    "code": "200060473",
-    "nom": "CC du Sud"
   },
   {
     "code": "249710047",
