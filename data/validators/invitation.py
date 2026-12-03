@@ -1,4 +1,5 @@
 from common.utils import utils as utils_utils
+from data.models.diagnostic_teledeclaration_dates import get_current_campaign_year, is_in_teledeclaration_or_correction
 
 
 def validate_invitation_creation_canteen_field(instance):
@@ -6,8 +7,11 @@ def validate_invitation_creation_canteen_field(instance):
     - clean_fields() (called by full_clean()) already checks that the creation_canteen field is a valid Canteen
     - extra validation:
         - creation_canteen must be a groupe
+        - if the invitation is pending (SENT), during the teledeclaration (or correction) campaign:
+            - creation_canteen must not have a teledeclared diagnostic for the current campaign year
+              (the teledeclaration freezes the groupe's canteens, see validate_canteen_groupe_change)
     """
-    from data.models import Canteen  # avoid circular import
+    from data.models import Canteen, Invitation  # avoid circular import
 
     errors = {}
     field_name = "creation_canteen"
@@ -15,6 +19,14 @@ def validate_invitation_creation_canteen_field(instance):
         value = getattr(instance, field_name)
         if not value.is_groupe:
             utils_utils.add_validation_error(errors, field_name, "Le champ doit être une cantine de type 'Groupe'.")
+        elif instance.status == Invitation.Status.SENT and is_in_teledeclaration_or_correction():
+            campaign_year = get_current_campaign_year()
+            if value.has_diagnostic_teledeclared_for_year(campaign_year):
+                utils_utils.add_validation_error(
+                    errors,
+                    field_name,
+                    f"Le groupe « {value.name} » a déjà télédéclaré son bilan {campaign_year} : il ne peut pas ajouter de cantine pendant la campagne, sauf s'il annule (corrige) sa télédéclaration.",
+                )
     except Canteen.DoesNotExist:
         # already handled by clean_fields()
         pass

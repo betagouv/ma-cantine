@@ -238,6 +238,23 @@ class UserInvitationCreateApiTest(APITestCase):
         )
 
     @authenticate
+    @freeze_time(date_in_campaign(2024))
+    def test_cannot_create_during_teledeclaration_if_groupe_has_diagnostic_teledeclared(self):
+        self.canteen_groupe.managers.add(authenticate.user)
+        # a groupe needs at least 1 satellite to teledeclare
+        CanteenFactory(production_type=Canteen.ProductionType.ON_SITE_CENTRAL, groupe=self.canteen_groupe)
+        DiagnosticFactory(canteen=self.canteen_groupe, year=2024, valeur_totale=100).teledeclare(
+            applicant=authenticate.user
+        )
+        response = self.client.post(self.url, self.payload, format="json")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn(
+            f"Le groupe « {self.canteen_groupe.name} » a déjà télédéclaré son bilan 2024",
+            response.json()["creationCanteen"][0],
+        )
+        self.assertEqual(Invitation.objects.count(), 0)
+
+    @authenticate
     def test_cannot_create_from_a_canteen_that_is_not_a_groupe(self):
         self.canteen_site.managers.add(authenticate.user)
         payload = {**self.payload, "creationCanteen": self.canteen_site.id}
@@ -337,7 +354,10 @@ class UserInvitationAcceptApiTest(APITestCase):
         )
         response = self.client.post(self.url)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn("groupe", response.json())
+        self.assertIn(
+            f"Le groupe « {self.canteen_groupe.name} » a déjà télédéclaré son bilan 2024",
+            response.json()["creationCanteen"][0],
+        )
         self.invitation.refresh_from_db()
         self.assertEqual(self.invitation.status, Invitation.Status.SENT)
         self.canteen_satellite.refresh_from_db()
