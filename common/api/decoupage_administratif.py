@@ -78,17 +78,3 @@ def fetch_communes_from_epci(epci):
     response = requests.get(api_url, timeout=5)
     response.raise_for_status()
     return response.json()
-
-
-def fetch_regions():
-    """
-    Fields returned: nom, code
-    """
-
-    def compute_regions():
-        api_url = f"{DECOUPAGE_ADMINISTRATIF_API_URL}/regions?zone=metro,drom,com"
-        response = requests.get(api_url, timeout=5)
-        response.raise_for_status()
-        return response.json()
-
-    return get_or_set_cache(f"{CACHE_KEY_PREFIX}_regions", compute_regions, CACHE_TIMEOUT_7_days)

@@ -1,5 +1,25 @@
 [
   {
+    "code": "01",
+    "nom": "Guadeloupe"
+  },
+  {
+    "code": "02",
+    "nom": "Martinique"
+  },
+  {
+    "code": "03",
+    "nom": "Guyane"
+  },
+  {
+    "code": "04",
+    "nom": "La Réunion"
+  },
+  {
+    "code": "06",
+    "nom": "Mayotte"
+  },
+  {
     "code": "11",
     "nom": "Île-de-France"
   },
@@ -50,26 +70,6 @@
   {
     "code": "94",
     "nom": "Corse"
-  },
-  {
-    "code": "01",
-    "nom": "Guadeloupe"
-  },
-  {
-    "code": "02",
-    "nom": "Martinique"
-  },
-  {
-    "code": "03",
-    "nom": "Guyane"
-  },
-  {
-    "code": "04",
-    "nom": "La Réunion"
-  },
-  {
-    "code": "06",
-    "nom": "Mayotte"
   },
   {
     "code": "975",
