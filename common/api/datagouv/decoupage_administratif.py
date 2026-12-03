@@ -4,7 +4,7 @@ import logging
 import requests
 
 from common.api.datagouv.client import DATAGOUV_API_URL, get_dataset_resource
-from common.cache.utils import CACHE_TIMEOUT_7_days, get_or_set_cache
+from common.cache.utils import CACHE_TIMEOUT_30_days, get_or_set_cache
 from common.utils.utils import normalize_geo_label
 
 logger = logging.getLogger(__name__)
@@ -46,6 +46,7 @@ CITY_WITH_ARRONDISSEMENTS = [
 
 # ------------------------------------------------------------------------------
 # Caching
+# Note: the resources are pinned (their files never change): the cache keys contain the resource id, and last 30 days
 
 CACHE_KEY_PREFIX = "api_datagouv_decoupage_administratif"
 
@@ -90,7 +91,7 @@ def fetch_communes():
         )
 
     cache_key = f"{CACHE_KEY_PREFIX}_communes_{DECOUPAGE_ADMINISTRATIF_DATAGOUV_RESOURCE_IDS['communes']}"
-    return get_or_set_cache(cache_key, compute_communes, CACHE_TIMEOUT_7_days)
+    return get_or_set_cache(cache_key, compute_communes, CACHE_TIMEOUT_30_days)
 
 
 def fetch_departements():
@@ -110,7 +111,7 @@ def fetch_departements():
         )
 
     cache_key = f"{CACHE_KEY_PREFIX}_departements_{DECOUPAGE_ADMINISTRATIF_DATAGOUV_RESOURCE_IDS['departements']}"
-    return get_or_set_cache(cache_key, compute_departements, CACHE_TIMEOUT_7_days)
+    return get_or_set_cache(cache_key, compute_departements, CACHE_TIMEOUT_30_days)
 
 
 def fetch_regions():
@@ -124,7 +125,7 @@ def fetch_regions():
         return sorted([{"code": region["code"], "nom": region["nom"]} for region in regions], key=lambda x: x["code"])
 
     cache_key = f"{CACHE_KEY_PREFIX}_regions_{DECOUPAGE_ADMINISTRATIF_DATAGOUV_RESOURCE_IDS['regions']}"
-    return get_or_set_cache(cache_key, compute_regions, CACHE_TIMEOUT_7_days)
+    return get_or_set_cache(cache_key, compute_regions, CACHE_TIMEOUT_30_days)
 
 
 def fetch_epcis():
@@ -146,7 +147,7 @@ def fetch_epcis():
         ]
 
     cache_key = f"{CACHE_KEY_PREFIX}_epcis_{DECOUPAGE_ADMINISTRATIF_DATAGOUV_RESOURCE_IDS['epci']}"
-    return get_or_set_cache(cache_key, compute_epcis, CACHE_TIMEOUT_7_days)
+    return get_or_set_cache(cache_key, compute_epcis, CACHE_TIMEOUT_30_days)
 
 
 def map_communes_infos():
