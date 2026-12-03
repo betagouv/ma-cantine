@@ -14,11 +14,12 @@ logger = logging.getLogger(__name__)
 # URL: https://www.data.gouv.fr/datasets/decoupage-administratif-1
 # Note: 1 resource per year & per level (the JSON files of the @etalab/decoupage-administratif package, also used by the API)
 # Note: the year is pinned (like the PAT): to update it, change the year & the resource ids (see docs/geo.md)
-# Note: for now, only the communes & EPCI come from data.gouv.fr (the other levels still come from the API)
+# Note: for now, only the communes, departments & EPCI come from data.gouv.fr (the regions still come from the API)
 
 DECOUPAGE_ADMINISTRATIF_DATAGOUV_DATASET_ID = "decoupage-administratif-1"
 DECOUPAGE_ADMINISTRATIF_DATAGOUV_YEAR = 2025
 DECOUPAGE_ADMINISTRATIF_DATAGOUV_RESOURCE_IDS = {
+    "departements": "55a1e568-f2c5-4f56-a942-ee7fd347e5f3",  # Données départements 2025
     "communes": "9dc54906-1e5b-4795-bc9f-6d0f537495dc",  # Données communes (...) 2025
     "epci": "4f02ce39-2a91-4a8b-85cb-c6a0f912516b",  # Données EPCI 2025
 }
@@ -89,6 +90,26 @@ def fetch_communes():
 
     cache_key = f"{CACHE_KEY_PREFIX}_communes_{DECOUPAGE_ADMINISTRATIF_DATAGOUV_RESOURCE_IDS['communes']}"
     return get_or_set_cache(cache_key, compute_communes, CACHE_TIMEOUT_7_days)
+
+
+def fetch_departements():
+    """
+    Departments (metro, DROM & COM) of the pinned year, from data.gouv.fr (see DECOUPAGE_ADMINISTRATIF_DATAGOUV_*)
+    Fields returned: code, nom, codeRegion (same names as the API), ordered by code
+    """
+
+    def compute_departements():
+        departements = fetch_decoupage_administratif_datagouv_resource("departements")
+        return sorted(
+            [
+                {"code": departement["code"], "nom": departement["nom"], "codeRegion": departement.get("region")}
+                for departement in departements
+            ],
+            key=lambda x: x["code"],
+        )
+
+    cache_key = f"{CACHE_KEY_PREFIX}_departements_{DECOUPAGE_ADMINISTRATIF_DATAGOUV_RESOURCE_IDS['departements']}"
+    return get_or_set_cache(cache_key, compute_departements, CACHE_TIMEOUT_7_days)
 
 
 def fetch_epcis():
@@ -343,3 +364,43 @@ def mock_fetch_epcis(mock, success=True):
         )
     else:
         mock.get(DECOUPAGE_ADMINISTRATIF_DATAGOUV_EPCI_URL_MOCK, text="", status_code=403)
+
+
+DECOUPAGE_ADMINISTRATIF_DATAGOUV_DEPARTEMENTS_URL_MOCK = (
+    "https://unpkg.com/@etalab/decoupage-administratif@5.3.0/data/departements.json"
+)
+
+
+def mock_fetch_departements(mock, success=True):
+    resource_id = DECOUPAGE_ADMINISTRATIF_DATAGOUV_RESOURCE_IDS["departements"]
+    mock.get(
+        f"{DATAGOUV_API_URL}/datasets/{DECOUPAGE_ADMINISTRATIF_DATAGOUV_DATASET_ID}/resources/{resource_id}",
+        text=json.dumps(
+            {
+                "id": resource_id,
+                "title": "Données départements 2025",
+                "url": DECOUPAGE_ADMINISTRATIF_DATAGOUV_DEPARTEMENTS_URL_MOCK,
+            }
+        ),
+        status_code=200,
+    )
+    if success:
+        mock.get(
+            DECOUPAGE_ADMINISTRATIF_DATAGOUV_DEPARTEMENTS_URL_MOCK,
+            text=json.dumps(
+                [
+                    {"code": "01", "region": "84", "chefLieu": "01053", "nom": "Ain", "zone": "metro"},
+                    {
+                        "code": "975",
+                        "region": "975",
+                        "chefLieu": "97502",
+                        "nom": "Saint-Pierre-et-Miquelon",
+                        "zone": "com",
+                    },
+                    {"code": "2A", "region": "94", "chefLieu": "2A004", "nom": "Corse-du-Sud", "zone": "metro"},
+                    {"code": "974", "region": "04", "chefLieu": "97411", "nom": "La Réunion", "zone": "drom"},
+                ]
+            ),
+        )
+    else:
+        mock.get(DECOUPAGE_ADMINISTRATIF_DATAGOUV_DEPARTEMENTS_URL_MOCK, text="", status_code=403)

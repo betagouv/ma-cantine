@@ -400,12 +400,12 @@
     "nom": "La Réunion"
   },
   {
-    "code": "976",
-    "nom": "Mayotte"
-  },
-  {
     "code": "975",
     "nom": "Saint-Pierre-et-Miquelon"
+  },
+  {
+    "code": "976",
+    "nom": "Mayotte"
   },
   {
     "code": "977",

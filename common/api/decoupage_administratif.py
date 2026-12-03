@@ -80,20 +80,6 @@ def fetch_communes_from_epci(epci):
     return response.json()
 
 
-def fetch_departements():
-    """
-    Fields returned: nom, code, codeRegion
-    """
-
-    def compute_departements():
-        api_url = f"{DECOUPAGE_ADMINISTRATIF_API_URL}/departements?zone=metro,drom,com"
-        response = requests.get(api_url, timeout=5)
-        response.raise_for_status()
-        return response.json()
-
-    return get_or_set_cache(f"{CACHE_KEY_PREFIX}_departements", compute_departements, CACHE_TIMEOUT_7_days)
-
-
 def fetch_regions():
     """
     Fields returned: nom, code

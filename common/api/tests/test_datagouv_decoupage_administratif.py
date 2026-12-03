@@ -7,11 +7,13 @@ from django.core.cache import cache
 from common.api.datagouv.decoupage_administratif import (
     fetch_commune_detail,
     fetch_commune_epci,
+    fetch_departements,
     fetch_epci_name,
     map_communes_infos,
     map_epci_to_communes_insee_code,
     map_epcis_code_name,
     mock_fetch_communes,
+    mock_fetch_departements,
     mock_fetch_epcis,
 )
 
@@ -85,3 +87,12 @@ class TestDataGouvDecoupageAdministratif(unittest.TestCase):
         mock_fetch_epcis(mock, success=False)
 
         self.assertEqual(map_epci_to_communes_insee_code(), {})
+
+    def test_fetch_departements(self, mock):
+        mock_fetch_departements(mock)
+
+        departements = fetch_departements()
+
+        self.assertEqual(mock.call_count, 2)  # data.gouv resource + file
+        self.assertEqual([d["code"] for d in departements], ["01", "2A", "974", "975"])  # ordered by code
+        self.assertEqual(departements[0], {"code": "01", "nom": "Ain", "codeRegion": "84"})
