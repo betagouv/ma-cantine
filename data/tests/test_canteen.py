@@ -4,7 +4,7 @@ from django.db import IntegrityError
 from django.test import TestCase, TransactionTestCase
 from freezegun import freeze_time
 
-from common.api.datagouv import mock_get_pat_csv, mock_get_pat_dataset_resource
+from common.api.datagouv.pat import mock_get_pat_csv, mock_get_pat_dataset_resource
 from common.api.decoupage_administratif import mock_fetch_communes, mock_fetch_epcis
 from common.api.recherche_entreprises import mock_fetch_geo_data_from_siret, mock_fetch_geo_data_from_siren
 from common.tests.utils import date_after_campaign, date_before_campaign, date_in_campaign, date_in_campaign_correction

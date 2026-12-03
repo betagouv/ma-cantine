@@ -41,7 +41,7 @@ Plus d'infos dans [common/api/decoupage_administratif.py](../common/api/decoupag
 
 Elle nous permet de récupérer l'ensemble des PAT (Projets Alimentaires Territoriaux).
 
-Plus d'infos dans [common/api/datagouv.py](../common/api/datagouv.py).
+Plus d'infos dans [common/api/datagouv/pat.py](../common/api/datagouv/pat.py).
 
 ### Autres
 
@@ -110,7 +110,7 @@ Limites connues (pas d'outil pour l'instant) :
 
 ### Comment gérer la MAJ des PAT ?
 
-Le jeu de données est mis à jour 2 fois par an. Voir [common/api/datagouv.py](../common/api/datagouv.py)
+Le jeu de données est mis à jour 2 fois par an. Voir [common/api/datagouv/pat.py](../common/api/datagouv/pat.py)
 
 * mettre à jour le fichier source : `PAT_DATAGOUV_DATE`, `PAT_DATAGOUV_RESOURCE_ID` & `PAT_DATAGOUV_CSV_URL` (prendre le CSV ISO-8859-1)
 * frontend : regénérer `2024-frontend/src/data/pats.json` avec `python manage.py generate_geo_data_to_json --scope pat` (`pat.json` → `pats.json`)

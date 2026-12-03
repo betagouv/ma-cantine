@@ -2,10 +2,7 @@ import logging
 
 
 from api.views.utils import update_change_reason
-from common.api.datagouv import (
-    fetch_commune_pat_list,
-    map_pat_list_to_communes_insee_code,
-)
+from common.api.datagouv.pat import fetch_commune_pat_list, map_pat_list_to_communes_insee_code
 from common.api.decoupage_administratif import (
     fetch_commune_detail,
     fetch_epci_name,

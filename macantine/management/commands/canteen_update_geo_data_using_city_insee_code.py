@@ -3,7 +3,7 @@ from collections import Counter
 
 from django.core.management.base import CommandError
 
-from common.api.datagouv import PAT_DATAGOUV_DATE, map_pat_list_to_communes_insee_code
+from common.api.datagouv.pat import PAT_DATAGOUV_DATE, map_pat_list_to_communes_insee_code
 from common.api.decoupage_administratif import map_communes_infos, map_epcis_code_name
 from common.utils.commands import MaCantineBaseCommand
 from data.models import Canteen
