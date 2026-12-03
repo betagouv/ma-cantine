@@ -33,9 +33,13 @@ Plus d'infos dans [common/api/recherche_entreprises.py](../common/api/recherche_
 
 ### Découpage Administratif
 
-Elle nous permet de récupérer l'ensemble des communes (dont les arrondissements), epci, départements & régions.
+Le jeu de données [Découpage administratif](https://www.data.gouv.fr/datasets/decoupage-administratif-1) de data.gouv.fr nous permet de récupérer l'ensemble des communes (dont les arrondissements), EPCI, départements & régions. Ce sont les fichiers JSON du package `@etalab/decoupage-administratif`, également utilisés par l'API [geo.api.gouv.fr](https://geo.api.gouv.fr/decoupage-administratif).
 
-Plus d'infos dans [common/api/decoupage_administratif.py](../common/api/decoupage_administratif.py).
+Le millésime est figé (comme pour les PAT) : `DECOUPAGE_ADMINISTRATIF_DATAGOUV_YEAR` & `DECOUPAGE_ADMINISTRATIF_DATAGOUV_RESOURCE_IDS` (1 ressource par niveau).
+
+À noter : le frontend utilise encore l'API geo.api.gouv.fr en direct pour la recherche de communes (par code postal ou par nom).
+
+Plus d'infos dans [common/api/datagouv/decoupage_administratif.py](../common/api/datagouv/decoupage_administratif.py).
 
 ### Data Gouv
 
@@ -62,7 +66,7 @@ On stocke actuellement en dur la liste des départements et des régions ([data/
 
 ### Pourquoi stocker la liste des départements et des régions, mais pas celle des communes, des EPCI et des PAT ?
 
-Côté backend, les départements & régions sont stockés en dur ([data/models/geo.py](../data/models/geo.py)), alors que les communes & EPCI viennent de l'API Découpage Administratif, et les PAT du jeu de données Data Gouv (avec du cache).
+Côté backend, les départements & régions sont stockés en dur ([data/models/geo.py](../data/models/geo.py)), alors que les communes & EPCI viennent du jeu de données Découpage Administratif, et les PAT du jeu de données PAT (data.gouv.fr, avec du cache).
 
 * Taille : une centaine de départements & une vingtaine de régions, contre ~35 000 communes, ~1 250 EPCI & ~450 PAT
 * Fréquence de MAJ : les départements & régions ne changent (quasiment) jamais, contre une MAJ annuelle des communes & EPCI (fusions de communes, périmètres des EPCI) et semestrielle des PAT
@@ -90,23 +94,25 @@ Lancer la commande `python manage.py canteen_update_recherche_entreprises_data_u
 
 Les champs stockés sont listés dans [common/api/recherche_entreprises.py](../common/api/recherche_entreprises.py) (`RECHERCHE_ENTREPRISES_DATA_*_FIELDS`), à compléter selon les besoins.
 
-### Comment gérer la MAJ annuelle des communes et EPCI ?
+### Comment gérer la MAJ annuelle des communes, EPCI, départements & régions ?
 
-voir [common/api/decoupage_administratif.py](../common/api/decoupage_administratif.py)
+voir [common/api/datagouv/decoupage_administratif.py](../common/api/datagouv/decoupage_administratif.py)
 
-* Backend : rien à faire, l'API Découpage Administratif est appelée en direct (cache de 7 jours)
+Le nouveau millésime est publié quelques semaines après le 1er janvier (package `@etalab/decoupage-administratif`), puis ajouté sur data.gouv.fr (ressources « Données … <année> »).
+
+* Backend : mettre à jour `DECOUPAGE_ADMINISTRATIF_DATAGOUV_YEAR` & `DECOUPAGE_ADMINISTRATIF_DATAGOUV_RESOURCE_IDS` (le cache est indexé par ressource : pas besoin de le vider)
 * Frontend : regénérer les fichiers JSON avec `python manage.py generate_geo_data_to_json --scope <scope>`, puis les copier dans `2024-frontend/src/data/` :
   * `--scope city` : `city.json` → `communes.json`
   * `--scope epci` : `epci.json` → `epcis.json`
   * `--scope department` : `department.json` → `departements.json`
   * `--scope region` : `region.json` → `regions.json`
 * Frontend (legacy) : `frontend/src/departments.json` est maintenu à la main (format différent)
-* Cantines existantes : `canteen_update_geo_data_using_city_insee_code` ne remplit que les champs vides (`--overwrite` uniquement pour les PAT pour l'instant)
+* Cantines existantes : `canteen_update_geo_data_using_city_insee_code` ne remplit que les champs vides, sauf avec `--overwrite` (uniquement pour les PAT & EPCI pour l'instant) : `python manage.py canteen_update_geo_data_using_city_insee_code --fields epci epci_lib --overwrite` ("apply")
 
 Limites connues (pas d'outil pour l'instant) :
 
-* une commune qui change d'EPCI (ou un EPCI renommé) : `epci` / `epci_lib` des cantines ne sont pas mis à jour
-* les fusions de communes (communes nouvelles, au 1er janvier) : l'ancien `city_insee_code` disparaît de l'API, les données géo de la cantine ne sont plus complétées (il faudrait la table de passage du COG Insee)
+* les départements & régions des cantines existantes ne sont pas mis à jour (`--overwrite` non disponible)
+* les fusions de communes (communes nouvelles, au 1er janvier) : l'ancien `city_insee_code` disparaît du jeu de données, les données géo de la cantine ne sont plus complétées (le fichier des communes contient pourtant les `anciensCodes`, non utilisés pour l'instant)
 
 ### Comment gérer la MAJ des PAT ?
 

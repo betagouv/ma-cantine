@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 # URL: https://www.data.gouv.fr/datasets/decoupage-administratif-1
 # Note: 1 resource per year & per level (the JSON files of the @etalab/decoupage-administratif package, also used by the API)
 # Note: the year is pinned (like the PAT): to update it, change the year & the resource ids (see docs/geo.md)
-# Note: the communes, departments, regions & EPCI come from data.gouv.fr
+# Note: the communes, departments, regions & EPCI come from data.gouv.fr (not from the geo.api.gouv.fr API anymore)
 
 DECOUPAGE_ADMINISTRATIF_DATAGOUV_DATASET_ID = "decoupage-administratif-1"
 DECOUPAGE_ADMINISTRATIF_DATAGOUV_YEAR = 2025

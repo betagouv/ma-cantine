@@ -25,7 +25,7 @@ logger = logging.getLogger(__name__)
 def update_canteen_geo_fields_from_siret(canteen):
     """
     Input: Canteen with siret but no city_insee_code
-    Processing: API Recherche Entreprises + API Découpage Administratif (cached)
+    Processing: API Recherche Entreprises + Découpage Administratif (data.gouv.fr, cached)
     Output: Fill canteen's city_insee_code field + geo fields
     """
     logger.info("Starting update_canteen_geo_fields_from_siret task")
@@ -49,7 +49,7 @@ def update_canteen_geo_fields_from_siret(canteen):
             if not canteen.siret_inconnu:
                 canteen.siret_inconnu = True
                 update = True
-    # Step 2: fetch geo data from API Découpage Administratif & DataGouv
+    # Step 2: fetch geo data from DataGouv (Découpage Administratif & PAT)
     if canteen.city_insee_code:
         _update_canteen_geo_data_from_insee_code(canteen)
     # Step 3: save & return
@@ -63,7 +63,7 @@ def update_canteen_geo_fields_from_siret(canteen):
 def update_canteen_geo_data_from_insee_code(canteen):
     """
     Similar to update_canteen_geo_fields_from_siret, but this time we already have the city_insee_code.
-    Processing: API Découpage Administratif (cached)
+    Processing: Découpage Administratif (data.gouv.fr, cached)
     Output: Fill canteen's geo fields
     """
     # clear dirty fields (and avoid possible recursion errors if coming from post_save)
@@ -74,7 +74,7 @@ def update_canteen_geo_data_from_insee_code(canteen):
 
 
 def _update_canteen_geo_data_from_insee_code(canteen):
-    # fetch geo data from API Découpage Administratif & DataGouv
+    # fetch geo data from DataGouv (Découpage Administratif & PAT)
     communes_details = map_communes_infos()
     epcis_names = map_epcis_code_name()
     epci_mapping = map_epci_to_communes_insee_code()
