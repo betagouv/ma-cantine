@@ -1,10 +1,8 @@
 import logging
-import json
 import requests
 
-from common.api.datagouv.decoupage_administratif import CITY_WITH_ARRONDISSEMENTS
+from common.api.datagouv.decoupage_administratif import CITY_WITH_ARRONDISSEMENTS, fetch_communes
 from common.cache.utils import CACHE_TIMEOUT_7_days, get_or_set_cache
-from common.utils.utils import normalize_geo_label
 
 logger = logging.getLogger(__name__)
 
@@ -18,22 +16,6 @@ DECOUPAGE_ADMINISTRATIF_API_URL = "https://geo.api.gouv.fr"
 # Caching
 
 CACHE_KEY_PREFIX = "api_decoupage_administratif"
-
-
-def fetch_communes():
-    """
-    Fields returned: nom, code, codeDepartement, codeRegion, codesPostaux, population
-    - missing: siren, codeEpci
-    """
-
-    def compute_communes():
-        api_url = f"{DECOUPAGE_ADMINISTRATIF_API_URL}/communes?type=arrondissement-municipal,commune-actuelle"
-        response = requests.get(api_url, timeout=50)
-        response.raise_for_status()
-        # order by code
-        return sorted(response.json(), key=lambda x: x["code"])
-
-    return get_or_set_cache(f"{CACHE_KEY_PREFIX}_communes", compute_communes, CACHE_TIMEOUT_7_days)
 
 
 def fetch_communes_with_more_fields(with_arrondissements=True):
@@ -124,93 +106,3 @@ def fetch_regions():
         return response.json()
 
     return get_or_set_cache(f"{CACHE_KEY_PREFIX}_regions", compute_regions, CACHE_TIMEOUT_7_days)
-
-
-def map_communes_infos():
-    """
-    Create a dict that maps cities with their name/postal_code/department/region/epci
-    Input: a list of communes. {"nom":"L'Abergement-Clémenciat","code":"01001","codeDepartement":"01","siren":"210100012","codeEpci":"200069193","codeRegion":"84","codesPostaux":["01400"],"population":859}
-    Output: a dict with the commune's insee code as pivot. {"01001": {"city": "L'Abergement-Clémenciat", "postal_code_list": ["01400"], "department": "01", "region": "84", "epci": "200069193"}}
-    """
-    commune_details = {}
-    try:
-        communes = fetch_communes_with_more_fields()
-        for commune in communes:
-            commune_details[commune["code"]] = {}
-            commune_details[commune["code"]]["city"] = normalize_geo_label(commune.get("nom", None))
-            commune_details[commune["code"]]["postal_code_list"] = commune.get("codesPostaux", [])
-            commune_details[commune["code"]]["department"] = commune.get("codeDepartement", None)
-            commune_details[commune["code"]]["region"] = commune.get("codeRegion", None)
-            commune_details[commune["code"]]["epci"] = commune.get("codeEpci", None)
-    except requests.exceptions.HTTPError as e:
-        logger.info(e)
-    return commune_details
-
-
-def fetch_commune_detail(code_insee_commune, commune_details, geo_detail_type):
-    """
-    Provide EPCI code/ Department code/ Region code for a city, given the insee code of the city
-    """
-    if (
-        code_insee_commune
-        and code_insee_commune in commune_details.keys()
-        and geo_detail_type in commune_details[code_insee_commune].keys()
-    ):
-        return commune_details[code_insee_commune][geo_detail_type]
-
-
-def mock_fetch_communes(mock, success=True):
-    api_url = f"{DECOUPAGE_ADMINISTRATIF_API_URL}/communes?type=arrondissement-municipal,commune-actuelle"
-    api_url_with_more_fields = f"{DECOUPAGE_ADMINISTRATIF_API_URL}/communes"
-    if success:
-        mock.get(api_url, text=json.dumps([]))
-        mock.get(
-            api_url_with_more_fields,
-            text=json.dumps(
-                [
-                    {
-                        "nom": "L\u2019Abergement-de-Varey",  # typographic quote: see normalize_geo_label
-                        "code": "01002",
-                        "codeDepartement": "01",
-                        "siren": "210100020",
-                        "codeEpci": "240100883",
-                        "codeRegion": "84",
-                        "codesPostaux": ["01640"],
-                        "population": "267",
-                    },
-                    {
-                        "nom": "Grenoble",
-                        "code": "38185",
-                        "codeDepartement": "38",
-                        "siren": "213801855",
-                        "codeEpci": "200040715",
-                        "codeRegion": "84",
-                        "codesPostaux": ["38000", "38100"],
-                        "population": 156389,
-                    },
-                    {
-                        "nom": "Roubaix",
-                        "code": "59512",
-                        "codeDepartement": "59",
-                        "siren": "215905126",
-                        "codeEpci": "200093201",
-                        "codeRegion": "32",
-                        "codesPostaux": ["59100"],
-                        "population": 98286,
-                    },
-                    {
-                        "nom": "Montpellier",
-                        "code": "34172",
-                        "codeDepartement": "34",
-                        "siren": "213401722",
-                        "codeEpci": "243400017",
-                        "codeRegion": "76",
-                        "codesPostaux": ["34000"],
-                        "population": 290053,
-                    },
-                ]
-            ),
-        )
-    else:
-        mock.get(api_url, text="", status_code=403)
-        mock.get(api_url_with_more_fields, text="", status_code=403)

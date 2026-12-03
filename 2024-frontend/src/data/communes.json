@@ -1,230 +1,5 @@
 [
   {
-    "code": "13201",
-    "codeDepartement": "13",
-    "nom": "Marseille 1er Arrondissement"
-  },
-  {
-    "code": "13202",
-    "codeDepartement": "13",
-    "nom": "Marseille 2e Arrondissement"
-  },
-  {
-    "code": "13203",
-    "codeDepartement": "13",
-    "nom": "Marseille 3e Arrondissement"
-  },
-  {
-    "code": "13204",
-    "codeDepartement": "13",
-    "nom": "Marseille 4e Arrondissement"
-  },
-  {
-    "code": "13205",
-    "codeDepartement": "13",
-    "nom": "Marseille 5e Arrondissement"
-  },
-  {
-    "code": "13206",
-    "codeDepartement": "13",
-    "nom": "Marseille 6e Arrondissement"
-  },
-  {
-    "code": "13207",
-    "codeDepartement": "13",
-    "nom": "Marseille 7e Arrondissement"
-  },
-  {
-    "code": "13208",
-    "codeDepartement": "13",
-    "nom": "Marseille 8e Arrondissement"
-  },
-  {
-    "code": "13209",
-    "codeDepartement": "13",
-    "nom": "Marseille 9e Arrondissement"
-  },
-  {
-    "code": "13210",
-    "codeDepartement": "13",
-    "nom": "Marseille 10e Arrondissement"
-  },
-  {
-    "code": "13211",
-    "codeDepartement": "13",
-    "nom": "Marseille 11e Arrondissement"
-  },
-  {
-    "code": "13212",
-    "codeDepartement": "13",
-    "nom": "Marseille 12e Arrondissement"
-  },
-  {
-    "code": "13213",
-    "codeDepartement": "13",
-    "nom": "Marseille 13e Arrondissement"
-  },
-  {
-    "code": "13214",
-    "codeDepartement": "13",
-    "nom": "Marseille 14e Arrondissement"
-  },
-  {
-    "code": "13215",
-    "codeDepartement": "13",
-    "nom": "Marseille 15e Arrondissement"
-  },
-  {
-    "code": "13216",
-    "codeDepartement": "13",
-    "nom": "Marseille 16e Arrondissement"
-  },
-  {
-    "code": "69381",
-    "codeDepartement": "69",
-    "nom": "Lyon 1er Arrondissement"
-  },
-  {
-    "code": "69382",
-    "codeDepartement": "69",
-    "nom": "Lyon 2e Arrondissement"
-  },
-  {
-    "code": "69383",
-    "codeDepartement": "69",
-    "nom": "Lyon 3e Arrondissement"
-  },
-  {
-    "code": "69384",
-    "codeDepartement": "69",
-    "nom": "Lyon 4e Arrondissement"
-  },
-  {
-    "code": "69385",
-    "codeDepartement": "69",
-    "nom": "Lyon 5e Arrondissement"
-  },
-  {
-    "code": "69386",
-    "codeDepartement": "69",
-    "nom": "Lyon 6e Arrondissement"
-  },
-  {
-    "code": "69387",
-    "codeDepartement": "69",
-    "nom": "Lyon 7e Arrondissement"
-  },
-  {
-    "code": "69388",
-    "codeDepartement": "69",
-    "nom": "Lyon 8e Arrondissement"
-  },
-  {
-    "code": "69389",
-    "codeDepartement": "69",
-    "nom": "Lyon 9e Arrondissement"
-  },
-  {
-    "code": "75101",
-    "codeDepartement": "75",
-    "nom": "Paris 1er Arrondissement"
-  },
-  {
-    "code": "75102",
-    "codeDepartement": "75",
-    "nom": "Paris 2e Arrondissement"
-  },
-  {
-    "code": "75103",
-    "codeDepartement": "75",
-    "nom": "Paris 3e Arrondissement"
-  },
-  {
-    "code": "75104",
-    "codeDepartement": "75",
-    "nom": "Paris 4e Arrondissement"
-  },
-  {
-    "code": "75105",
-    "codeDepartement": "75",
-    "nom": "Paris 5e Arrondissement"
-  },
-  {
-    "code": "75106",
-    "codeDepartement": "75",
-    "nom": "Paris 6e Arrondissement"
-  },
-  {
-    "code": "75107",
-    "codeDepartement": "75",
-    "nom": "Paris 7e Arrondissement"
-  },
-  {
-    "code": "75108",
-    "codeDepartement": "75",
-    "nom": "Paris 8e Arrondissement"
-  },
-  {
-    "code": "75109",
-    "codeDepartement": "75",
-    "nom": "Paris 9e Arrondissement"
-  },
-  {
-    "code": "75110",
-    "codeDepartement": "75",
-    "nom": "Paris 10e Arrondissement"
-  },
-  {
-    "code": "75111",
-    "codeDepartement": "75",
-    "nom": "Paris 11e Arrondissement"
-  },
-  {
-    "code": "75112",
-    "codeDepartement": "75",
-    "nom": "Paris 12e Arrondissement"
-  },
-  {
-    "code": "75113",
-    "codeDepartement": "75",
-    "nom": "Paris 13e Arrondissement"
-  },
-  {
-    "code": "75114",
-    "codeDepartement": "75",
-    "nom": "Paris 14e Arrondissement"
-  },
-  {
-    "code": "75115",
-    "codeDepartement": "75",
-    "nom": "Paris 15e Arrondissement"
-  },
-  {
-    "code": "75116",
-    "codeDepartement": "75",
-    "nom": "Paris 16e Arrondissement"
-  },
-  {
-    "code": "75117",
-    "codeDepartement": "75",
-    "nom": "Paris 17e Arrondissement"
-  },
-  {
-    "code": "75118",
-    "codeDepartement": "75",
-    "nom": "Paris 18e Arrondissement"
-  },
-  {
-    "code": "75119",
-    "codeDepartement": "75",
-    "nom": "Paris 19e Arrondissement"
-  },
-  {
-    "code": "75120",
-    "codeDepartement": "75",
-    "nom": "Paris 20e Arrondissement"
-  },
-  {
     "code": "01001",
     "codeDepartement": "01",
     "nom": "L'Abergement-Clémenciat"
@@ -22238,6 +22013,86 @@
     "code": "13119",
     "codeDepartement": "13",
     "nom": "Carnoux-en-Provence"
+  },
+  {
+    "code": "13201",
+    "codeDepartement": "13",
+    "nom": "Marseille 1er Arrondissement"
+  },
+  {
+    "code": "13202",
+    "codeDepartement": "13",
+    "nom": "Marseille 2e Arrondissement"
+  },
+  {
+    "code": "13203",
+    "codeDepartement": "13",
+    "nom": "Marseille 3e Arrondissement"
+  },
+  {
+    "code": "13204",
+    "codeDepartement": "13",
+    "nom": "Marseille 4e Arrondissement"
+  },
+  {
+    "code": "13205",
+    "codeDepartement": "13",
+    "nom": "Marseille 5e Arrondissement"
+  },
+  {
+    "code": "13206",
+    "codeDepartement": "13",
+    "nom": "Marseille 6e Arrondissement"
+  },
+  {
+    "code": "13207",
+    "codeDepartement": "13",
+    "nom": "Marseille 7e Arrondissement"
+  },
+  {
+    "code": "13208",
+    "codeDepartement": "13",
+    "nom": "Marseille 8e Arrondissement"
+  },
+  {
+    "code": "13209",
+    "codeDepartement": "13",
+    "nom": "Marseille 9e Arrondissement"
+  },
+  {
+    "code": "13210",
+    "codeDepartement": "13",
+    "nom": "Marseille 10e Arrondissement"
+  },
+  {
+    "code": "13211",
+    "codeDepartement": "13",
+    "nom": "Marseille 11e Arrondissement"
+  },
+  {
+    "code": "13212",
+    "codeDepartement": "13",
+    "nom": "Marseille 12e Arrondissement"
+  },
+  {
+    "code": "13213",
+    "codeDepartement": "13",
+    "nom": "Marseille 13e Arrondissement"
+  },
+  {
+    "code": "13214",
+    "codeDepartement": "13",
+    "nom": "Marseille 14e Arrondissement"
+  },
+  {
+    "code": "13215",
+    "codeDepartement": "13",
+    "nom": "Marseille 15e Arrondissement"
+  },
+  {
+    "code": "13216",
+    "codeDepartement": "13",
+    "nom": "Marseille 16e Arrondissement"
   },
   {
     "code": "14001",
@@ -136180,6 +136035,51 @@
     "nom": "Colombier-Saugnieu"
   },
   {
+    "code": "69381",
+    "codeDepartement": "69",
+    "nom": "Lyon 1er Arrondissement"
+  },
+  {
+    "code": "69382",
+    "codeDepartement": "69",
+    "nom": "Lyon 2e Arrondissement"
+  },
+  {
+    "code": "69383",
+    "codeDepartement": "69",
+    "nom": "Lyon 3e Arrondissement"
+  },
+  {
+    "code": "69384",
+    "codeDepartement": "69",
+    "nom": "Lyon 4e Arrondissement"
+  },
+  {
+    "code": "69385",
+    "codeDepartement": "69",
+    "nom": "Lyon 5e Arrondissement"
+  },
+  {
+    "code": "69386",
+    "codeDepartement": "69",
+    "nom": "Lyon 6e Arrondissement"
+  },
+  {
+    "code": "69387",
+    "codeDepartement": "69",
+    "nom": "Lyon 7e Arrondissement"
+  },
+  {
+    "code": "69388",
+    "codeDepartement": "69",
+    "nom": "Lyon 8e Arrondissement"
+  },
+  {
+    "code": "69389",
+    "codeDepartement": "69",
+    "nom": "Lyon 9e Arrondissement"
+  },
+  {
     "code": "70001",
     "codeDepartement": "70",
     "nom": "Abelcourt"
@@ -146198,6 +146098,106 @@
     "code": "75056",
     "codeDepartement": "75",
     "nom": "Paris"
+  },
+  {
+    "code": "75101",
+    "codeDepartement": "75",
+    "nom": "Paris 1er Arrondissement"
+  },
+  {
+    "code": "75102",
+    "codeDepartement": "75",
+    "nom": "Paris 2e Arrondissement"
+  },
+  {
+    "code": "75103",
+    "codeDepartement": "75",
+    "nom": "Paris 3e Arrondissement"
+  },
+  {
+    "code": "75104",
+    "codeDepartement": "75",
+    "nom": "Paris 4e Arrondissement"
+  },
+  {
+    "code": "75105",
+    "codeDepartement": "75",
+    "nom": "Paris 5e Arrondissement"
+  },
+  {
+    "code": "75106",
+    "codeDepartement": "75",
+    "nom": "Paris 6e Arrondissement"
+  },
+  {
+    "code": "75107",
+    "codeDepartement": "75",
+    "nom": "Paris 7e Arrondissement"
+  },
+  {
+    "code": "75108",
+    "codeDepartement": "75",
+    "nom": "Paris 8e Arrondissement"
+  },
+  {
+    "code": "75109",
+    "codeDepartement": "75",
+    "nom": "Paris 9e Arrondissement"
+  },
+  {
+    "code": "75110",
+    "codeDepartement": "75",
+    "nom": "Paris 10e Arrondissement"
+  },
+  {
+    "code": "75111",
+    "codeDepartement": "75",
+    "nom": "Paris 11e Arrondissement"
+  },
+  {
+    "code": "75112",
+    "codeDepartement": "75",
+    "nom": "Paris 12e Arrondissement"
+  },
+  {
+    "code": "75113",
+    "codeDepartement": "75",
+    "nom": "Paris 13e Arrondissement"
+  },
+  {
+    "code": "75114",
+    "codeDepartement": "75",
+    "nom": "Paris 14e Arrondissement"
+  },
+  {
+    "code": "75115",
+    "codeDepartement": "75",
+    "nom": "Paris 15e Arrondissement"
+  },
+  {
+    "code": "75116",
+    "codeDepartement": "75",
+    "nom": "Paris 16e Arrondissement"
+  },
+  {
+    "code": "75117",
+    "codeDepartement": "75",
+    "nom": "Paris 17e Arrondissement"
+  },
+  {
+    "code": "75118",
+    "codeDepartement": "75",
+    "nom": "Paris 18e Arrondissement"
+  },
+  {
+    "code": "75119",
+    "codeDepartement": "75",
+    "nom": "Paris 19e Arrondissement"
+  },
+  {
+    "code": "75120",
+    "codeDepartement": "75",
+    "nom": "Paris 20e Arrondissement"
   },
   {
     "code": "76001",
@@ -174515,6 +174515,16 @@
     "nom": "Cilaos"
   },
   {
+    "code": "97501",
+    "codeDepartement": "975",
+    "nom": "Miquelon-Langlade"
+  },
+  {
+    "code": "97502",
+    "codeDepartement": "975",
+    "nom": "Saint-Pierre"
+  },
+  {
     "code": "97601",
     "codeDepartement": "976",
     "nom": "Acoua"
@@ -174598,16 +174608,6 @@
     "code": "97617",
     "codeDepartement": "976",
     "nom": "Tsingoni"
-  },
-  {
-    "code": "97501",
-    "codeDepartement": "975",
-    "nom": "Miquelon-Langlade"
-  },
-  {
-    "code": "97502",
-    "codeDepartement": "975",
-    "nom": "Saint-Pierre"
   },
   {
     "code": "97701",

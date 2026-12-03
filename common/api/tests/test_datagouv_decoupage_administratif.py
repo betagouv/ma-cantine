@@ -5,10 +5,13 @@ import requests_mock
 from django.core.cache import cache
 
 from common.api.datagouv.decoupage_administratif import (
+    fetch_commune_detail,
     fetch_commune_epci,
     fetch_epci_name,
+    map_communes_infos,
     map_epci_to_communes_insee_code,
     map_epcis_code_name,
+    mock_fetch_communes,
     mock_fetch_epcis,
 )
 
@@ -17,6 +20,39 @@ from common.api.datagouv.decoupage_administratif import (
 class TestDataGouvDecoupageAdministratif(unittest.TestCase):
     def setUp(self):
         cache.clear()  # clear cache before each test
+
+    def test_map_communes_infos(self, mock):
+        mock_fetch_communes(mock)
+        mock_fetch_epcis(mock)
+
+        communes_details = map_communes_infos()
+
+        self.assertEqual(mock.call_count, 4)  # data.gouv resource + file, for the communes & the EPCI
+        self.assertEqual(len(communes_details), 5)  # current communes & arrondissements (not the delegated ones)
+        self.assertCountEqual(list(communes_details.keys()), ["01002", "38185", "59512", "34172", "75115"])
+        self.assertEqual(communes_details["01002"]["city"], "L'Abergement-de-Varey")
+        self.assertEqual(communes_details["01002"]["postal_code_list"], ["01640"])
+        self.assertEqual(communes_details["01002"]["department"], "01")
+        self.assertEqual(communes_details["01002"]["region"], "84")
+        self.assertEqual(communes_details["01002"]["epci"], "240100883")
+        self.assertEqual(communes_details["38185"]["city"], "Grenoble")
+        # arrondissement: its own department & region, and the EPCI of its city
+        self.assertEqual(communes_details["75115"]["department"], "75")
+        self.assertEqual(communes_details["75115"]["region"], "11")
+        self.assertEqual(communes_details["75115"]["epci"], "200054781")
+
+        self.assertEqual(fetch_commune_detail("01002", communes_details, "city"), "L'Abergement-de-Varey")
+        self.assertEqual(fetch_commune_detail("01002", communes_details, "epci"), "240100883")
+        self.assertEqual(fetch_commune_detail("01002", communes_details, "city"), "L'Abergement-de-Varey")
+        self.assertEqual(fetch_commune_detail("01002", communes_details, "epci"), "240100883")
+        self.assertEqual(fetch_commune_detail("01003", communes_details, "city"), None)
+        self.assertEqual(fetch_commune_detail("01003", communes_details, "epci"), None)
+
+        # Second call to test caching
+        communes_details = map_communes_infos()
+
+        self.assertEqual(mock.call_count, 4)  # no additional API call
+        self.assertEqual(len(communes_details), 5)
 
     def test_map_epcis_code_name(self, mock):
         mock_fetch_epcis(mock)
