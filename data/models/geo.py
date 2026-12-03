@@ -1,6 +1,6 @@
 """
 Fichier pour stocker les Departements & Regions.
-Il y a aussi de la logique géographique dans /common/api/decoupage_administratif.py
+Il y a aussi de la logique géographique dans /common/api/datagouv/decoupage_administratif.py
 """
 
 from django.db import models

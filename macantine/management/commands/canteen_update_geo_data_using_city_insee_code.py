@@ -30,7 +30,7 @@ GEO_FIELDS_OVERWRITABLE = Canteen.GEO_PAT_FIELDS + GEO_EPCI_FIELDS
 class Command(MaCantineBaseCommand):
     """
     Update the geo fields of canteens that have a city_insee_code
-    (API Découpage Administratif, DataGouv Découpage Administratif (EPCI) & PAT datasets, cached: no API call per canteen)
+    (DataGouv Découpage Administratif & PAT datasets, cached: no API call per canteen)
     - default: fill the missing (empty) fields, existing values are never overwritten
       (same logic as the post_save signal: fill_missing_canteen_geo_fields_from_insee_code)
     - --overwrite --fields ...: update these fields to match the current dataset (replace or clear the existing
