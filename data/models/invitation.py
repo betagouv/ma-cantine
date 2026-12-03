@@ -130,6 +130,7 @@ class Invitation(models.Model):
     def accept(self, user):
         """
         - re-run the validations on fresh data (the canteens may have changed since the invitation was sent)
+        - extra validations specific to the accept action (see validate_invitation_accept)
         - ADD_SATELLITE: link the invited canteen to the groupe
             - skip_validations=True: like CanteenGroupeSatelliteLinkView (the satellite data may be incomplete)
             - the groupe change validation is always run (see Canteen.save)
@@ -137,6 +138,9 @@ class Invitation(models.Model):
         with transaction.atomic():
             invitation = self._get_pending_invitation_for_update()
             invitation.full_clean()
+            accept_errors = invitation_validators.validate_invitation_accept(invitation)
+            if accept_errors:
+                raise ValidationError(accept_errors)
             if invitation.category == Invitation.Category.ADD_SATELLITE:
                 invitation.invited_canteen.groupe = invitation.creation_canteen
                 invitation.invited_canteen.save(skip_validations=True)
