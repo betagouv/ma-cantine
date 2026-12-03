@@ -14,6 +14,12 @@ models:
       denominators, which are frozen at a reference date (29 April of year n+1) and
       must keep counting canteens deleted after that date.
       Most consumers should use stg_canteens instead.
+      recherche_entreprises_data (API Recherche Entreprises, filled manually by the command
+      canteen_update_recherche_entreprises_data_using_siret_or_siren) is unpacked into typed
+      columns: recherche_entreprises_* (status, source, fetch date), unite_legale_* (the managing
+      organisation, SIREN) and etablissement_* (the canteen itself, SIRET; null when the canteen
+      only has a SIREN). The JSON is ignored when it was fetched for another SIRET / SIREN than
+      the current one. Values masked by INSEE ([PROTÉGÉ], [NON-DIFFUSIBLE]) become null.
     columns:
       - name: canteen_id
         description: Primary key.

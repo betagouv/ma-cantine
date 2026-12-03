@@ -49,7 +49,20 @@ cantines as (
         manager_emails,
         creation_date,
         modification_date,
-        creation_source
+        creation_source,
+        recherche_entreprises_status,
+        recherche_entreprises_source,
+        recherche_entreprises_fetch_date,
+        etablissement_etat_administratif,
+        etablissement_date_fermeture,
+        etablissement_activite_principale,
+        etablissement_adresse,
+        etablissement_latitude,
+        etablissement_longitude,
+        unite_legale_etat_administratif,
+        unite_legale_date_fermeture,
+        unite_legale_nature_juridique,
+        unite_legale_activite_principale
     from source
 )
 
@@ -121,6 +134,27 @@ select
     manager_emails                                      as adresses_gestionnaires,
     creation_date::timestamp                            as date_creation,
     modification_date::date                             as date_modification,
-    creation_source
+    creation_source,
+
+    -- API Recherche Entreprises (INSEE) : photo à la date du dernier passage de la commande
+    -- (recherche_entreprises_date), pas du temps réel. Vide si jamais récupéré ou si le SIRET /
+    -- SIREN a changé depuis. etablissement_* = la cantine (SIRET), vide pour une cantine qui n'a
+    -- qu'un SIREN ; organisme_* = l'organisme gestionnaire (SIREN). Codes INSEE, sans libellés.
+    recherche_entreprises_status                        as recherche_entreprises_statut,
+    recherche_entreprises_source,
+    recherche_entreprises_fetch_date::timestamp         as recherche_entreprises_date,
+    etablissement_etat_administratif = 'F'              as etablissement_ferme,
+    etablissement_date_fermeture,
+    etablissement_activite_principale                   as etablissement_naf,
+    etablissement_adresse,
+    etablissement_latitude,
+    etablissement_longitude,
+    unite_legale_etat_administratif = 'C'               as organisme_cesse,
+    unite_legale_date_fermeture                         as organisme_date_fermeture,
+    unite_legale_nature_juridique                       as organisme_nature_juridique,
+    -- catégories juridiques INSEE 4 (personne morale de droit public soumise au droit
+    -- commercial) et 7 (personne morale et organisme soumis au droit administratif)
+    left(unite_legale_nature_juridique, 1) in ('4', '7') as organisme_public,
+    unite_legale_activite_principale                    as organisme_naf
 
 from cantines

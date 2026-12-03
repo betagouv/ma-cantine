@@ -5,6 +5,25 @@ with source as (
     select * from {{ source('datawarehouse', 'canteens_raw') }}
 ),
 
+-- recherche_entreprises_data : extrait de l'API Recherche Entreprises, rempli à la main par la
+-- commande canteen_update_recherche_entreprises_data_using_siret_or_siren. Gardé seulement s'il
+-- porte sur l'identifiant actuel de la cantine (SIRET, à défaut SIREN), normalisé comme dans
+-- l'application (espaces retirés) ; sinon ignoré, car un ancien SIRET fermé ferait passer pour
+-- fermée une cantine qui l'a remplacé. `{}` (jamais récupéré) donne aussi des colonnes vides.
+source_avec_recherche_entreprises as (
+    select
+        *,
+        case
+            when recherche_entreprises_data ->> 'query'
+                = replace(
+                    replace(coalesce(nullif(siret, ''), nullif(siren_unite_legale, '')), ' ', ''),
+                    chr(160), ''
+                )
+            then recherche_entreprises_data
+        end as re
+    from source
+),
+
 renamed as (
     select
         id                          as canteen_id,
@@ -70,13 +89,46 @@ renamed as (
 
         -- automated tasks
         siret_inconnu,
-        siret_etat_administratif
+        siret_etat_administratif,
+
+        -- API Recherche Entreprises : l'organisme gestionnaire (unite_legale, SIREN) et la
+        -- cantine (etablissement, SIRET, null pour une cantine qui n'a qu'un SIREN).
+        -- Chaque cast passe par un contrôle de format : l'INSEE masque certaines valeurs
+        -- ([PROTÉGÉ], [NON-DIFFUSIBLE]) et un cast raté ferait échouer le run de nuit.
+        re ->> 'status'                                         as recherche_entreprises_status,
+        re ->> 'source'                                         as recherche_entreprises_source,
+        (re ->> 'fetch_date')::timestamptz                      as recherche_entreprises_fetch_date,
+        re -> 'unite_legale' ->> 'etat_administratif'           as unite_legale_etat_administratif,
+        case
+            when re -> 'unite_legale' ->> 'date_fermeture' ~ '^\d{4}-\d{2}-\d{2}$'
+            then (re -> 'unite_legale' ->> 'date_fermeture')::date
+        end                                                     as unite_legale_date_fermeture,
+        re -> 'unite_legale' ->> 'nature_juridique'             as unite_legale_nature_juridique,
+        re -> 'unite_legale' ->> 'activite_principale'          as unite_legale_activite_principale,
+        re -> 'etablissement' ->> 'etat_administratif'          as etablissement_etat_administratif,
+        case
+            when re -> 'etablissement' ->> 'date_fermeture' ~ '^\d{4}-\d{2}-\d{2}$'
+            then (re -> 'etablissement' ->> 'date_fermeture')::date
+        end                                                     as etablissement_date_fermeture,
+        re -> 'etablissement' ->> 'activite_principale'         as etablissement_activite_principale,
+        case
+            when re -> 'etablissement' ->> 'adresse' !~ '^\[.*\]$'
+            then re -> 'etablissement' ->> 'adresse'
+        end                                                     as etablissement_adresse,
+        case
+            when re -> 'etablissement' ->> 'latitude' ~ '^-?[0-9]+(\.[0-9]+)?$'
+            then (re -> 'etablissement' ->> 'latitude')::double precision
+        end                                                     as etablissement_latitude,
+        case
+            when re -> 'etablissement' ->> 'longitude' ~ '^-?[0-9]+(\.[0-9]+)?$'
+            then (re -> 'etablissement' ->> 'longitude')::double precision
+        end                                                     as etablissement_longitude
         --creation_mtm_source,
         --creation_mtm_campaign,
         --creation_mtm_medium,
         --logo
 
-    from source
+    from source_avec_recherche_entreprises
 )
 
 select *
