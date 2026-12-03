@@ -41,6 +41,8 @@ def validate_invitation_invited_canteen_field(instance):
         - invited_canteen must be a satellite or a site (cannot be a groupe or a central)
         - if the invitation is pending (SENT):
             - invited_canteen cannot be already linked to a groupe
+            - on create, during the teledeclaration (or correction) campaign: invited_canteen must not have
+              a teledeclared diagnostic for the current campaign year (on accept: see validate_invitation_accept)
             - invited_canteen cannot have another pending invitation (from this groupe or another one)
     """
     from data.models import Canteen, Invitation  # avoid circular import
@@ -62,6 +64,16 @@ def validate_invitation_invited_canteen_field(instance):
         elif instance.status == Invitation.Status.SENT:
             if value.groupe_id:
                 utils_utils.add_validation_error(errors, field_name, "Cette cantine est déjà rattachée à un groupe.")
+            elif (
+                instance._state.adding
+                and is_in_teledeclaration_or_correction()
+                and value.has_diagnostic_teledeclared_for_year(get_current_campaign_year())
+            ):
+                utils_utils.add_validation_error(
+                    errors,
+                    field_name,
+                    f"La cantine « {value.name} » a déjà télédéclaré son bilan {get_current_campaign_year()} : elle ne peut pas rejoindre un groupe pendant la campagne, sauf si elle annule (corrige) sa télédéclaration.",
+                )
             else:
                 other_pending_invitations = Invitation.objects.filter(
                     category=Invitation.Category.ADD_SATELLITE,
@@ -112,7 +124,7 @@ def validate_invitation_answer_fields(instance):
 
 def validate_invitation_accept(instance):
     """
-    - only when accepting the invitation (not on create: the teledeclaration may be cancelled in the meantime)
+    - when accepting the invitation (the canteen may have teledeclared since the invitation was sent)
     - extra validation (for ADD_SATELLITE invitations), during the teledeclaration (or correction) campaign:
         - invited_canteen must not have a teledeclared diagnostic for the current campaign year
     - NOTE: the groupe (creation_canteen) teledeclaration is already checked by full_clean()

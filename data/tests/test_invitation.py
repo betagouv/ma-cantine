@@ -92,12 +92,26 @@ class InvitationModelSaveTest(TestCase):
             "Cette cantine est déjà rattachée à un groupe.", context.exception.message_dict["invited_canteen"]
         )
 
-    @freeze_time(date_in_campaign(2024))
-    def test_invitation_invited_canteen_teledeclared_can_be_invited(self):
-        # only checked when accepting the invitation (see validate_invitation_accept)
-        teledeclare_canteen(self.canteen_satellite, 2024)
-        invitation = InvitationFactory(creation_canteen=self.canteen_groupe, invited_canteen=self.canteen_satellite)
-        self.assertEqual(invitation.status, Invitation.Status.SENT)
+    def test_invitation_invited_canteen_teledeclared(self):
+        with freeze_time(date_in_campaign(2024)):
+            # diagnostic not teledeclared
+            DiagnosticFactory(canteen=self.canteen_site, year=2024, valeur_totale=100)
+            invitation = InvitationFactory(creation_canteen=self.canteen_groupe, invited_canteen=self.canteen_site)
+            self.assertEqual(invitation.status, Invitation.Status.SENT)
+            # diagnostic teledeclared
+            teledeclare_canteen(self.canteen_satellite, 2024)
+            with self.assertRaises(ValidationError) as context:
+                InvitationFactory(creation_canteen=self.canteen_groupe, invited_canteen=self.canteen_satellite)
+            self.assertIn(
+                f"La cantine « {self.canteen_satellite.name} » a déjà télédéclaré son bilan 2024",
+                context.exception.message_dict["invited_canteen"][0],
+            )
+        # after the campaign
+        with freeze_time(date_after_campaign(2024)):
+            invitation = InvitationFactory(
+                creation_canteen=self.canteen_groupe, invited_canteen=self.canteen_satellite
+            )
+            self.assertEqual(invitation.status, Invitation.Status.SENT)
 
     def test_invitation_invited_canteen_already_has_pending_invitation(self):
         InvitationFactory(creation_canteen=self.canteen_groupe, invited_canteen=self.canteen_satellite)

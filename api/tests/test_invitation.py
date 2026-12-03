@@ -256,8 +256,7 @@ class UserInvitationCreateApiTest(APITestCase):
 
     @authenticate
     @freeze_time(date_in_campaign(2024))
-    def test_create_during_teledeclaration_if_invited_canteen_has_diagnostic_teledeclared(self):
-        # only checked when accepting the invitation
+    def test_cannot_create_during_teledeclaration_if_invited_canteen_has_diagnostic_teledeclared(self):
         self.canteen_groupe.managers.add(authenticate.user)
         canteen_manager = UserFactory()
         self.canteen_satellite.managers.add(canteen_manager)
@@ -265,7 +264,12 @@ class UserInvitationCreateApiTest(APITestCase):
             applicant=canteen_manager
         )
         response = self.client.post(self.url, self.payload, format="json")
-        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn(
+            f"La cantine « {self.canteen_satellite.name} » a déjà télédéclaré son bilan 2024",
+            response.json()["invitedCanteen"][0],
+        )
+        self.assertEqual(Invitation.objects.count(), 0)
 
     @authenticate
     def test_cannot_create_from_a_canteen_that_is_not_a_groupe(self):
