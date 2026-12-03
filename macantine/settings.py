@@ -209,6 +209,9 @@ STORAGES = {
     "default": {
         "BACKEND": default_file_storage,
     },
+    "invoices": {
+        "BACKEND": default_file_storage,
+    },
     "staticfiles": {
         "BACKEND": os.getenv("STATICFILES_STORAGE"),
     },
@@ -221,6 +224,10 @@ if default_file_storage == "storages.backends.s3.S3Storage":
     AWS_STORAGE_BUCKET_NAME = os.getenv("CELLAR_BUCKET_NAME")
     AWS_LOCATION = "media"
     AWS_QUERYSTRING_AUTH = False
+    STORAGES["invoices"]["OPTIONS"] = {
+        "querystring_auth": True,
+        "querystring_expire": 60 * 60,
+    }
     # see https://github.com/jschneier/django-storages/issues/1482
     AWS_S3_CLIENT_CONFIG = BotoConfig(
         request_checksum_calculation="when_required", response_checksum_validation="when_required"
