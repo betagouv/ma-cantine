@@ -115,7 +115,8 @@ def validate_invitation_accept(instance):
     - only when accepting the invitation (not on create: the teledeclaration may be cancelled in the meantime)
     - extra validation (for ADD_SATELLITE invitations), during the teledeclaration (or correction) campaign:
         - invited_canteen must not have a teledeclared diagnostic for the current campaign year
-          (its data would be counted twice once the groupe teledeclares)
+    - NOTE: the groupe (creation_canteen) teledeclaration is already checked by full_clean()
+    (see validate_invitation_creation_canteen_field), and again by validate_canteen_groupe_change (see Canteen.save)
     """
     from data.models import Invitation  # avoid circular import
 
