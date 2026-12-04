@@ -40,7 +40,13 @@ class CanteenUpdateGeolocationDataUsingSiretCommandTest(TestCase):
         cls.canteen_siret_api_error = CanteenFactory(
             city_insee_code="38185", postal_code="38000", siret_etat_administratif="A"
         )
+        # city_insee_code missing (e.g. API error when the canteen was created)
+        cls.canteen_siret_city_insee_code_missing = CanteenFactory(city_insee_code="59512")
         Canteen.objects.filter(id=cls.canteen_siret_postal_code_mismatch_etat_set.id).update(siret="92341284500011")
+        Canteen.objects.filter(id=cls.canteen_siret_city_insee_code_missing.id).update(
+            siret="92341284500011",
+            **{field: None for field in Canteen.GEO_FIELDS if field not in Canteen.GEO_PAT_FIELDS},
+        )
         Canteen.objects.filter(id=cls.canteen_siret_inconnu_found.id).update(siret="21340172201787")
         Canteen.objects.filter(id=cls.canteen_siret_api_error.id).update(siret="11111111111111")
 
@@ -55,8 +61,8 @@ class CanteenUpdateGeolocationDataUsingSiretCommandTest(TestCase):
         mock_get_pat_dataset_resource(mock)
         mock_get_pat_csv(mock)
 
-        self.assertEqual(Canteen.all_objects.count(), 10)
-        self.assertEqual(Canteen.objects.count(), 9)
+        self.assertEqual(Canteen.all_objects.count(), 11)
+        self.assertEqual(Canteen.objects.count(), 10)
 
         self.assertEqual(self.canteen_siret_unknown.city_insee_code, "12345")
         self.assertEqual(self.canteen_siret_unknown.siret_inconnu, False)
@@ -70,6 +76,9 @@ class CanteenUpdateGeolocationDataUsingSiretCommandTest(TestCase):
         self.assertEqual(self.canteen_siret_postal_code_mismatch.siret_etat_administratif, None)
         self.assertEqual(self.canteen_siret_postal_code_mismatch_etat_set.siret_etat_administratif, "A")
         self.assertEqual(self.canteen_siret_inconnu_found.siret_inconnu, True)
+        self.canteen_siret_city_insee_code_missing.refresh_from_db()
+        self.assertIsNone(self.canteen_siret_city_insee_code_missing.city_insee_code)
+        self.assertIsNone(self.canteen_siret_city_insee_code_missing.postal_code)
 
         call_command("canteen_update_geolocation_data_using_siret", apply=True)
 
@@ -82,6 +91,7 @@ class CanteenUpdateGeolocationDataUsingSiretCommandTest(TestCase):
         self.canteen_siret_postal_code_mismatch_etat_set.refresh_from_db()
         self.canteen_siret_inconnu_found.refresh_from_db()
         self.canteen_siret_api_error.refresh_from_db()
+        self.canteen_siret_city_insee_code_missing.refresh_from_db()
 
         self.assertEqual(self.canteen_siret_unknown.city_insee_code, "12345")  # not reset (yet ?)
         self.assertEqual(self.canteen_siret_unknown.siret_inconnu, True)  # updated
@@ -102,6 +112,29 @@ class CanteenUpdateGeolocationDataUsingSiretCommandTest(TestCase):
         self.assertEqual(self.canteen_siret_api_error.postal_code, "38000")  # unchanged
         self.assertEqual(self.canteen_siret_api_error.siret_inconnu, False)  # unchanged
         self.assertEqual(self.canteen_siret_api_error.siret_etat_administratif, "A")  # unchanged
+        self.assertEqual(self.canteen_siret_city_insee_code_missing.city_insee_code, "59512")  # filled
+        self.assertEqual(self.canteen_siret_city_insee_code_missing.postal_code, "59100")  # filled (signal)
+        self.assertEqual(self.canteen_siret_city_insee_code_missing.department, "59")  # filled (signal)
+        self.assertEqual(self.canteen_siret_city_insee_code_missing.siret_etat_administratif, "A")  # updated
+
+    def test_command_only_missing_city_insee_code(self, mock):
+        mock_fetch_geo_data_from_siret(mock, siret="92341284500011", success=True)
+        mock_fetch_communes(mock)
+        mock_fetch_epcis(mock)
+        mock_get_pat_dataset_resource(mock)
+        mock_get_pat_csv(mock)
+
+        call_command("canteen_update_geolocation_data_using_siret", only_missing_city_insee_code=True, apply=True)
+
+        # only 1 API call (the canteen without city_insee_code)
+        siret_calls = [request for request in mock.request_history if "q=" in request.url]
+        self.assertEqual(len(siret_calls), 1)
+        self.canteen_siret_city_insee_code_missing.refresh_from_db()
+        self.assertEqual(self.canteen_siret_city_insee_code_missing.city_insee_code, "59512")  # filled
+        self.assertEqual(self.canteen_siret_city_insee_code_missing.postal_code, "59100")  # filled (signal)
+        # the other canteens are not processed
+        self.canteen_siret_city_insee_code_mismatch.refresh_from_db()
+        self.assertEqual(self.canteen_siret_city_insee_code_mismatch.city_insee_code, "12345")  # unchanged
 
     def test_command_dry_run(self, mock):
         mock_fetch_geo_data_from_siret(mock, siret="00000000000000", success=True)
@@ -122,6 +155,7 @@ class CanteenUpdateGeolocationDataUsingSiretCommandTest(TestCase):
         self.canteen_siret_city_insee_code_mismatch.refresh_from_db()
         self.canteen_siret_postal_code_ok.refresh_from_db()
         self.canteen_siret_postal_code_mismatch.refresh_from_db()
+        self.canteen_siret_city_insee_code_missing.refresh_from_db()
 
         self.assertEqual(self.canteen_siret_unknown.siret_inconnu, False)
         self.assertEqual(self.canteen_siret_closed_deleted.siret_etat_administratif, None)
@@ -131,3 +165,4 @@ class CanteenUpdateGeolocationDataUsingSiretCommandTest(TestCase):
         self.assertEqual(self.canteen_siret_postal_code_ok.postal_code, "34070")
         self.assertEqual(self.canteen_siret_postal_code_mismatch.postal_code, "99999")
         self.assertEqual(self.canteen_siret_postal_code_mismatch.siret_etat_administratif, None)
+        self.assertIsNone(self.canteen_siret_city_insee_code_missing.city_insee_code)

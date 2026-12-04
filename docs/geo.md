@@ -80,6 +80,8 @@ Côté backend, les départements & régions sont stockés en dur ([data/models/
 
 Lancer la commande `python manage.py canteen_update_geo_data_using_city_insee_code` ("apply") : elle remplit les champs vides des cantines ayant un `city_insee_code`, sans écraser les valeurs existantes.
 
+Pour les cantines avec SIRET mais sans `city_insee_code` (ex : erreur de l'API Recherche Entreprises à la création, jamais relancée) : `python manage.py canteen_update_geolocation_data_using_siret --only-missing-city-insee-code --apply` (1 appel API par cantine, à relancer en cas d'erreurs API). Le `city_insee_code` est rempli, puis le signal `post_save` complète les autres champs.
+
 ### Comment remplir le champ `recherche_entreprises_data` ?
 
 Lancer la commande `python manage.py canteen_update_recherche_entreprises_data_using_siret_or_siren` ("apply") : 1 appel API par Siret (ou Siren pour les cantines sans Siret) distinct.
