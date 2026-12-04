@@ -66,8 +66,6 @@ const { isComplete } = storeToRefs(storeTeledeclaration)
       <div class="fr-col-12">
         <TunnelTeledeclarationField name="valeurFrance" />
       </div>
-    </div>
-    <div class="fr-grid-row fr-grid-row--gutters">
       <div v-for="field in franceFields" :key="field" class="fr-col-12 fr-col-md-6">
         <TunnelTeledeclarationField :name="field" />
       </div>
@@ -85,8 +83,6 @@ const { isComplete } = storeToRefs(storeTeledeclaration)
       <div class="fr-col-12">
         <TunnelTeledeclarationField name="valeurEurope" />
       </div>
-    </div>
-    <div class="fr-grid-row fr-grid-row--gutters">
       <div v-for="field in europeFields" :key="field" class="fr-col-12 fr-col-md-6">
         <TunnelTeledeclarationField :name="field" />
       </div>
