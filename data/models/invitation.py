@@ -10,6 +10,34 @@ from data.validators import invitation as invitation_validators
 from .canteen import Canteen
 
 
+def is_pending_add_satellite_query():
+    return Q(category=Invitation.Category.ADD_SATELLITE, status=Invitation.Status.SENT)
+
+
+def invited_canteen_has_groupe_query():
+    """
+    The invited canteen was linked to a groupe another way (import, link endpoint...)
+    """
+    return Q(invited_canteen__groupe__isnull=False)
+
+
+def creation_or_invited_canteen_is_deleted_query():
+    return Q(creation_canteen__deletion_date__isnull=False) | Q(invited_canteen__deletion_date__isnull=False)
+
+
+def creation_canteen_is_not_groupe_query():
+    return ~Q(creation_canteen__production_type=Canteen.ProductionType.GROUPE)
+
+
+def invited_canteen_cannot_be_in_groupe_query():
+    """
+    Same as Canteen.can_be_in_groupe
+    """
+    return ~Q(
+        invited_canteen__production_type__in=[Canteen.ProductionType.ON_SITE_CENTRAL, Canteen.ProductionType.ON_SITE]
+    )
+
+
 class InvitationQuerySet(models.QuerySet):
     def for_user(self, user):
         """
@@ -30,6 +58,17 @@ class InvitationQuerySet(models.QuerySet):
                 default=Value(Invitation.Direction.SENT),
                 output_field=models.CharField(),
             )
+        )
+
+    def pending_cannot_be_accepted(self):
+        """
+        Pending ADD_SATELLITE invitations that can never be accepted (the canteens changed since they were sent)
+        """
+        return self.filter(is_pending_add_satellite_query()).filter(
+            invited_canteen_has_groupe_query()
+            | creation_or_invited_canteen_is_deleted_query()
+            | creation_canteen_is_not_groupe_query()
+            | invited_canteen_cannot_be_in_groupe_query()
         )
 
 

@@ -22,6 +22,7 @@ Les tâches régulières (export des données, mise à jour des contacts Brevo, 
 | `dbt_run` | 23h30 | 1h30 | 0h30 | ✅ | |
 | `export_dataset --model Canteen --destination opendata` | 0h00 | 2h00 | 1h00 | ✅ | Toutes les 6h pendant la campagne |
 | `history_delete_old_records` | 1h00 | 3h00 | 2h00 | | |
+| `invitation_cleanup --apply` | 1h15 | 3h15 | 2h15 | | Annule les invitations en attente qui ne peuvent plus être acceptées |
 
 ## En local
 
