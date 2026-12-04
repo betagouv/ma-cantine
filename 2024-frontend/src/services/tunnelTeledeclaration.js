@@ -11,7 +11,8 @@ import { toCamelCase } from "@/utils.js"
 /* Fields */
 const tunnelApproCustomisation = tunnelTeledeclaration.approvisionnement.fields
 
-const getRequiredApproProps = ({ SIMPLE, COMPLETE }) => {
+const getRequiredApproProps = (customisation, { SIMPLE, COMPLETE }) => {
+  if (customisation.forceRequired) return { required: true }
   const isSameRequired = SIMPLE.is_required === COMPLETE.is_required
   if (isSameRequired) return { required: SIMPLE.is_required }
   return { requiredByType: { SIMPLE: SIMPLE.is_required, COMPLETE: COMPLETE.is_required } }
@@ -26,8 +27,8 @@ const generateApproFields = () => {
   const fields = { diagnosticType: { apiKey: "diagnosticType", ...tunnelApproCustomisation.diagnosticType } }
   for (const [name, config] of Object.entries(configFields)) {
     const apiKey = toCamelCase(name)
-    const requiredProps = getRequiredApproProps(config.diagnostic_type)
     const customisation = tunnelApproCustomisation[apiKey] ?? {}
+    const requiredProps = getRequiredApproProps(customisation, config.diagnostic_type)
     fields[apiKey] = {
       apiKey,
       shortName: customisation.shortName ?? config.verbose_name,
