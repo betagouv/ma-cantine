@@ -80,6 +80,7 @@ const displayError = (error) => {
   <DsfrModal
     :opened="opened"
     :title="title"
+    size="xl"
     @close="closeModal"
     :actions="modalActions"
   >
