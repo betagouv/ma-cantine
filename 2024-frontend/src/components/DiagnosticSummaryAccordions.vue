@@ -1,14 +1,13 @@
 <script setup>
-import { ref, watch } from "vue"
+import { ref } from "vue"
 import { useRouter } from "vue-router"
 import AppLinkRouter from "@/components/AppLinkRouter.vue"
 import DiagnosticSummaryAppro from "@/components/DiagnosticSummaryAppro.vue"
 import DiagnosticSummaryThematiques from "@/components/DiagnosticSummaryThematiques.vue"
 import DiagnosticModalEditApprovisionnements from "@/components/DiagnosticModalEditApprovisionnements.vue"
 
-const props = defineProps(['volets', 'open', 'anchorName', 'isTeledeclared', 'diagnosticRecap'])
-const activeAccordion = ref(props.open)
-watch(() => props.open, (value) => activeAccordion.value = value)
+const props = defineProps(['volets', 'isTeledeclared', 'diagnosticRecap'])
+const activeAccordion = ref(-1)
 
 /* Navigation */
 const router = useRouter()
@@ -31,7 +30,7 @@ const isVoletTeledeclared = (volet) => {
 
 </script>
 <template>
-  <DsfrAccordionsGroup v-model="activeAccordion" :id="anchorName" class="diagnostic-summary-accordions">
+  <DsfrAccordionsGroup v-model="activeAccordion" class="diagnostic-summary-accordions">
     <DsfrAccordion
       v-for="(volet, index) in volets"
       :key="volet.title"
