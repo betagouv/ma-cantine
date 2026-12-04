@@ -1,10 +1,11 @@
 from django.contrib import admin
 
+from data.admin.utils import SiretSirenSearchMixin
 from data.models import ManagerInvitation
 
 
 @admin.register(ManagerInvitation)
-class ManagerInvitationAdmin(admin.ModelAdmin):
+class ManagerInvitationAdmin(SiretSirenSearchMixin, admin.ModelAdmin):
     list_display = (
         "creation_date",
         "email",
@@ -15,8 +16,8 @@ class ManagerInvitationAdmin(admin.ModelAdmin):
     search_fields = (
         "email",
         "canteen__name",
-        "canteen__siret",
-        "canteen__siren_unite_legale",
+        "canteen__siret__istartswith",
+        "canteen__siren_unite_legale__istartswith",
     )
 
     def siret(self, obj):

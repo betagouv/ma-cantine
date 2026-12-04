@@ -5,7 +5,7 @@ from django.utils.html import format_html
 from common.utils.commands import TRIGGER_CRON, TRIGGER_MANUAL
 from data.models import EventLog
 from imports.models import ImportType
-from data.admin.utils import ReadOnlyAdminMixin, json_pretty
+from data.admin.utils import ReadOnlyAdminMixin, SiretSirenSearchMixin, json_pretty
 
 
 class EventLogNameListFilter(admin.SimpleListFilter):
@@ -53,7 +53,7 @@ class EventLogCommandTriggerListFilter(admin.SimpleListFilter):
 
 
 @admin.register(EventLog)
-class EventLogAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
+class EventLogAdmin(SiretSirenSearchMixin, ReadOnlyAdminMixin, admin.ModelAdmin):
     list_display = (
         "creation_date",  # clickable link to change page
         "category",
@@ -80,7 +80,7 @@ class EventLogAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
         "user__last_name",
         "user__email",
         "canteen__id",
-        "canteen__siret",
+        "canteen__siret__istartswith",
         "canteen__name",
     )
     search_help_text = (
