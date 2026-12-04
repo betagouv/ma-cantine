@@ -83,7 +83,7 @@ class CanteenAdmin(SiretSirenSearchMixin, SoftDeletionHistoryAdmin):
         "is_clean",
     )
     search_fields = (
-        "id",
+        "id__exact",
         "name",
         "siret__istartswith",
         "siren_unite_legale__istartswith",

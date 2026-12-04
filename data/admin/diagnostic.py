@@ -81,7 +81,7 @@ class DiagnosticAdmin(SiretSirenSearchMixin, SimpleHistoryAdmin):
     )
     list_filter = ("year", "diagnostic_type", "status", "creation_source", "is_filled", "is_clean", AllObjectsFilter)
     search_fields = (
-        "id",
+        "id__exact",
         "canteen__name",
         "canteen__siret__istartswith",
         "canteen__siren_unite_legale__istartswith",

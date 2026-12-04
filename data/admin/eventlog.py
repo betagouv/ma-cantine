@@ -75,11 +75,11 @@ class EventLogAdmin(SiretSirenSearchMixin, ReadOnlyAdminMixin, admin.ModelAdmin)
     list_select_related = ["user", "api_oauth2_application", "canteen"]
     search_fields = (
         "name",
-        "user__id",
+        "user__id__exact",
         "user__first_name",
         "user__last_name",
         "user__email",
-        "canteen__id",
+        "canteen__id__exact",
         "canteen__siret__istartswith",
         "canteen__name",
     )
