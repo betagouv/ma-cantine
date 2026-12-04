@@ -127,6 +127,10 @@ const getFieldsListFromGroup = (groupName) => {
   ]
 }
 
+const getLocalValueFields = () => {
+  return getFieldsListFromGroup("localCircuitCourt").filter((field) => field.startsWith("valeur") && field.endsWith("Local"))
+}
+
 const getFieldsWithAutofill = () => {
   return Object.keys(fields).filter((field) => fields[field].autofill)
 }
@@ -146,6 +150,7 @@ export default {
   getFieldError,
   getFieldsListFromPage,
   getFieldsListFromGroup,
+  getLocalValueFields,
   getFieldsWithAutofill,
   getGroupeCanteenMealCountError,
   getPageFromFieldsGroup,
