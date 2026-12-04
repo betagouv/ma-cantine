@@ -9,7 +9,11 @@ from common.api.decoupage_administratif import (
     map_communes_infos,
     map_epcis_code_name,
 )
-from common.api.recherche_entreprises import fetch_geo_data_from_siret
+from common.api.recherche_entreprises import (
+    SIRET_RESPONSE_STATUS_FOUND,
+    fetch_geo_data_from_siret,
+    get_siret_fields_from_response,
+)
 from data.models.geo import get_lib_department_from_code, get_lib_region_from_code
 
 
@@ -35,17 +39,13 @@ def update_canteen_geo_fields_from_siret(canteen):
     # Step 1: fetch city_insee_code from API Recherche Entreprises
     if not canteen.city_insee_code:
         response = fetch_geo_data_from_siret(canteen.siret)
-        if response:
-            try:
-                if "city_insee_code" in response.keys():
-                    canteen.city_insee_code = response["city_insee_code"]
-                    canteen.siret_etat_administratif = response["etat_administratif"]
-                    update = True
-            except Exception as e:
-                logger.error(e)
-        else:
-            if not canteen.siret_inconnu:
-                canteen.siret_inconnu = True
+        status, siret_fields = get_siret_fields_from_response(response)  # API error: nothing to set
+        if status == SIRET_RESPONSE_STATUS_FOUND:
+            canteen.city_insee_code = response["city_insee_code"]
+            update = True
+        for field_name, field_value in siret_fields.items():
+            if getattr(canteen, field_name) != field_value:
+                setattr(canteen, field_name, field_value)
                 update = True
     # Step 2: fetch geo data from API Découpage Administratif & DataGouv
     if canteen.city_insee_code:
