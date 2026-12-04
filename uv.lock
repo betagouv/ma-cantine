@@ -908,6 +908,24 @@ wheels = [
 ]
 
 [[package]]
+name = "django-axes"
+version = "9.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "asgiref" },
+    { name = "django" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/3b/31/0b17d2c059493b201ab4c2fbc914324c7411962947e9e5c532838ea4c853/django_axes-9.1.0.tar.gz", hash = "sha256:cb28091b39a5d6d291ca049f2329f06f08c70dbba78627a42b59ae1e2defb906", size = 267235, upload-time = "2026-11-22T19:07:47.602Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/35/58/6f94a0350cf0a9df9bb7288c48d446ef42e88b04f028cca29a0afe250363/django_axes-9.1.0-py3-none-any.whl", hash = "sha256:45898b0ab88b8a429d8cca0fac72fd3b000bd53989a4ee41e62fa9350fea2045", size = 79620, upload-time = "2026-11-22T19:07:45.765Z" },
+]
+
+[package.optional-dependencies]
+ipware = [
+    { name = "django-ipware" },
+]
+
+[[package]]
 name = "django-ckeditor"
 version = "6.7.3"
 source = { registry = "https://pypi.org/simple" }
@@ -979,6 +997,19 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/07/ee/c0f950fe24f3e0b69d054ad957f9229632b50bdc78e968f966d8b4efe16a/django_filter-26.2.tar.gz", hash = "sha256:fd5cc83995fbe9f5f07fb5dcda16fde0f04de1ecf8ef82628b6c0ec921b751af", size = 144828, upload-time = "2026-10-03T12:01:01.007Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/4a/92/6b098caa5b980a9d13a8db4825b7670410fa572e9195e39648f7700f2a37/django_filter-26.2-py3-none-any.whl", hash = "sha256:df8f737841d6359df00b84dda9b5ab59067fe60292091f1bdae1e3e6281cedb0", size = 94077, upload-time = "2026-10-03T12:00:59.162Z" },
+]
+
+[[package]]
+name = "django-ipware"
+version = "9.0.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "django" },
+    { name = "python-ipware" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/89/25/6b1fa8dd7b3ea6df2d613894b3bdcc8f17ec659cbcd9cc463351a06e87f1/django_ipware-9.0.1.tar.gz", hash = "sha256:3087d933d4158e64a7b0463b74ed39cd2dadb36efc3eac0bbdc72fb39c7acd43", size = 24865, upload-time = "2026-11-29T11:34:15.368Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c1/44/39f53ae1badc257ab9ce272d31415aae0067809169f7713715690cc70821/django_ipware-9.0.1-py3-none-any.whl", hash = "sha256:18700e9f116ccf6ea761931a16695fbf2db154a498de63332cce350a64632a9e", size = 12129, upload-time = "2026-11-29T11:34:14.514Z" },
 ]
 
 [[package]]
@@ -1728,6 +1759,7 @@ dependencies = [
     { name = "dbt-postgres" },
     { name = "django" },
     { name = "django-anymail" },
+    { name = "django-axes", extra = ["ipware"] },
     { name = "django-ckeditor" },
     { name = "django-csp" },
     { name = "django-dirtyfields" },
@@ -1781,6 +1813,7 @@ requires-dist = [
     { name = "dbt-postgres", specifier = ">=1.9.0" },
     { name = "django", specifier = "==5.2.18" },
     { name = "django-anymail", specifier = "==15.3" },
+    { name = "django-axes", extras = ["ipware"], specifier = ">=9.1.0" },
     { name = "django-ckeditor", specifier = "==6.7.3" },
     { name = "django-csp", specifier = "==3.8" },
     { name = "django-dirtyfields", specifier = "==1.9.9" },
@@ -3057,6 +3090,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/74/26/2fbeedb218a787a5eea551c7532cac4e009f83d689dd2faa0d0353473f86/python_dotenv-1.2.4.tar.gz", hash = "sha256:f0d53e69935a851c0dcc78f3ab7aaccd8cabef0b92382b576b824212902873c0", size = 60824, upload-time = "2026-10-01T05:36:10Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/60/d1/38f3a3405989a89ac18390803e70c6ad7c7760da4f9b83cbeca0c44a0c72/python_dotenv-1.2.4-py3-none-any.whl", hash = "sha256:42269a8a5b3fd54ffa6f3d84b18abed50064717576b4ecf03dc4a55d8aa04fdc", size = 23266, upload-time = "2026-10-01T05:36:08.633Z" },
+]
+
+[[package]]
+name = "python-ipware"
+version = "5.0.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/ec/22/edb25e1f4f6639c76c64d07fe6e45518dcacf0390dd5083687898cc64f97/python_ipware-5.0.1.tar.gz", hash = "sha256:7bfc43b90f81b2942cef586efc4491cbc5c4e8d8781e568a461e9e8342e7d683", size = 49869, upload-time = "2026-11-29T11:34:06.394Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/8c/1d/66a0aab10426b04bf2f41c966e249e4811104040ba3658225bd09717760a/python_ipware-5.0.1-py3-none-any.whl", hash = "sha256:fd063d38eb414b5c39d7c1a7d58d444ce51ac3c59c387fb1c17132944d8a6179", size = 29470, upload-time = "2026-11-29T11:34:05.486Z" },
 ]
 
 [[package]]

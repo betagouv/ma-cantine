@@ -21,7 +21,9 @@ anyascii==0.3.3
 arabic-reshaper==3.0.1
     # via xhtml2pdf
 asgiref==3.12.1
-    # via django
+    # via
+    #   django
+    #   django-axes
 asn1crypto==1.5.1
     # via
     #   oscrypto
@@ -110,11 +112,13 @@ defusedxml==0.7.1
 django==5.2.18
     # via
     #   django-anymail
+    #   django-axes
     #   django-ckeditor
     #   django-csp
     #   django-dirtyfields
     #   django-extensions
     #   django-filter
+    #   django-ipware
     #   django-js-asset
     #   django-modelcluster
     #   django-oauth-toolkit
@@ -136,6 +140,8 @@ django==5.2.18
     #   wagtail
 django-anymail==15.3
     # via ma-cantine
+django-axes==9.1.0
+    # via ma-cantine
 django-ckeditor==6.7.3
     # via ma-cantine
 django-csp==3.8
@@ -148,6 +154,8 @@ django-filter==26.2
     # via
     #   ma-cantine
     #   wagtail
+django-ipware==9.0.1
+    # via django-axes
 django-js-asset==4.1.0
     # via django-ckeditor
 django-magicauth==1.0.3
@@ -369,6 +377,8 @@ python-dotenv==1.2.4
     # via
     #   dbt-core
     #   ma-cantine
+python-ipware==5.0.1
+    # via django-ipware
 python-slugify==8.0.4
     # via agate
 pytimeparse==1.1.8
