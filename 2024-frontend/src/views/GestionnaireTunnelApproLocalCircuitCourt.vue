@@ -49,12 +49,17 @@ const canteenPage = computed(() => ({
   params: { canteenUrlComponent: urlService.getCanteenUrl(canteenInformations.value) },
 }))
 
-/* Définition du local : la distance n'est attendue que pour le périmètre "KM" */
+/* Définition du local */
 const storeTeledeclaration = useStoreTeledeclaration()
-const { diagnostic, isComplete } = storeToRefs(storeTeledeclaration)
+const { diagnostic, isComplete, hasLocalValue } = storeToRefs(storeTeledeclaration)
 const isDefinitionLocalKm = computed(() => diagnostic.value.definitionLocal === "KM")
 const updateDefinitionLocal = (value) => {
   if (value !== "KM") storeTeledeclaration.setValue("definitionLocalKm", null)
+}
+const updateLocalValue = () => {
+  if (hasLocalValue.value) return
+  storeTeledeclaration.setValue("definitionLocal", null)
+  storeTeledeclaration.setValue("definitionLocalKm", null)
 }
 </script>
 <template>
@@ -86,15 +91,15 @@ const updateDefinitionLocal = (value) => {
     <TunnelTeledeclarationGroupTitle title="Achats en produits « locaux »" :documentation="documentation.produitsLocaux" />
     <div class="fr-grid-row fr-grid-row--gutters">
       <div class="fr-col-12">
-        <TunnelTeledeclarationField name="valeurLocal" />
+        <TunnelTeledeclarationField name="valeurLocal" @change="updateLocalValue" />
       </div>
       <div v-for="field in localFields" :key="field" class="fr-col-12 fr-col-md-6">
-        <TunnelTeledeclarationField :name="field" />
+        <TunnelTeledeclarationField :name="field" @change="updateLocalValue" />
       </div>
-      <div class="fr-col-12 fr-col-md-6">
+      <div v-if="hasLocalValue" class="fr-col-12 fr-col-md-6">
         <TunnelTeledeclarationField name="definitionLocal" @change="updateDefinitionLocal" />
       </div>
-      <div v-if="isDefinitionLocalKm" class="fr-col-12 fr-col-md-6">
+      <div v-if="hasLocalValue && isDefinitionLocalKm" class="fr-col-12 fr-col-md-6">
         <TunnelTeledeclarationField name="definitionLocalKm" />
       </div>
     </div>

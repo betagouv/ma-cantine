@@ -76,6 +76,7 @@
       "valeurAutresLocal": {"shortName": "Autres produits frais, surgelés et d'épicerie"},
       "valeurBoissonsLocal": {"shortName": "Boissons"},
       "definitionLocal": {
+        "forceRequired": true,
         "hint": "17bis : Veuillez renseigner le périmètre qui représente le mieux vos achats « locaux » : soit le périmètre majoritaire, soit la distance maximale",
         "type": "select",
         "options": [
