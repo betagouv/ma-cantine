@@ -32,6 +32,29 @@ class InvitationQuerySet(models.QuerySet):
             )
         )
 
+    def pending_cannot_be_accepted(self):
+        """
+        Pending ADD_SATELLITE invitations that can never be accepted (the canteens changed since they were sent):
+        - the invited canteen was linked to a groupe another way (import, link endpoint...)
+        - the groupe or the invited canteen was deleted
+        - the groupe is not a groupe anymore, or the invited canteen is not a satellite or a site anymore
+        """
+        return self.filter(
+            category=Invitation.Category.ADD_SATELLITE,
+            status=Invitation.Status.SENT,
+        ).filter(
+            Q(invited_canteen__groupe__isnull=False)
+            | Q(creation_canteen__deletion_date__isnull=False)
+            | Q(invited_canteen__deletion_date__isnull=False)
+            | ~Q(creation_canteen__production_type=Canteen.ProductionType.GROUPE)
+            | ~Q(
+                invited_canteen__production_type__in=[
+                    Canteen.ProductionType.ON_SITE_CENTRAL,
+                    Canteen.ProductionType.ON_SITE,
+                ]
+            )
+        )
+
 
 class Invitation(models.Model):
     class Category(models.TextChoices):
