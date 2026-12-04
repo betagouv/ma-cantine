@@ -44,7 +44,7 @@ const menuVegetarienDocumentation = `${documentation.diversificationSourcesProte
       <TunnelTeledeclarationButtonReset />
     </div>
   </div>
-  <div class="fr-mb-6w ma-cantine--fields-group">
+  <div class="fr-mb-9w ma-cantine--fields-group">
     <TunnelTeledeclarationGroupTitle title="Diversification des sources de protéines" :documentation="diversificationDocumentation" />
     <DsfrHighlight class="fr-ml-0">
       <p>
@@ -56,7 +56,7 @@ const menuVegetarienDocumentation = `${documentation.diversificationSourcesProte
     <TunnelTeledeclarationField name="planDiversificationEnPlace" />
     <TunnelTeledeclarationField name="planDiversificationActions" />
   </div>
-  <div class="fr-mb-6w ma-cantine--fields-group">
+  <div class="fr-mb-9w ma-cantine--fields-group">
     <TunnelTeledeclarationGroupTitle title="Menu végétarien" :documentation="menuVegetarienDocumentation" />
     <DsfrHighlight class="fr-ml-0">
       <p>

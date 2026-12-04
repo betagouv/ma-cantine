@@ -135,7 +135,7 @@ const hveImage = `${logosFolder}/hve.png`
 const rupImage = `${logosFolder}/rup.png`
 </script>
 <template>
-  <div class="fr-mb-6w">
+  <div class="fr-mb-9w">
     <TunnelTeledeclarationGroupTitle title="Total des achats par famille de produits" />
     <div class="fr-grid-row fr-grid-row--gutters">
       <div v-for="field in totalAchatsFields" :key="field" class="fr-col-12 fr-col-md-6">
@@ -143,7 +143,7 @@ const rupImage = `${logosFolder}/rup.png`
       </div>
     </div>
   </div>
-  <div class="fr-mb-6w">
+  <div class="fr-mb-9w">
     <TunnelTeledeclarationGroupTitle
       title="Achats bio ou avec mention « en conversion vers l’agriculture biologique », par famille de produits"
       :logo="bioImage"
@@ -156,7 +156,7 @@ const rupImage = `${logosFolder}/rup.png`
       </div>
     </div>
   </div>
-  <div class="fr-mb-6w">
+  <div class="fr-mb-9w">
     <TunnelTeledeclarationGroupTitle title="Label rouge, par famille de produits" :logo="labelRougeImage" logo-alt="Label rouge" />
     <div class="fr-grid-row fr-grid-row--gutters">
       <div v-for="field in labelRougeFields" :key="field" class="fr-col-12 fr-col-md-6">
@@ -164,7 +164,7 @@ const rupImage = `${logosFolder}/rup.png`
       </div>
     </div>
   </div>
-  <div class="fr-mb-6w">
+  <div class="fr-mb-9w">
     <TunnelTeledeclarationGroupTitle title="AOC / AOP, par famille de produits" :logo="aocaopImage" logo-alt="Labels AOC et AOP" />
     <div class="fr-grid-row fr-grid-row--gutters">
       <div v-for="field in aocaopFields" :key="field" class="fr-col-12 fr-col-md-6">
@@ -172,7 +172,7 @@ const rupImage = `${logosFolder}/rup.png`
       </div>
     </div>
   </div>
-  <div class="fr-mb-6w">
+  <div class="fr-mb-9w">
     <TunnelTeledeclarationGroupTitle title="IGP, par famille de produits" :logo="igpImage" logo-alt="Label IGP" />
     <div class="fr-grid-row fr-grid-row--gutters">
       <div v-for="field in igpFields" :key="field" class="fr-col-12 fr-col-md-6">
@@ -180,7 +180,7 @@ const rupImage = `${logosFolder}/rup.png`
       </div>
     </div>
   </div>
-  <div class="fr-mb-6w">
+  <div class="fr-mb-9w">
     <TunnelTeledeclarationGroupTitle title="STG, par famille de produits" :logo="stgImage" logo-alt="Label STG" />
     <div class="fr-grid-row fr-grid-row--gutters">
       <div v-for="field in stgFields" :key="field" class="fr-col-12 fr-col-md-6">
@@ -188,7 +188,7 @@ const rupImage = `${logosFolder}/rup.png`
       </div>
     </div>
   </div>
-  <div class="fr-mb-6w">
+  <div class="fr-mb-9w">
     <TunnelTeledeclarationGroupTitle
       title="Certification environnementale de niveau 2 ou 3 (Haute Valeur Environnementale - HVE), par famille de produits"
       badge="Nouveauté loi UPSA"
@@ -202,7 +202,7 @@ const rupImage = `${logosFolder}/rup.png`
       </div>
     </div>
   </div>
-  <div class="fr-mb-6w">
+  <div class="fr-mb-9w">
     <TunnelTeledeclarationGroupTitle
       title="Ecolabel pêche durable, 7°bis ou 7°ter"
       badge="Nouveauté loi UPSA"
@@ -214,7 +214,7 @@ const rupImage = `${logosFolder}/rup.png`
       </div>
     </div>
   </div>
-  <div class="fr-mb-6w">
+  <div class="fr-mb-9w">
     <TunnelTeledeclarationGroupTitle title="RUP, par famille de produits" :logo="rupImage" logo-alt="Logo Région ultrapériphérique" />
     <div class="fr-grid-row fr-grid-row--gutters">
       <div v-for="field in rupFields" :key="field" class="fr-col-12 fr-col-md-6">
@@ -222,7 +222,7 @@ const rupImage = `${logosFolder}/rup.png`
       </div>
     </div>
   </div>
-  <div class="fr-mb-6w">
+  <div class="fr-mb-9w">
     <TunnelTeledeclarationGroupTitle
       title="Commerce équitable non bio, par famille de produits"
       :documentation="documentation.commerceEquitable"
@@ -233,7 +233,7 @@ const rupImage = `${logosFolder}/rup.png`
       </div>
     </div>
   </div>
-  <div class="fr-mb-6w">
+  <div class="fr-mb-9w">
     <TunnelTeledeclarationGroupTitle
       title="Produits « fermiers », 3°quater ou 4°bis, par famille de produits"
       badge="Nouveauté loi UPSA"
@@ -245,7 +245,7 @@ const rupImage = `${logosFolder}/rup.png`
       </div>
     </div>
   </div>
-  <div class="fr-mb-6w">
+  <div class="fr-mb-9w">
     <TunnelTeledeclarationGroupTitle
       title="Produits sélectionnés sur la base de critères d’externalités environnementales"
       :documentation="documentation.externalites"
@@ -256,7 +256,7 @@ const rupImage = `${logosFolder}/rup.png`
       </div>
     </div>
   </div>
-  <div class="fr-mb-6w">
+  <div class="fr-mb-9w">
     <TunnelTeledeclarationGroupTitle
       title="Produits sélectionnés sur la base de critères de performance environnementale et d’approvisionnements directs"
       :documentation="documentation.performance"
