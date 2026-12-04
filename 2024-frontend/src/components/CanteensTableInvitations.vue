@@ -2,6 +2,7 @@
 import { computed } from "vue"
 import { useRootStore } from "@/stores/root"
 import { formatDate, formatSiretOrSiren } from "@/utils"
+import invitationsData from "@/data/invitations.json"
 import canteensTableService from "@/services/canteensTable.js"
 import invitationsService from "@/services/invitations.js"
 import AppRawHTML from "@/components/AppRawHTML.vue"
@@ -58,7 +59,7 @@ const tableRows = computed(() => {
         const creationDate = canteen.invitationCreationDate ? formatDate(canteen.invitationCreationDate, { year: "numeric", month: "2-digit", day: "2-digit" }) : ""
         const status = getStatusBadge(canteen.invitationStatus)
         const cancel = {
-          canCancel: canteen.invitationStatus === "SENT",
+          canCancel: canteen.invitationStatus === invitationsData.status.sent,
           canteen,
         }
 
@@ -76,11 +77,11 @@ const tableRows = computed(() => {
 /* Status */
 const getStatusBadge = (invitationStatus) => {
   switch (invitationStatus) {
-    case "SENT":
+    case invitationsData.status.sent:
       return { label: "En attente", type: "new" }
-    case "DECLINED":
+    case invitationsData.status.declined:
       return { label: "Déclinée", type: "error" }
-    case "CANCELLED":
+    case invitationsData.status.cancelled:
       return { label: "Annulée", type: "" } // neutral: DsfrBadge type defaults to "info"
     default:
       return null

@@ -5,6 +5,7 @@ import { storeToRefs } from "pinia"
 import { useStoreCanteen } from "@/stores/canteen.js"
 import { useStoreTeledeclaration } from "@/stores/teledeclaration.js"
 import { useRootStore } from "@/stores/root"
+import invitationsData from "@/data/invitations.json"
 import canteenService from "@/services/canteens.js"
 import invitationsService from "@/services/invitations.js"
 import GestionnaireSidebarTitle from "@/components/GestionnaireSidebarTitle.vue"
@@ -49,7 +50,7 @@ const updateInvitedCanteens = () => {
   invitationsService.getGroupInvitations(canteenInformations.value.id).then((response) => {
     if (!Array.isArray(response)) return rootStore.notifyServerError(response)
     invitedCanteens.value = response
-      .filter((invitation) => invitation.status !== "ACCEPTED")
+      .filter((invitation) => invitation.status !== invitationsData.status.accepted)
       .map((invitation) => ({
         ...invitation.invitedCanteen,
         invitationId: invitation.id,

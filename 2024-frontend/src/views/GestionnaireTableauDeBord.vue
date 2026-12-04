@@ -3,6 +3,7 @@ import { ref, computed } from "vue"
 import { computedAsync } from "@vueuse/core"
 import { useRootStore } from "@/stores/root"
 import documentation from "@/data/documentation.json"
+import invitationsData from "@/data/invitations.json"
 import canteenService from "@/services/canteens.js"
 import canteensTableService from "@/services/canteensTable.js"
 import invitationsService from "@/services/invitations.js"
@@ -50,7 +51,7 @@ const clickDropdownMenu = (emitEvent) => {
 const receivedInvitations = computedAsync(async () => {
   const invitations = await invitationsService.getReceivedInvitations()
   if (!Array.isArray(invitations)) return []
-  return invitations.filter((invitation) => invitation.status === "SENT")
+  return invitations.filter((invitation) => invitation.status === invitationsData.status.sent)
 }, [])
 
 /* SEARCH AND FILTERS */

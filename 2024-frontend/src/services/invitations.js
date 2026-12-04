@@ -1,4 +1,5 @@
 import { verifyResponse } from "@/services/api.js"
+import invitationsData from "@/data/invitations.json"
 
 const createGroupInvitation = (canteenId, satelliteId) => {
   return fetch("/api/v1/invitations/", {
@@ -8,7 +9,7 @@ const createGroupInvitation = (canteenId, satelliteId) => {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      category: "ADD_SATELLITE",
+      category: invitationsData.category.addSatellite,
       creationCanteen: canteenId,
       invitedCanteen: satelliteId,
     }),
@@ -19,7 +20,7 @@ const createGroupInvitation = (canteenId, satelliteId) => {
 }
 
 const getGroupInvitations = (canteenId) => {
-  return fetch(`/api/v1/invitations/?category=ADD_SATELLITE&creation_canteen=${canteenId}`, {
+  return fetch(`/api/v1/invitations/?category=${invitationsData.category.addSatellite}&creation_canteen=${canteenId}`, {
     method: "GET",
     headers: {
       "X-CSRFToken": window.CSRF_TOKEN || "",
@@ -31,7 +32,7 @@ const getGroupInvitations = (canteenId) => {
 }
 
 const getReceivedInvitations = () => {
-  return fetch("/api/v1/invitations/?direction=RECEIVED", {
+  return fetch(`/api/v1/invitations/?direction=${invitationsData.direction.received}`, {
     method: "GET",
     headers: {
       "X-CSRFToken": window.CSRF_TOKEN || "",

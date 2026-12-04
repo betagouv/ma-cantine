@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from "vue"
 import { formatDate } from "@/utils"
+import invitationsData from "@/data/invitations.json"
 import documentation from "@/data/documentation.json"
 
 const props = defineProps(["invitation"])
@@ -10,7 +11,7 @@ const id = computed(() => props.invitation.id)
 const creationCanteenName = computed(() => props.invitation.creationCanteen.name)
 const invitedCanteenName = computed(() => props.invitation.invitedCanteen.name)
 const date = computed(() => formatDate(props.invitation.creationDate, { year: "numeric", month: "2-digit", day: "2-digit" }))
-const isAddSatellite = computed(() => props.invitation.category === "ADD_SATELLITE")
+const isAddSatellite = computed(() => props.invitation.category === invitationsData.category.addSatellite)
 
 /* Content */
 const title = computed(() => {
