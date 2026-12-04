@@ -37,10 +37,10 @@ const currentCanteenAction = computed(() => {
   return canteen?.action || null
 })
 
-/* Macaron status */
+/* Macarons */
 const teledeclarationStore = useStoreTeledeclaration()
-const { diagnoticCheck, isTeledeclared, diagnosticRecap } = storeToRefs(teledeclarationStore)
-const macaronsStatus = computed(() => diagnosticsMacaron.getMacaronsStatus(isTeledeclared.value, diagnoticCheck.value, diagnosticRecap.value))
+const { isTeledeclared, diagnosticRecap } = storeToRefs(teledeclarationStore)
+const macaronVolets = computed(() => diagnosticsMacaron.getMacaronVolets(isTeledeclared.value, diagnosticRecap.value))
 const macaronGrey = diagnosticsMacaron.getColor("grey")
 </script>
 <template>
@@ -54,12 +54,12 @@ const macaronGrey = diagnosticsMacaron.getColor("grey")
             <div class="gestionnaire-teledeclaration-nav__indicator ma-cantine--width-100">
               <IconLink bottom="50%" class="gestionnaire-teledeclaration-nav__link" />
               <div class="gestionnaire-teledeclaration-nav__macarons fr-py-1v fr-px-1w">
-                <IconMacaronApprovisionnement :status="macaronsStatus.approvisionnement" />
+                <IconMacaronApprovisionnement :is-disabled="!macaronVolets.approvisionnement" />
                 <AppSeparator orientation="vertical" class="fr-my-0-5v" />
-                <IconMacaronInformation :status="macaronsStatus.information" />
-                <IconMacaronGaspillage :status="macaronsStatus.gaspillage" />
-                <IconMacaronDiversification :status="macaronsStatus.diversification" />
-                <IconMacaronPlastique :status="macaronsStatus.plastique" />
+                <IconMacaronInformation :is-disabled="!macaronVolets.information" />
+                <IconMacaronGaspillage :is-disabled="!macaronVolets.gaspillage" />
+                <IconMacaronDiversification :is-disabled="!macaronVolets.diversification" />
+                <IconMacaronPlastique :is-disabled="!macaronVolets.plastique" />
               </div>
             </div>
           </router-link>

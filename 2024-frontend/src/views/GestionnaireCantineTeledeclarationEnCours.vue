@@ -6,17 +6,23 @@ import { useStoreCanteen } from "@/stores/canteen.js"
 import { useStoreTeledeclaration } from "@/stores/teledeclaration.js"
 import { useRootStore } from "@/stores/root.js"
 import diagnosticService from "@/services/diagnostics.js"
+import diagnosticsMacaron from "@/services/diagnosticsMacaron.js"
 import documentation from "@/data/documentation.json"
 import GestionnaireSidebarTitle from "@/components/GestionnaireSidebarTitle.vue"
 import AppDropdownMenu from "@/components/AppDropdownMenu.vue"
 import AppHelpCard from "@/components/AppHelpCard.vue"
 import DiagnosticSatellitesLinked from "@/components/DiagnosticSatellitesLinked.vue"
 import DiagnosticPurchasesLinked from "@/components/DiagnosticPurchasesLinked.vue"
-import DiagnosticSummary from "@/components/DiagnosticSummary.vue"
+import DiagnosticSummaryAccordions from "@/components/DiagnosticSummaryAccordions.vue"
 import DiagnosticPdf from "@/components/DiagnosticPdf.vue"
 import DiagnosticModalCancel from "@/components/DiagnosticModalCancel.vue"
 import DiagnosticModalEditApprovisionnements from "@/components/DiagnosticModalEditApprovisionnements.vue"
 import AppDeleteCard from "@/components/AppDeleteCard.vue"
+import IconMacaronApprovisionnement from "@/components/IconMacaronApprovisionnement.vue"
+import IconMacaronInformation from "@/components/IconMacaronInformation.vue"
+import IconMacaronGaspillage from "@/components/IconMacaronGaspillage.vue"
+import IconMacaronDiversification from "@/components/IconMacaronDiversification.vue"
+import IconMacaronPlastique from "@/components/IconMacaronPlastique.vue"
 
 const rootStore = useRootStore()
 const canteenStore = useStoreCanteen()
@@ -64,6 +70,59 @@ const createDiagnostic = () => {
 }
 const goToTunnel = (pageName) => router.push({ name: pageName })
 const showError = (message) => rootStore.notifyServerError(message)
+
+/* Volets */
+const volets = computed(() => {
+  const macaronVolets = diagnosticsMacaron.getMacaronVolets(isTeledeclared.value, diagnosticRecap.value)
+  return [
+    {
+      key: "approvisionnement",
+      isAppro: true,
+      title: "Approvisionnements",
+      macaron: IconMacaronApprovisionnement,
+      hasMacaron: macaronVolets.approvisionnement,
+      hasErrors: teledeclarationStore.hasVoletErrors("approvisionnement"),
+      isFilled: teledeclarationStore.isVoletFilled("approvisionnement"),
+      page: { name: "GestionnaireTunnelApproRecapitulatif" }
+    },
+    {
+      key: "information",
+      title: "Information des convives",
+      macaron: IconMacaronInformation,
+      hasMacaron: macaronVolets.information,
+      hasErrors: teledeclarationStore.hasVoletErrors("information"),
+      isFilled: teledeclarationStore.isVoletFilled("information"),
+      page: { name: "GestionnaireTunnelConvives" }
+    },
+    {
+      key: "gaspillage",
+      title: "Lutte contre le gaspillage alimentaire",
+      macaron: IconMacaronGaspillage,
+      hasMacaron: macaronVolets.gaspillage,
+      hasErrors: teledeclarationStore.hasVoletErrors("gaspillage"),
+      isFilled: teledeclarationStore.isVoletFilled("gaspillage"),
+      page: { name: "GestionnaireTunnelGaspillage" }
+    },
+    {
+      key: "diversification",
+      title: "Diversification des sources de protéines et menus végétariens",
+      macaron: IconMacaronDiversification,
+      hasMacaron: macaronVolets.diversification,
+      hasErrors: teledeclarationStore.hasVoletErrors("diversification"),
+      isFilled: teledeclarationStore.isVoletFilled("diversification"),
+      page: { name: "GestionnaireTunnelVegetarien" }
+    },
+    {
+      key: "plastique",
+      title: "Substitution du plastique",
+      macaron: IconMacaronPlastique,
+      hasMacaron: macaronVolets.plastique,
+      hasErrors: teledeclarationStore.hasVoletErrors("plastique"),
+      isFilled: teledeclarationStore.isVoletFilled("plastique"),
+      page: { name: "GestionnaireTunnelPlastique" }
+    }
+  ]
+})
 
 /* Edit */
 const showEditApproModal = ref(false)
@@ -138,7 +197,14 @@ const showCancelModal = ref(false)
       </AppHelpCard>
     </div>
   </div>
-  <DiagnosticSummary v-if="hasDiagnostic" class="fr-mb-5w" />
+  <div v-if="hasDiagnostic" class="fr-mb-5w">
+    <h3 class="fr-h5 fr-mb-4w">Ma télédéclaration EGalim</h3>
+    <DiagnosticSummaryAccordions
+      :volets="volets"
+      :is-teledeclared="isTeledeclared"
+      :diagnostic-recap="diagnosticRecap"
+    />
+  </div>
   <div v-else>
     <h3 class="fr-h5 fr-mb-4w">Avant de débuter :</h3>
     <DiagnosticSatellitesLinked class="fr-mt-4w" :canteen-informations="canteenInformations" />
