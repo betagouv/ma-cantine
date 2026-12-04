@@ -1,14 +1,16 @@
 <script setup>
 import { computed } from "vue"
+import { useRootStore } from "@/stores/root"
 import { formatDate, formatSiretOrSiren } from "@/utils"
 import canteensTableService from "@/services/canteensTable.js"
-import urlService from "@/services/urls.js"
-import AppDropdownMenu from "@/components/AppDropdownMenu.vue"
+import invitationsService from "@/services/invitations.js"
 import AppRawHTML from "@/components/AppRawHTML.vue"
 
 /* Settings */
 const minPagination = 50
 const props = defineProps(["canteens"])
+const emit = defineEmits(["updateInvitations"])
+const store = useRootStore()
 const showPagination = computed(() => props.canteens.length > minPagination)
 
 /* Table */
@@ -39,8 +41,8 @@ const tableHeaders = [
     headerAttrs: { class: "fr-col-2" },
   },
   {
-    key: "actions",
-    label: "Actions",
+    key: "cancel",
+    label: "",
     headerAttrs: { class: "fr-col-2" },
   },
 ]
@@ -55,8 +57,9 @@ const tableRows = computed(() => {
         const id = canteen.id
         const creationDate = canteen.invitationCreationDate ? formatDate(canteen.invitationCreationDate, { year: "numeric", month: "2-digit", day: "2-digit" }) : ""
         const status = getStatusBadge(canteen.invitationStatus)
-        const actions = {
-          links: getDropdownLinks(canteen),
+        const cancel = {
+          canCancel: canteen.invitationStatus === "SENT",
+          canteen,
         }
 
         return {
@@ -65,7 +68,7 @@ const tableRows = computed(() => {
           id,
           creationDate,
           status,
-          actions,
+          cancel,
         }
       })
 })
@@ -84,16 +87,19 @@ const getStatusBadge = (invitationStatus) => {
   }
 }
 
-/* Actions */
-const getDropdownLinks = (canteen) => {
-  const actions = []
-  if (canteen.isManagedByUser) {
-    actions.push({
-      label: "Modifier la cantine",
-      to: { name: "GestionnaireCantineRestaurantModifier", params: { canteenUrlComponent: urlService.getCanteenUrl(canteen) } },
+/* Cancel */
+const cancelInvitation = (canteen) => {
+  invitationsService
+    .cancelInvitation(canteen.invitationId)
+    .then((response) => {
+      if (response.status === "error") return store.notifyServerError(response)
+      store.notify({
+        title: "Invitation annulée",
+        message: `L'invitation envoyée à la cantine ${canteen.name} a été annulée.`,
+        status: "success",
+      })
+      emit("updateInvitations")
     })
-  }
-  return actions
 }
 </script>
 
@@ -130,9 +136,9 @@ const getDropdownLinks = (canteen) => {
       <template v-else-if="colKey === 'status'">
         <DsfrBadge v-if="cell" :label="cell.label" :type="cell.type" small />
       </template>
-      <template v-else-if="colKey === 'actions'">
-        <div v-if="cell.links.length > 0" class="fr-grid-row fr-grid-row--right">
-          <AppDropdownMenu label="Actions" :links="cell.links" size="small" />
+      <template v-else-if="colKey === 'cancel'">
+        <div v-if="cell.canCancel" class="fr-grid-row fr-grid-row--right">
+          <DsfrButton tertiary label="Annuler" size="sm" @click="cancelInvitation(cell.canteen)" />
         </div>
       </template>
       <template v-else>

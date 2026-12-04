@@ -30,7 +30,21 @@ const getGroupInvitations = (canteenId) => {
     .catch((e) => e)
 }
 
+const cancelInvitation = (invitationId) => {
+  return fetch(`/api/v1/invitations/${invitationId}/cancel/`, {
+    method: "POST",
+    headers: {
+      "X-CSRFToken": window.CSRF_TOKEN || "",
+      "Content-Type": "application/json",
+    },
+  })
+    .then(verifyResponse)
+    .then((response) => response)
+    .catch((e) => e)
+}
+
 export default {
   createGroupInvitation,
   getGroupInvitations,
+  cancelInvitation,
 }

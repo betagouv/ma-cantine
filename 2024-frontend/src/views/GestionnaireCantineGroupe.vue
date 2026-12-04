@@ -54,6 +54,7 @@ const updateInvitedCanteens = () => {
       .filter((invitation) => invitation.status !== "ACCEPTED")
       .map((invitation) => ({
         ...invitation.invitedCanteen,
+        invitationId: invitation.id,
         invitationStatus: invitation.status,
         invitationCreationDate: invitation.creationDate,
         isManagedByUser: rootStore.canteenPreviews.some((canteen) => canteen.id === invitation.invitedCanteen.id),
@@ -167,7 +168,8 @@ const tabTitles = [
         </div>
         <CanteensTableInvitations
           v-if="invitedCanteensDisplayed.length > 0"
-          :canteens="invitedCanteensDisplayed" />
+          :canteens="invitedCanteensDisplayed"
+          @updateInvitations="updateInvitedCanteens" />
       </DsfrTabContent>
     </DsfrTabs>
     <CanteenModalSatelliteAdd
