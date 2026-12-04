@@ -87,7 +87,7 @@
           {"text": "Distance (en km)", "valueDisplay": "Distance (en km)", "value": "KM"}
         ]
       },
-      "definitionLocalKm": {"forceRequired": true, "hint": "17ter : Veuillez renseigner la distance qui représente le mieux vos achats « locaux » : soit la distance majoritaire, soit la distance maximale"},
+      "definitionLocalKm": {"forceRequired": true, "isRelatedField": "horizontal", "hint": "17ter : Veuillez renseigner la distance qui représente le mieux vos achats « locaux » : soit la distance majoritaire, soit la distance maximale"},
       "valeurFruitsEtLegumesAocaop": {"shortName": "Fruits et légumes frais et surgelés"},
       "valeurCharcuterieAocaop": {"shortName": "Charcuteries"},
       "valeurProduitsLaitiersAocaop": {"shortName": "BOF (Produits laitiers, beurre et œufs)"},
