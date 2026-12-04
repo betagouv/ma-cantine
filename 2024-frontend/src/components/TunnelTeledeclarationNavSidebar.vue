@@ -75,7 +75,7 @@ const goToThematique = (link) => {
         <AppSeparator class="fr-mb-2w" />
         <div>
           <h3 class="fr-text--sm ma-cantine--text-uppercase fr-mb-1w">Approvisionnements</h3>
-          <div v-if="diagnosticTypeLabel" class="fr-grid-row fr-mb-2w fr-mt-n1w">
+          <div v-if="diagnosticTypeLabel && !displayTeledeclaredBadge" class="fr-grid-row fr-mb-2w fr-mt-n1w">
             <p class="fr-mb-0 fr-mr-1v fr-text--bold fr-text--sm">Mode de saisie</p>
             <DsfrBadge :label="diagnosticTypeLabel" no-icon type="info" small />
           </div>
