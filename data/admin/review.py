@@ -18,6 +18,12 @@ class ReviewAdmin(admin.ModelAdmin):
         "rating",
         "page",
     )
+    search_fields = (
+        "user__email",
+        "user__first_name__unaccent__icontains",
+        "user__last_name__unaccent__icontains",
+    )
+    search_help_text = "La recherche est faite sur les champs : utilisateur (email, prénom, nom)"
 
     fields = (
         "rating",

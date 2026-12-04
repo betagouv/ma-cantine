@@ -92,6 +92,9 @@ class TeledeclarationAdmin(SiretSirenSearchMixin, ReadOnlyAdminMixin, SimpleHist
         "canteen__siren_unite_legale__istartswith",
         "applicant__email",
     )
+    search_help_text = (
+        "La recherche est faite sur les champs : cantine (nom, siret, siren de l'unité légale), email du déclarant"
+    )
 
     def declared_data_pretty(self, obj):
         return json_pretty(obj.declared_data)

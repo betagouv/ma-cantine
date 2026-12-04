@@ -19,6 +19,7 @@ class ManagerInvitationAdmin(SiretSirenSearchMixin, admin.ModelAdmin):
         "canteen__siret__istartswith",
         "canteen__siren_unite_legale__istartswith",
     )
+    search_help_text = "La recherche est faite sur les champs : email, cantine (nom, siret, siren de l'unité légale)"
 
     def siret(self, obj):
         return obj.canteen.siret
