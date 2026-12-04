@@ -39,7 +39,7 @@ const isVoletTeledeclared = (volet) => {
     >
       <template #title>
         <span class="ma-cantine--flex-start ma-cantine--flex-gap-1">
-          <component :is="volet.macaron" :status="volet.macaronStatus" class="diagnostic-summary-accordions__image" />
+          <component :is="volet.macaron" :is-disabled="!volet.hasMacaron" class="diagnostic-summary-accordions__image" />
           {{ volet.title }}
           <DsfrBadge v-if="volet.hasErrors" :label="volet.isAppro ? 'Erreurs' : 'Non finalisé'" type="error"/>
         </span>
