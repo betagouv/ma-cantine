@@ -4,10 +4,13 @@ import { useRoute } from "vue-router"
 import { storeToRefs } from "pinia"
 import { useStoreCanteen } from "@/stores/canteen.js"
 import { useStoreTeledeclaration } from "@/stores/teledeclaration.js"
+import { useRootStore } from "@/stores/root"
 import canteenService from "@/services/canteens.js"
 import canteensTableService from "@/services/canteensTable.js"
+import invitationsService from "@/services/invitations.js"
 import GestionnaireSidebarTitle from "@/components/GestionnaireSidebarTitle.vue"
 import CanteensTableSatellites from "@/components/CanteensTableSatellites.vue"
+import CanteensTableInvitations from "@/components/CanteensTableInvitations.vue"
 import CanteenModalSatelliteAdd from "@/components/CanteenModalSatelliteAdd.vue"
 import CanteenModalSatelliteRemove from "@/components/CanteenModalSatelliteRemove.vue"
 
@@ -16,6 +19,7 @@ const route = useRoute()
 const canteenStore = useStoreCanteen()
 const { canteenInformations } = storeToRefs(canteenStore)
 const teledeclarationStore = useStoreTeledeclaration()
+const rootStore = useRootStore()
 const modalAddSatelliteOpened = ref(false)
 const modalRemoveSatelliteOpened = ref(false)
 const satelliteToRemove = ref()
@@ -37,23 +41,41 @@ const onSatellitesChanged = () => {
   teledeclarationStore.refreshStore()
 }
 
-const satellitesCountSentence = computed(() => {
-  const number = getSatellitesPrettCount(satellitesDisplayed.value.length)
-  const type = getSatellitesPrettyType(satellitesDisplayed.value.length)
-  return `${number} ${type}`
-})
+const satellitesCountSentence = computed(() => getCountSentence(satellitesDisplayed.value.length, search.value, isSearching.value))
 
-const getSatellitesPrettCount = (count) => {
+/* Invited canteens */
+const invitedCanteens = ref([])
+const invitedCanteensDisplayed = computed(() => isSearchingInvitations.value ? canteensTableService.searchCanteensBySiretOrSirenOrName(searchInvitations.value, invitedCanteens.value) : invitedCanteens.value)
+
+const updateInvitedCanteens = () => {
+  invitationsService.getGroupInvitations(canteenInformations.value.id).then((response) => {
+    if (!Array.isArray(response)) return rootStore.notifyServerError(response)
+    invitedCanteens.value = response
+      .filter((invitation) => invitation.status !== "ACCEPTED")
+      .map((invitation) => ({
+        ...invitation.invitedCanteen,
+        invitationStatus: invitation.status,
+        invitationCreationDate: invitation.creationDate,
+        isManagedByUser: rootStore.canteenPreviews.some((canteen) => canteen.id === invitation.invitedCanteen.id),
+      }))
+  })
+}
+onMounted(() => updateInvitedCanteens())
+
+const invitedCanteensCountSentence = computed(() => getCountSentence(invitedCanteensDisplayed.value.length, searchInvitations.value, isSearchingInvitations.value))
+
+/* Count sentence */
+const getCountSentence = (count, searchValue, searching) => {
+  const number = getPrettyCount(count)
+  if (!searching) return number
+  const found = count <= 1 ? "trouvée" : "trouvées"
+  return `${number} ${found} pour la recherche « ${searchValue} »`
+}
+
+const getPrettyCount = (count) => {
   if (count === 0) return "Aucune cantine"
   else if (count === 1) return "1 cantine"
   else return `${count} cantines`
-}
-
-const getSatellitesPrettyType = (count) => {
-  if (isSearching.value && count <= 1 ) return `trouvée pour la recherche « ${search.value} »`
-  if (isSearching.value && count > 1 ) return `trouvées pour la recherche « ${search.value} »`
-  if (!isSearching.value && count <= 1) return "renseignée"
-  if (!isSearching.value && count > 1) return "renseignées"
 }
 
 const showModalRemoveSatellite = (satellite) => {
@@ -71,6 +93,17 @@ const updateSearch = () => {
 
 const clickSearch = () => {
   isSearching.value = true
+}
+
+const searchInvitations = ref()
+const isSearchingInvitations = ref(false)
+
+const updateSearchInvitations = () => {
+  if(searchInvitations.value.trim() === "") isSearchingInvitations.value = false
+}
+
+const clickSearchInvitations = () => {
+  isSearchingInvitations.value = true
 }
 
 /* Tabs */
@@ -117,14 +150,32 @@ const tabTitles = [
           @showModalRemoveSatellite="showModalRemoveSatellite" />
       </DsfrTabContent>
       <DsfrTabContent panel-id="panel-cantines-invitees" tab-id="tab-cantines-invitees">
-        <p>Invitation à ajouter</p>
+        <div class="fr-grid-row fr-mb-2w fr-grid-row--middle">
+          <div class="fr-col-12 fr-col-md-6">
+            <p class="fr-mb-md-0">{{ invitedCanteensCountSentence }}</p>
+          </div>
+          <div class="fr-col-12 fr-col-md-6">
+            <DsfrSearchBar
+              v-model="searchInvitations"
+              label="Rechercher"
+              button-text="Rechercher"
+              placeholder="Rechercher par le nom, siret ou siren de l'établissement"
+              @update:modelValue="updateSearchInvitations"
+              @search="clickSearchInvitations"
+            />
+          </div>
+        </div>
+        <CanteensTableInvitations
+          v-if="invitedCanteensDisplayed.length > 0"
+          :canteens="invitedCanteensDisplayed" />
       </DsfrTabContent>
     </DsfrTabs>
     <CanteenModalSatelliteAdd
       :open="modalAddSatelliteOpened"
       :groupId="canteenInformations.id"
       :groupName="canteenInformations.name"
-      @close="modalAddSatelliteOpened = false" />
+      @close="modalAddSatelliteOpened = false"
+      @invitationSent="updateInvitedCanteens" />
     <CanteenModalSatelliteRemove
       v-if="satelliteToRemove"
       :opened="modalRemoveSatelliteOpened"
