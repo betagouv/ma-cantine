@@ -31,6 +31,18 @@ const getGroupInvitations = (canteenId) => {
     .catch((e) => e)
 }
 
+const getPendingGroupInvitations = (canteenId) => {
+  return fetch(`/api/v1/invitations/?category=${invitationsData.category.addSatellite}&creation_canteen=${canteenId}&status=${invitationsData.status.sent}`, {
+    method: "GET",
+    headers: {
+      "X-CSRFToken": window.CSRF_TOKEN || "",
+    },
+  })
+    .then(verifyResponse)
+    .then((response) => response)
+    .catch((e) => e)
+}
+
 const getReceivedInvitations = () => {
   return fetch(`/api/v1/invitations/?direction=${invitationsData.direction.received}`, {
     method: "GET",
@@ -85,6 +97,7 @@ const declineInvitation = (invitationId) => {
 export default {
   createGroupInvitation,
   getGroupInvitations,
+  getPendingGroupInvitations,
   getReceivedInvitations,
   cancelInvitation,
   acceptInvitation,
