@@ -67,7 +67,7 @@ const getYearlyMealCountInfos = (canteen) => {
   return canteen.yearlyMealCount
 }
 
-const searchCanteensBySiretOrSirenOrName = (search, allCanteens) => {
+const searchCanteens = (search, allCanteens, { searchById = true } = {}) => {
   if (!search) return allCanteens
   const searchValue = search.trim()
   const searchWithoutSpaces = searchValue.replace(/\s/g, "")
@@ -75,6 +75,7 @@ const searchCanteensBySiretOrSirenOrName = (search, allCanteens) => {
     if (canteen.siret && canteen.siret.indexOf(searchWithoutSpaces) === 0) return true
     if (canteen.sirenUniteLegale && canteen.sirenUniteLegale.indexOf(searchWithoutSpaces) === 0) return true
     if (stringService.checkIfContains(canteen.name, searchValue)) return true
+    if (searchById && String(canteen.id) === searchWithoutSpaces) return true
   })
   return filteredCanteens
 }
@@ -94,6 +95,6 @@ export default {
   getDiagnosticInfos,
   getDailyMealCountInfos,
   getYearlyMealCountInfos,
-  searchCanteensBySiretOrSirenOrName,
+  searchCanteens,
   filterCanteensByTeledeclaration,
 }
