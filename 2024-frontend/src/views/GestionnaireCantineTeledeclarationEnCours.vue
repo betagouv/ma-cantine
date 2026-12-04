@@ -8,12 +8,14 @@ import { useRootStore } from "@/stores/root.js"
 import diagnosticService from "@/services/diagnostics.js"
 import documentation from "@/data/documentation.json"
 import GestionnaireSidebarTitle from "@/components/GestionnaireSidebarTitle.vue"
+import AppDropdownMenu from "@/components/AppDropdownMenu.vue"
 import AppHelpCard from "@/components/AppHelpCard.vue"
 import DiagnosticSatellitesLinked from "@/components/DiagnosticSatellitesLinked.vue"
 import DiagnosticPurchasesLinked from "@/components/DiagnosticPurchasesLinked.vue"
 import DiagnosticSummary from "@/components/DiagnosticSummary.vue"
 import DiagnosticPdf from "@/components/DiagnosticPdf.vue"
 import DiagnosticModalCancel from "@/components/DiagnosticModalCancel.vue"
+import DiagnosticModalEditApprovisionnements from "@/components/DiagnosticModalEditApprovisionnements.vue"
 import AppDeleteCard from "@/components/AppDeleteCard.vue"
 
 const rootStore = useRootStore()
@@ -63,6 +65,13 @@ const createDiagnostic = () => {
 const goToTunnel = (pageName) => router.push({ name: pageName })
 const showError = (message) => rootStore.notifyServerError(message)
 
+/* Edit */
+const showEditApproModal = ref(false)
+const editLinks = [
+  { label: "Modifier mes approvisionnements", emitEvent: "editAppro" },
+  { label: "Modifier mes volets thématiques", to: { name: "GestionnaireTunnelConvives" } },
+]
+
 /* Cancel teledeclaration */
 const showCancelModal = ref(false)
 </script>
@@ -75,6 +84,13 @@ const showCancelModal = ref(false)
       @click="onClickButtonTop"
       :label="buttonTop.label"
       :icon="buttonTop.icon"
+    />
+    <AppDropdownMenu
+      v-if="isTeledeclared"
+      label="Modifier ma télédéclaration"
+      icon="fr-icon-edit-line"
+      :links="editLinks"
+      @click="showEditApproModal = true"
     />
   </GestionnaireSidebarTitle>
 
@@ -138,5 +154,6 @@ const showCancelModal = ref(false)
       En annulant votre télédéclaration, vos données resteront saisies<span v-if="!canteenInformations.isGroupe"> et toujours visibles sur la page trouver une cantine votre page publique</span>.
     </p>
   </AppDeleteCard>
+  <DiagnosticModalEditApprovisionnements :opened="showEditApproModal" @close="showEditApproModal = false" />
   <DiagnosticModalCancel :opened="showCancelModal" @close="showCancelModal = false" />
 </template>
