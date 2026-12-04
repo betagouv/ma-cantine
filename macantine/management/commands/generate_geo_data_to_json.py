@@ -86,6 +86,7 @@ class Command(MaCantineBaseCommand):
                     "nom": normalize_geo_label(city["nom"]),
                     "codeDepartement": city["codeDepartement"],
                     # "codeRegion": city["codeRegion"],
+                    "codesPostaux": city["codesPostaux"],
                 }
                 for city in city_list
             ]
