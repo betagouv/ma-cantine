@@ -77,8 +77,6 @@ const updateDefinitionLocal = (value) => {
       <div class="fr-col-12">
         <TunnelTeledeclarationField name="valeurCircuitCourt" />
       </div>
-    </div>
-    <div class="fr-grid-row fr-grid-row--gutters">
       <div v-for="field in circuitCourtFields" :key="field" class="fr-col-12 fr-col-md-6">
         <TunnelTeledeclarationField :name="field" />
       </div>
@@ -90,18 +88,14 @@ const updateDefinitionLocal = (value) => {
       <div class="fr-col-12">
         <TunnelTeledeclarationField name="valeurLocal" />
       </div>
-    </div>
-    <div class="fr-grid-row fr-grid-row--gutters">
+      <div v-for="field in localFields" :key="field" class="fr-col-12 fr-col-md-6">
+        <TunnelTeledeclarationField :name="field" />
+      </div>
       <div class="fr-col-12 fr-col-md-6">
         <TunnelTeledeclarationField name="definitionLocal" @change="updateDefinitionLocal" />
       </div>
       <div v-if="isDefinitionLocalKm" class="fr-col-12 fr-col-md-6">
         <TunnelTeledeclarationField name="definitionLocalKm" />
-      </div>
-    </div>
-    <div class="fr-grid-row fr-grid-row--gutters">
-      <div v-for="field in localFields" :key="field" class="fr-col-12 fr-col-md-6">
-        <TunnelTeledeclarationField :name="field" />
       </div>
     </div>
   </div>
