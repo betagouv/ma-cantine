@@ -2,7 +2,7 @@ from django import forms
 from django.contrib import admin
 from simple_history.admin import SimpleHistoryAdmin
 
-from data.admin.utils import ReadOnlyAdminMixin, SiretSirenSearchMixin, json_pretty
+from data.admin.utils import ReadOnlyAdminMixin, CanteenSearchMixin, json_pretty
 from data.models import Teledeclaration
 
 
@@ -36,7 +36,7 @@ class TeledeclarationInline(admin.TabularInline):
         return False
 
 
-class TeledeclarationAdmin(SiretSirenSearchMixin, ReadOnlyAdminMixin, SimpleHistoryAdmin):
+class TeledeclarationAdmin(CanteenSearchMixin, ReadOnlyAdminMixin, SimpleHistoryAdmin):
     form = TeledeclarationForm
     list_display = (
         "canteen_name",
@@ -86,14 +86,9 @@ class TeledeclarationAdmin(SiretSirenSearchMixin, ReadOnlyAdminMixin, SimpleHist
         "declared_data_pretty",
         "teledeclaration_mode",
     )
-    search_fields = (
-        "canteen__name__unaccent__icontains",
-        "canteen__siret__istartswith",
-        "canteen__siren_unite_legale__istartswith",
-        "applicant__email",
-    )
+    search_fields = ("applicant__email",)
     search_help_text = (
-        "La recherche est faite sur les champs : cantine (nom, siret, siren de l'unité légale), email du déclarant"
+        "La recherche est faite sur les champs : cantine (ID, nom, siret, siren de l'unité légale), email du déclarant"
     )
 
     def declared_data_pretty(self, obj):

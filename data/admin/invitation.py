@@ -1,11 +1,11 @@
 from django.contrib import admin
 
-from data.admin.utils import SiretSirenSearchMixin
+from data.admin.utils import CanteenSearchMixin
 from data.models import Invitation
 
 
 @admin.register(Invitation)
-class InvitationAdmin(SiretSirenSearchMixin, admin.ModelAdmin):
+class InvitationAdmin(CanteenSearchMixin, admin.ModelAdmin):
     list_display = (
         "creation_date",
         "category",
@@ -19,15 +19,8 @@ class InvitationAdmin(SiretSirenSearchMixin, admin.ModelAdmin):
         "status",
         "creation_date",
     )
-    search_fields = (
-        "creation_canteen__name__unaccent__icontains",
-        "creation_canteen__siret__istartswith",
-        "creation_canteen__siren_unite_legale__istartswith",
-        "invited_canteen__name__unaccent__icontains",
-        "invited_canteen__siret__istartswith",
-        "invited_canteen__siren_unite_legale__istartswith",
-    )
-    search_help_text = "La recherche est faite sur les champs : cantine qui a envoyé l'invitation & cantine invitée (nom, siret, siren de l'unité légale)"
+    canteen_search_prefixes = ("creation_canteen__", "invited_canteen__")
+    search_help_text = "La recherche est faite sur les champs : cantine qui a envoyé l'invitation & cantine invitée (ID, nom, siret, siren de l'unité légale)"
     autocomplete_fields = (
         "creation_canteen",
         "invited_canteen",

@@ -1,12 +1,12 @@
 from django.contrib import admin
 from simple_history.admin import SimpleHistoryAdmin
 
-from data.admin.utils import SiretSirenSearchMixin
+from data.admin.utils import CanteenSearchMixin
 from data.models import WasteMeasurement
 
 
 @admin.register(WasteMeasurement)
-class WasteMeasurementAdmin(SiretSirenSearchMixin, SimpleHistoryAdmin):
+class WasteMeasurementAdmin(CanteenSearchMixin, SimpleHistoryAdmin):
     list_display = (
         "canteen",
         "period_start_date",
@@ -15,12 +15,7 @@ class WasteMeasurementAdmin(SiretSirenSearchMixin, SimpleHistoryAdmin):
         "total_mass",
         "is_sorted_by_source",
     )
-    search_fields = (
-        "canteen__name__unaccent__icontains",
-        "canteen__siret__istartswith",
-        "canteen__siren_unite_legale__istartswith",
-    )
-    search_help_text = "La recherche est faite sur les champs : cantine (nom, siret, siren de l'unité légale)"
+    search_help_text = "La recherche est faite sur les champs : cantine (ID, nom, siret, siren de l'unité légale)"
 
     fieldsets = (
         (
