@@ -75,6 +75,9 @@ const displayError = (error) => {
       vous rattachez votre cantine au groupe et autorisez son gestionnaire à télédéclarer pour votre compte vos approvisionnements et, le cas échéant, les autres volets de la loi EGalim. Vous pourrez toujours ajouter des approvisionnements et renseigner ou modifier les autres volets.
     </p>
     <p>
+      Attention si vous avez déjà télédéclaré, vous devrez annuler votre déclaration avant de rejoindre le groupe.
+    </p>
+    <p>
       <span class="fr-text--bold">En déclinant l’invitation,</span>
       votre cantine restera indépendante du groupe. Vous devrez renseigner vous-même le volet obligatoire sur les approvisionnements et pourrez compléter les autres volets, qui sont facultatifs.
     </p>
