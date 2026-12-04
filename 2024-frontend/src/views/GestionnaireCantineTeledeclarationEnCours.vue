@@ -76,7 +76,6 @@ const showCancelModal = ref(false)
       :label="buttonTop.label"
       :icon="buttonTop.icon"
     />
-    <DiagnosticPdf v-if="isTeledeclared && diagnosticRecap" :diagnostic="diagnosticRecap" :canteen-id="canteenInformations.id" />
   </GestionnaireSidebarTitle>
 
   <div class="fr-mb-5w fr-grid-row fr-grid-row--gutters fr-grid-row--top">
@@ -101,8 +100,11 @@ const showCancelModal = ref(false)
         </p>
       </div>
     </div>
-    <div v-if="!isTeledeclared" class="fr-col-12 fr-col-md-5">
-      <AppHelpCard title="Documents utiles pour vous aider à faire votre télédéclaration">
+    <div class="fr-col-12 fr-col-md-5">
+      <AppHelpCard v-if="isTeledeclared && diagnosticRecap" title="Les documents essentiels" icon="fr-icon-information-fill">
+        <DiagnosticPdf :diagnostic="diagnosticRecap" :canteen-id="canteenInformations.id" />
+      </AppHelpCard>
+      <AppHelpCard v-else-if="!isTeledeclared" title="Documents utiles pour vous aider à faire votre télédéclaration">
         <ul class="ma-cantine--unstyled-list fr-mb-0">
           <li class="fr-mb-1w">
             <a :href="documentation.teledeclarationMatrice" target="_blank">La matrice de télédéclaration</a>
