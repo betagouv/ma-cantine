@@ -198,6 +198,7 @@ const showCancelModal = ref(false)
     </div>
   </div>
   <div v-if="hasDiagnostic" class="fr-mb-5w">
+    <h3 class="fr-h5 fr-mb-4w">Ma télédéclaration EGalim</h3>
     <DiagnosticSummaryAccordions
       :volets="volets"
       :is-teledeclared="isTeledeclared"
