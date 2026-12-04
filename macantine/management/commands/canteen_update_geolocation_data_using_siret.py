@@ -18,6 +18,7 @@ class Command(MaCantineBaseCommand):
     - empty API response: canteen SIRET is probably unknown (siret_inconnu will be updated)
     - API error (response without city_insee_code: HTTP error, rate limit, timeout...): canteen skipped (unchanged)
     - API response with etat_administratif != "A": canteen SIRET is probably closed (siret_etat_administratif will be updated)
+    - API response with city_insee_code, canteen without city_insee_code: fill it (the post_save signal will then fill the other geo fields)
     - API response with city_insee_code different from canteen city_insee_code: reset geolocation data
     - API response with postal_code different from canteen postal_code: reset geolocation data
     - API response found: siret_inconnu & siret_etat_administratif are updated (also after a reset)
@@ -26,6 +27,7 @@ class Command(MaCantineBaseCommand):
     - python manage.py canteen_update_geolocation_data_using_siret
     - python manage.py canteen_update_geolocation_data_using_siret --cache-csv stats/recherche_entreprises_cache.csv
     - python manage.py canteen_update_geolocation_data_using_siret --apply
+    - python manage.py canteen_update_geolocation_data_using_siret --only-missing-city-insee-code --apply
     """
 
     help = "Update canteen geolocation data if their SIRET doesn't match with API Recherche Entreprises data"
@@ -44,6 +46,12 @@ class Command(MaCantineBaseCommand):
             help="Enable logging of canteens with SIRET issues (unknown, closed, city_insee_code mismatch, postal_code mismatch).",
         )
         parser.add_argument(
+            "--only-missing-city-insee-code",
+            dest="only_missing_city_insee_code",
+            action="store_true",
+            help="Only process canteens without city_insee_code (e.g. API error when the canteen was created).",
+        )
+        parser.add_argument(
             "--apply",
             action="store_true",
             help="To apply changes, otherwise just show what would be done (dry run).",
@@ -53,12 +61,14 @@ class Command(MaCantineBaseCommand):
     def handle(self, *args, **options):
         enable_logging = options.get("logging", False)
         apply_changes = options.get("apply", False)
+        only_missing_city_insee_code = options.get("only_missing_city_insee_code", False)
         cache_by_siret = self._load_cache_by_siret(options.get("cache_csv"))
 
         results = {
             "canteen_siret_unknown": [],
             "canteen_siret_api_error": [],
             "canteen_siret_closed": [],
+            "canteen_siret_city_insee_code_missing": [],
             "canteen_siret_city_insee_code_mismatch": [],
             "canteen_siret_city_insee_code_ok": 0,
             "canteen_siret_postal_code_mismatch": [],
@@ -69,10 +79,13 @@ class Command(MaCantineBaseCommand):
         logger.info("Start task: canteen_update_geolocation_data_using_siret")
         logger.info("Mode: %s", "apply" if apply_changes else "dry-run")
         canteen_qs = Canteen.all_objects.has_siret().order_by("siret")
+        if only_missing_city_insee_code:
+            canteen_qs = canteen_qs.has_city_insee_code_missing()
         logger.info(f"Found {canteen_qs.count()} canteens with SIRET to process")
 
         for index, canteen in enumerate(canteen_qs):
             siret_fields = {}  # siret_* values from the API (set again after a possible reset_geo_fields)
+            city_insee_code_to_fill = None
             response, source = self._get_geo_data(canteen.siret, cache_by_siret)
             if not response:
                 if enable_logging:
@@ -90,7 +103,14 @@ class Command(MaCantineBaseCommand):
                 etat_administratif = response.get("etat_administratif")
 
                 # check if city_insee_code from API matches canteen city_insee_code
-                if canteen.city_insee_code and canteen.city_insee_code != city_insee_code:
+                if not canteen.city_insee_code:
+                    if enable_logging:
+                        logger.warning(
+                            f"Canteen {canteen.id} - {canteen.siret} - city_insee_code missing ({source}: {city_insee_code})"
+                        )
+                    results["canteen_siret_city_insee_code_missing"].append(canteen.id)
+                    city_insee_code_to_fill = city_insee_code
+                elif canteen.city_insee_code != city_insee_code:
                     if enable_logging:
                         logger.warning(
                             f"Canteen {canteen.id} - {canteen.siret} - mismatch ({source}: {city_insee_code} / Canteen: {canteen.city_insee_code})"
@@ -122,6 +142,7 @@ class Command(MaCantineBaseCommand):
             }
             should_update = (
                 (len(pending_changes) > 0)
+                or bool(city_insee_code_to_fill)
                 or (canteen.id in results["canteen_siret_city_insee_code_mismatch"])
                 or (canteen.id in results["canteen_siret_postal_code_mismatch"])
             )
@@ -132,6 +153,9 @@ class Command(MaCantineBaseCommand):
                         canteen.reset_geo_fields(with_city_insee_code=True, with_save=False)
                     elif canteen.id in results["canteen_siret_postal_code_mismatch"]:
                         canteen.reset_geo_fields(with_city_insee_code=False, with_save=False)
+                    elif city_insee_code_to_fill:
+                        # the post_save signal will then fill the other (missing) geo fields
+                        canteen.city_insee_code = city_insee_code_to_fill
                     # after reset_geo_fields (it resets siret_*): set all of them, not only the changed ones
                     for field_name, field_value in siret_fields.items():
                         setattr(canteen, field_name, field_value)
@@ -147,6 +171,7 @@ class Command(MaCantineBaseCommand):
         logger.info(f"canteen_siret_api_error: {len(results['canteen_siret_api_error'])}")
         logger.info(f"canteen_siret_closed: {len(results['canteen_siret_closed'])}")
         logger.info(f"canteen_siret_city_insee_code_ok: {results['canteen_siret_city_insee_code_ok']}")
+        logger.info(f"canteen_siret_city_insee_code_missing: {len(results['canteen_siret_city_insee_code_missing'])}")
         logger.info(
             f"canteen_siret_city_insee_code_mismatch: {len(results['canteen_siret_city_insee_code_mismatch'])}"
         )
