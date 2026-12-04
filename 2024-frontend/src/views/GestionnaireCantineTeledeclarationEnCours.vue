@@ -33,7 +33,7 @@ const isConceded = computed(() => canteenInformations.value.managementType === "
 
 /* Teledeclaration */
 const teledeclarationStore = useStoreTeledeclaration()
-const { diagnosticRecap, diagnoticCheck, hasDiagnostic, isTeledeclared } = storeToRefs(teledeclarationStore)
+const { diagnosticRecap, hasDiagnostic, isTeledeclared } = storeToRefs(teledeclarationStore)
 const year = teledeclarationStore.getYear()
 
 /* Content */
@@ -73,14 +73,14 @@ const showError = (message) => rootStore.notifyServerError(message)
 
 /* Volets */
 const volets = computed(() => {
-  const macaronsStatus = diagnosticsMacaron.getMacaronsStatus(isTeledeclared.value, diagnoticCheck.value, diagnosticRecap.value)
+  const macaronVolets = diagnosticsMacaron.getMacaronVolets(isTeledeclared.value, diagnosticRecap.value)
   return [
     {
       key: "approvisionnement",
       isAppro: true,
       title: "Approvisionnements",
       macaron: IconMacaronApprovisionnement,
-      macaronStatus: macaronsStatus.approvisionnement,
+      hasMacaron: macaronVolets.approvisionnement,
       hasErrors: teledeclarationStore.hasVoletErrors("approvisionnement"),
       isFilled: teledeclarationStore.isVoletFilled("approvisionnement"),
       page: { name: "GestionnaireTunnelApproRecapitulatif" }
@@ -89,7 +89,7 @@ const volets = computed(() => {
       key: "information",
       title: "Information des convives",
       macaron: IconMacaronInformation,
-      macaronStatus: macaronsStatus.information,
+      hasMacaron: macaronVolets.information,
       hasErrors: teledeclarationStore.hasVoletErrors("information"),
       isFilled: teledeclarationStore.isVoletFilled("information"),
       page: { name: "GestionnaireTunnelConvives" }
@@ -98,7 +98,7 @@ const volets = computed(() => {
       key: "gaspillage",
       title: "Lutte contre le gaspillage alimentaire",
       macaron: IconMacaronGaspillage,
-      macaronStatus: macaronsStatus.gaspillage,
+      hasMacaron: macaronVolets.gaspillage,
       hasErrors: teledeclarationStore.hasVoletErrors("gaspillage"),
       isFilled: teledeclarationStore.isVoletFilled("gaspillage"),
       page: { name: "GestionnaireTunnelGaspillage" }
@@ -107,7 +107,7 @@ const volets = computed(() => {
       key: "diversification",
       title: "Diversification des sources de protéines et menus végétariens",
       macaron: IconMacaronDiversification,
-      macaronStatus: macaronsStatus.diversification,
+      hasMacaron: macaronVolets.diversification,
       hasErrors: teledeclarationStore.hasVoletErrors("diversification"),
       isFilled: teledeclarationStore.isVoletFilled("diversification"),
       page: { name: "GestionnaireTunnelVegetarien" }
@@ -116,7 +116,7 @@ const volets = computed(() => {
       key: "plastique",
       title: "Substitution du plastique",
       macaron: IconMacaronPlastique,
-      macaronStatus: macaronsStatus.plastique,
+      hasMacaron: macaronVolets.plastique,
       hasErrors: teledeclarationStore.hasVoletErrors("plastique"),
       isFilled: teledeclarationStore.isVoletFilled("plastique"),
       page: { name: "GestionnaireTunnelPlastique" }
