@@ -163,7 +163,7 @@ const goTo = (page) => {
       <div class="fr-col-12 fr-col-md-9">
         <TunnelTeledeclarationNavThematiques v-if="isThematiques" @save="save" />
         <TunnelTeledeclarationNavApprovisionnements v-else-if="!hideTopNav" @save="save" />
-        <div class="fr-mt-2w fr-pl-0 fr-pl-md-4w">
+        <div class="fr-mt-2w fr-pl-0 fr-pl-md-8w">
           <DsfrStepper v-if="hasStepper" :title="routeTitle" :steps="steps" :current-step="stepIndex" />
           <RouterView :key="forceRenderRefresh" />
         </div>
