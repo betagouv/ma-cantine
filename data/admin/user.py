@@ -58,7 +58,7 @@ class MaCanteenUserAdmin(UserAdmin):
         HasTOTPDeviceFilter,
     )
     search_fields = (
-        "id",
+        "id__exact",
         "first_name",
         "last_name",
         "email",

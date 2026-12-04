@@ -16,7 +16,7 @@ class ImportFailureAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
     )
     list_filter = ["creation_date", "import_type"]
     search_fields = (
-        "user__id",
+        "user__id__exact",
         "user__first_name",
         "user__last_name",
         "user__email",
