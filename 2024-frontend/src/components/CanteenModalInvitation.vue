@@ -16,7 +16,7 @@ const errorMessage = ref(null)
 /* Content */
 const creationCanteenName = computed(() => props.invitation?.creationCanteen.name)
 const invitedCanteenName = computed(() => props.invitation?.invitedCanteen.name)
-const title = computed(() => `Souhaitez-vous rejoindre le groupe «\u00A0${creationCanteenName.value}\u00A0»\u00A0?`)
+const title = computed(() => `Souhaitez-vous que la cantine «\u00A0${invitedCanteenName.value}\u00A0» rejoigne le groupe «\u00A0${creationCanteenName.value}\u00A0»\u00A0?`)
 
 /* Teledeclaration */
 const isTeledeclared = computed(() => props.canteenAction === "95_nothing")
