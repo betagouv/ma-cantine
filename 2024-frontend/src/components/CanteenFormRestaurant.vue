@@ -3,18 +3,16 @@ import "@/css/dsfr-multi-select.css"
 import { ref, reactive, computed } from "vue"
 import { helpers } from "@vuelidate/validators"
 import { useVuelidate } from "@vuelidate/core"
-import { useRootStore } from "@/stores/root"
 import { useValidators } from "@/validators.js"
 import { formatError } from "@/utils.js"
 import documentation from "@/data/documentation.json"
 import sectorsService from "@/services/sectors"
-import openDataService from "@/services/openData.js"
+import communes from "@/data/communes.json"
 import options from "@/constants/canteen-form-options"
 import CanteenEstablishmentSearch from "@/components/CanteenEstablishmentSearch.vue"
 import AppFormMentionOptionalFields from "@/components/AppFormMentionOptionalFields.vue"
 
 /* Data */
-const store = useRootStore()
 const props = defineProps(["establishmentData", "showCreateButton", "showCancelButton"])
 const emit = defineEmits(["sendForm", "cancel"])
 
@@ -106,17 +104,23 @@ const resetCity = () => {
   form.department = null
 }
 
-const getCitiesOptions = (callback) => {
+// Paris, Lyon & Marseille arrondissements are excluded: only the city is proposed
+const isArrondissement = (code) => {
+  const codeNumber = Number(code)
+  return (
+    (codeNumber >= 75101 && codeNumber <= 75120) ||
+    (codeNumber >= 69381 && codeNumber <= 69389) ||
+    (codeNumber >= 13201 && codeNumber <= 13216)
+  )
+}
+
+const getCitiesOptions = () => {
   emptyCity.value = ""
   citiesOptions.value = []
-  openDataService
-    .findCitiesFromPostalCode(form.postalCode)
-    .then((response) => {
-      if (response.length === 0) emptyCity.value = `Aucune ville trouvée pour le code postal « ${form.postalCode} »`
-      else displayCitiesResult(response)
-      if (callback) callback()
-    })
-    .catch((e) => store.notifyServerError(e))
+  const postalCode = form.postalCode.trim()
+  const cities = communes.filter((city) => city.codesPostaux.includes(postalCode) && !isArrondissement(city.code))
+  if (cities.length === 0) emptyCity.value = `Aucune ville trouvée pour le code postal « ${form.postalCode} »`
+  else displayCitiesResult(cities)
 }
 
 const displayCitiesResult = (cities) => {
@@ -178,11 +182,12 @@ const prefillFields = () => {
   form.cityInseeCode = props.establishmentData.cityInseeCode
   form.department = props.establishmentData.department
   form.publicationComments = props.establishmentData.publicationComments
-  getCitiesOptions(() => {
+  if (form.postalCode) {
+    getCitiesOptions()
     form.citySelector = citiesOptions.value.findIndex(
       (option) => option.cityInseeCode === props.establishmentData.cityInseeCode
     )
-  })
+  }
 }
 
 /* Dynamic Inputs */
