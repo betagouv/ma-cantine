@@ -71,7 +71,7 @@ const updateDefinitionLocal = (value) => {
       </p>
     </div>
   </div>
-  <div class="fr-mb-6w">
+  <div class="fr-mb-9w">
     <TunnelTeledeclarationGroupTitle title="Achats en circuit court" :documentation="documentation.circuitCourt" />
     <div class="fr-grid-row fr-grid-row--gutters">
       <div class="fr-col-12">
@@ -84,7 +84,7 @@ const updateDefinitionLocal = (value) => {
       </div>
     </div>
   </div>
-  <div class="fr-mb-6w">
+  <div class="fr-mb-9w">
     <TunnelTeledeclarationGroupTitle title="Achats en produits « locaux »" :documentation="documentation.produitsLocaux" />
     <div class="fr-grid-row fr-grid-row--gutters">
       <div class="fr-col-12">
@@ -105,7 +105,7 @@ const updateDefinitionLocal = (value) => {
       </div>
     </div>
   </div>
-  <div v-if="!isComplete" class="fr-mb-6w">
+  <div v-if="!isComplete" class="fr-mb-9w">
     <TunnelTeledeclarationGroupTitle title="Total des achats par famille de produits" />
     <DsfrHighlight class="fr-ml-0 fr-mb-2w">
       <p>
