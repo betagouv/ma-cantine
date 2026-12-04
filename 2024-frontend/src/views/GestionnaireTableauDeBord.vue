@@ -1,18 +1,19 @@
 <script setup>
 import { ref, computed } from "vue"
 import { computedAsync } from "@vueuse/core"
+import { storeToRefs } from "pinia"
 import { useRootStore } from "@/stores/root"
+import { useStoreInvitations } from "@/stores/invitations.js"
 import documentation from "@/data/documentation.json"
-import invitationsData from "@/data/invitations.json"
 import canteenService from "@/services/canteens.js"
 import canteensTableService from "@/services/canteensTable.js"
-import invitationsService from "@/services/invitations.js"
 import GestionnaireGuides from "@/components/GestionnaireGuides.vue"
 import GestionnaireEmptyCanteen from "@/components/GestionnaireEmptyCanteen.vue"
 import CanteensTableManagedByUser from "@/components/CanteensTableManagedByUser.vue"
 import CanteenModalExport from "@/components/CanteenModalExport.vue"
 import AppDropdownMenu from "@/components/AppDropdownMenu.vue"
 import AppInvitationCard from "@/components/AppInvitationCard.vue"
+import CanteenModalInvitation from "@/components/CanteenModalInvitation.vue"
 import AppLoader from "@/components/AppLoader.vue"
 import AppJeDonneMonAvis from "@/components/AppJeDonneMonAvis.vue"
 import FilterByBase from "@/components/FilterByBase.vue"
@@ -48,11 +49,19 @@ const clickDropdownMenu = (emitEvent) => {
 }
 
 /* INVITATIONS */
-const receivedInvitations = computedAsync(async () => {
-  const invitations = await invitationsService.getReceivedInvitations()
-  if (!Array.isArray(invitations)) return []
-  return invitations.filter((invitation) => invitation.status === invitationsData.status.sent)
-}, [])
+const { receivedInvitationsPending } = storeToRefs(useStoreInvitations())
+const invitationSelected = ref(null)
+const showInvitationModal = ref(false)
+
+const invitedCanteenAction = computed(() => {
+  const invitedCanteenId = invitationSelected.value?.invitedCanteen.id
+  return allCanteens.value.find((canteen) => canteen.id === invitedCanteenId)?.action
+})
+
+const openInvitationModal = (invitation) => {
+  invitationSelected.value = invitation
+  showInvitationModal.value = true
+}
 
 /* SEARCH AND FILTERS */
 const search = ref()
@@ -115,11 +124,12 @@ const tableIsEmpty = computed(() => {
   <DsfrAlert v-if="canteensGroup.displayBanner > 0" :title="canteensGroup.title" class="fr-mb-4w">
     <p>Vous pouvez requalifier vos groupes directement depuis ce tableau de bord, <a :href="documentation.groupesRestaurantsSatellites" target="_blank">découvrez comment faire</a></p>
   </DsfrAlert>
-  <section v-if="receivedInvitations.length > 0" class="fr-mb-4w">
+  <section v-if="receivedInvitationsPending.length > 0" class="fr-mb-4w">
     <AppInvitationCard
-      v-for="invitation in receivedInvitations"
+      v-for="invitation in receivedInvitationsPending"
       :key="invitation.id"
       :invitation="invitation"
+      @answer="openInvitationModal(invitation)"
       class="fr-mb-1w"
     />
   </section>
@@ -175,6 +185,12 @@ const tableIsEmpty = computed(() => {
   <AppJeDonneMonAvis
     url="https://jedonnemonavis.numerique.gouv.fr/Demarches/3661?button=4069"
     title="Qu'avez-vous pensé de la page Tableau de bord ?"
+  />
+  <CanteenModalInvitation
+    :opened="showInvitationModal"
+    :invitation="invitationSelected"
+    :canteen-action="invitedCanteenAction"
+    @close="showInvitationModal = false"
   />
   <CanteenModalExport :opened="modalExportOpened" @close="modalExportOpened = false" />
 </template>

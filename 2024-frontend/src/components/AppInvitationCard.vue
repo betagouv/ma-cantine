@@ -5,9 +5,9 @@ import invitationsData from "@/data/invitations.json"
 import documentation from "@/data/documentation.json"
 
 const props = defineProps(["invitation"])
+const emit = defineEmits(["answer"])
 
 /* Invitation */
-const id = computed(() => props.invitation.id)
 const creationCanteenName = computed(() => props.invitation.creationCanteen.name)
 const invitedCanteenName = computed(() => props.invitation.invitedCanteen.name)
 const date = computed(() => formatDate(props.invitation.creationDate, { year: "numeric", month: "2-digit", day: "2-digit" }))
@@ -18,10 +18,6 @@ const title = computed(() => {
   if (isAddSatellite.value) return `Le groupe « ${creationCanteenName.value} » invite la cantine « ${invitedCanteenName.value} » à rejoindre sa gestion groupée le ${date.value}`
   return ""
 })
-
-const answerInvitation = () => {
-  console.log("Répondre à l'invitation", id.value)
-}
 </script>
 
 <template>
@@ -35,7 +31,7 @@ const answerInvitation = () => {
         </p>
       </div>
       <div class="fr-col-12 fr-col-md-3 fr-grid-row fr-grid-row--right fr-grid-row--top">
-        <DsfrButton primary label="Répondre à l'invitation" class="fr-mt-2w fr-mt-md-0" @click="answerInvitation" />
+        <DsfrButton primary label="Répondre à l'invitation" class="fr-mt-2w fr-mt-md-0" @click="emit('answer')" />
       </div>
     </div>
   </div>

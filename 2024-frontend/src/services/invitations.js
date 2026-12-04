@@ -56,9 +56,37 @@ const cancelInvitation = (invitationId) => {
     .catch((e) => e)
 }
 
+const acceptInvitation = (invitationId) => {
+  return fetch(`/api/v1/invitations/${invitationId}/accept/`, {
+    method: "POST",
+    headers: {
+      "X-CSRFToken": window.CSRF_TOKEN || "",
+      "Content-Type": "application/json",
+    },
+  })
+    .then(verifyResponse)
+    .then((response) => response)
+    .catch((e) => e)
+}
+
+const declineInvitation = (invitationId) => {
+  return fetch(`/api/v1/invitations/${invitationId}/decline/`, {
+    method: "POST",
+    headers: {
+      "X-CSRFToken": window.CSRF_TOKEN || "",
+      "Content-Type": "application/json",
+    },
+  })
+    .then(verifyResponse)
+    .then((response) => response)
+    .catch((e) => e)
+}
+
 export default {
   createGroupInvitation,
   getGroupInvitations,
   getReceivedInvitations,
   cancelInvitation,
+  acceptInvitation,
+  declineInvitation,
 }

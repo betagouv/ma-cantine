@@ -128,6 +128,7 @@ const showCancelModal = ref(false)
   </div>
   <AppDeleteCard
     v-if="isTeledeclared"
+    id="annuler-teledeclaration"
     title="Annuler la télédéclaration"
     button-label="Annuler ma télédéclaration"
     @click="showCancelModal = true"
