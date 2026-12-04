@@ -4,7 +4,12 @@ from pathlib import Path
 
 from django.core.management.base import CommandError
 
-from common.api.recherche_entreprises import fetch_geo_data_from_siret
+from common.api.recherche_entreprises import (
+    SIRET_RESPONSE_STATUS_API_ERROR,
+    SIRET_RESPONSE_STATUS_UNKNOWN,
+    fetch_geo_data_from_siret,
+    get_siret_fields_from_response,
+)
 from data.models import Canteen
 from data.utils import read_csv
 from common.utils.commands import MaCantineBaseCommand
@@ -84,23 +89,23 @@ class Command(MaCantineBaseCommand):
         logger.info(f"Found {canteen_qs.count()} canteens with SIRET to process")
 
         for index, canteen in enumerate(canteen_qs):
-            siret_fields = {}  # siret_* values from the API (set again after a possible reset_geo_fields)
             city_insee_code_to_fill = None
             response, source = self._get_geo_data(canteen.siret, cache_by_siret)
-            if not response:
+            # siret_* values from the API (set again after a possible reset_geo_fields)
+            status, siret_fields = get_siret_fields_from_response(response)
+            if status == SIRET_RESPONSE_STATUS_UNKNOWN:
                 if enable_logging:
                     logger.warning(f"Canteen {canteen.id} - {canteen.siret} - city_insee_code absent")
-                siret_fields = {"siret_inconnu": True, "siret_etat_administratif": None}
                 results["canteen_siret_unknown"].append(canteen.id)
-            elif not response.get("city_insee_code"):
-                # API error (fetch_geo_data_from_siret returns {"siret": ...}): don't touch the canteen
+            elif status == SIRET_RESPONSE_STATUS_API_ERROR:
+                # don't touch the canteen
                 if enable_logging:
                     logger.warning(f"Canteen {canteen.id} - {canteen.siret} - API error ({source})")
                 results["canteen_siret_api_error"].append(canteen.id)
             else:
                 city_insee_code = response.get("city_insee_code")
                 postal_code = response.get("postal_code")
-                etat_administratif = response.get("etat_administratif")
+                etat_administratif = siret_fields["siret_etat_administratif"]
 
                 # check if city_insee_code from API matches canteen city_insee_code
                 if not canteen.city_insee_code:
@@ -133,7 +138,6 @@ class Command(MaCantineBaseCommand):
                     if enable_logging:
                         logger.warning(f"Canteen {canteen.id} - {canteen.siret} - établissement fermé")
                     results["canteen_siret_closed"].append(canteen.id)
-                siret_fields = {"siret_inconnu": False, "siret_etat_administratif": etat_administratif}
 
             pending_changes = {
                 field_name: field_value
