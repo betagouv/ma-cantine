@@ -27,7 +27,7 @@
         ]
       },
       "valeurBioDontCommerceEquitable": {"shortName": "Dont achats bio issus du commerce équitable", "tooltip": "Achats à comptabiliser également dans le champ « Total des achats bio ou avec mention en conversion vers l'agriculture biologique »", "isRelatedField": "horizontal"},
-      "valeurEgalimAutresDontCommerceEquitable": {"tooltip": "Achats à comptabiliser également dans le champ « Total des autres achats EGalim »", "isRelatedField": "horizontal"},
+      "valeurEgalimAutresDontCommerceEquitable": {"tooltip": "Achats à comptabiliser également dans le champ « Total des autres achats EGalim ». Indiquez ici uniquement le montant de la part « commerce équitable » de vos achats compatibles EGalim non bio et non SIQO (hors bio). Ex : vous avez acheté 50€ de poissons Écolabel pêche durable, 25€ de haricots verts RUP et 25€ de sucre du commerce équitable, vous devez renseigner 100€ dans le total des autres achats EGalim et 25€ dans « Dont total des achats non bio non SIQO (hors bio) issus du commerce équitable ».", "isRelatedField": "horizontal"},
       "valeurExternalitesPerformance": {"shortName": "Achats prenant en compte les externalités environnementales"},
       "valeurViandesVolailles": {"shortName": "Total des achats en viandes et volailles fraîches et surgelées"},
       "valeurViandesVolaillesEgalim": {"shortName": "Achats EGalim en viandes et volailles fraîches et surgelées"},
