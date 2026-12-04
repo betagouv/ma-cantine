@@ -5,11 +5,13 @@ import { useRootStore } from "@/stores/root"
 import documentation from "@/data/documentation.json"
 import canteenService from "@/services/canteens.js"
 import canteensTableService from "@/services/canteensTable.js"
+import invitationsService from "@/services/invitations.js"
 import GestionnaireGuides from "@/components/GestionnaireGuides.vue"
 import GestionnaireEmptyCanteen from "@/components/GestionnaireEmptyCanteen.vue"
 import CanteensTableManagedByUser from "@/components/CanteensTableManagedByUser.vue"
 import CanteenModalExport from "@/components/CanteenModalExport.vue"
 import AppDropdownMenu from "@/components/AppDropdownMenu.vue"
+import AppInvitationCard from "@/components/AppInvitationCard.vue"
 import AppLoader from "@/components/AppLoader.vue"
 import AppJeDonneMonAvis from "@/components/AppJeDonneMonAvis.vue"
 import FilterByBase from "@/components/FilterByBase.vue"
@@ -43,6 +45,13 @@ const modalExportOpened = ref(false)
 const clickDropdownMenu = (emitEvent) => {
   if (emitEvent === 'clickExport') modalExportOpened.value = true
 }
+
+/* INVITATIONS */
+const receivedInvitations = computedAsync(async () => {
+  const invitations = await invitationsService.getReceivedInvitations()
+  if (!Array.isArray(invitations)) return []
+  return invitations.filter((invitation) => invitation.status === "SENT")
+}, [])
 
 /* SEARCH AND FILTERS */
 const search = ref()
@@ -105,6 +114,14 @@ const tableIsEmpty = computed(() => {
   <DsfrAlert v-if="canteensGroup.displayBanner > 0" :title="canteensGroup.title" class="fr-mb-4w">
     <p>Vous pouvez requalifier vos groupes directement depuis ce tableau de bord, <a :href="documentation.groupesRestaurantsSatellites" target="_blank">découvrez comment faire</a></p>
   </DsfrAlert>
+  <section v-if="receivedInvitations.length > 0" class="fr-mb-4w">
+    <AppInvitationCard
+      v-for="invitation in receivedInvitations"
+      :key="invitation.id"
+      :invitation="invitation"
+      class="fr-mb-1w"
+    />
+  </section>
   <AppLoader v-if="isLoading" class="fr-mb-4w" />
   <section v-else>
     <GestionnaireEmptyCanteen v-if="store.canteenPreviews.length === 0" />
