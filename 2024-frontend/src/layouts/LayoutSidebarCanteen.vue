@@ -1,15 +1,18 @@
 <script setup>
-import { computed } from "vue"
+import { computed, ref } from "vue"
 import { useRoute, RouterView, onBeforeRouteLeave } from "vue-router"
 import { storeToRefs } from "pinia"
 import { useStoreCanteen } from "@/stores/canteen.js"
 import { useStoreTeledeclaration } from "@/stores/teledeclaration.js"
+import { useStoreInvitations } from "@/stores/invitations.js"
 import AppLinkMailto from "@/components/AppLinkMailto.vue"
 import AppLinkRouter from "@/components/AppLinkRouter.vue"
 import AppBadgeCanteen from "@/components/AppBadgeCanteen.vue"
 import AppBadgeSiretSiren from "@/components/AppBadgeSiretSiren.vue"
 import IconLink from "@/components/IconLink.vue"
 import GestionnaireTeledeclarationNav from "@/components/GestionnaireTeledeclarationNav.vue"
+import AppInvitationCard from "@/components/AppInvitationCard.vue"
+import CanteenModalInvitation from "@/components/CanteenModalInvitation.vue"
 
 /* Route */
 const route = useRoute()
@@ -19,6 +22,18 @@ const currentRoute = computed(() => route.name)
 const canteenStore = useStoreCanteen()
 const { canteenInformations } = storeToRefs(canteenStore)
 const teledeclarationStore = useStoreTeledeclaration()
+const { canteenAction } = storeToRefs(teledeclarationStore)
+const invitationsStore = useStoreInvitations()
+
+/* Invitations */
+const canteenInvitations = computed(() => invitationsStore.getCanteenInvitations(canteenInformations.value?.id))
+const invitationSelected = ref(null)
+const showInvitationModal = ref(false)
+
+const openInvitationModal = (invitation) => {
+  invitationSelected.value = invitation
+  showInvitationModal.value = true
+}
 
 /* Reload the teledeclaration data when coming back to the canteen pages */
 onBeforeRouteLeave(() => teledeclarationStore.refreshStore())
@@ -93,6 +108,15 @@ const menuItems = computed(() =>  {
       <IconLink bottom="50%" class="layout-sidebar-canteen__icon-link" />
       <p class="fr-mb-0 fr-py-1w">Nom du groupe : <span class="fr-text--bold">{{ canteenInformations.groupe.name }}</span></p>
     </div>
+    <div v-if="canteenInvitations.length > 0" class="fr-mb-4w">
+      <AppInvitationCard
+        v-for="invitation in canteenInvitations"
+        :key="invitation.id"
+        :invitation="invitation"
+        @answer="openInvitationModal(invitation)"
+        class="fr-mb-1w"
+      />
+    </div>
     <div class="fr-grid-row ma-cantine--sticky__container">
       <div class="layout-sidebar-canteen__sidebar-container fr-col-12 fr-col-md-3 fr-background-default--grey">
         <div class="ma-cantine--sticky__top">
@@ -104,6 +128,12 @@ const menuItems = computed(() =>  {
         <RouterView />
       </section>
     </div>
+    <CanteenModalInvitation
+      :opened="showInvitationModal"
+      :invitation="invitationSelected"
+      :canteen-action="canteenAction"
+      @close="showInvitationModal = false"
+    />
   </div>
 </template>
 

@@ -18,6 +18,11 @@ const useStoreInvitations = defineStore("invitations", () => {
     receivedInvitations.value = Array.isArray(response) ? response : []
   }
 
+  /* Get */
+  function getCanteenInvitations(canteenId) {
+    return receivedInvitationsPending.value.filter((invitation) => invitation.invitedCanteen.id === canteenId)
+  }
+
   /* Answer */
   async function acceptInvitation(invitationId) {
     const response = await invitationsService.acceptInvitation(invitationId)
@@ -45,6 +50,7 @@ const useStoreInvitations = defineStore("invitations", () => {
     receivedInvitationsPending,
     initStore,
     fetchReceivedInvitations,
+    getCanteenInvitations,
     acceptInvitation,
     declineInvitation,
     deleteStore,
