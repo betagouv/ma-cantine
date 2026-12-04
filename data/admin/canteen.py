@@ -5,7 +5,7 @@ from django.utils import timezone
 from django.utils.html import format_html, format_html_join
 
 from data.admin.softdeletionadmin import SoftDeletionHistoryAdmin, SoftDeletionStatusFilter
-from data.admin.utils import SiretSirenSearchMixin, get_arrayfield_list_filter, json_pretty
+from data.admin.utils import CanteenSearchMixin, get_arrayfield_list_filter, json_pretty
 from data.models import Canteen
 from data.models.creation_source import CreationSource
 
@@ -53,7 +53,7 @@ class PublicationStatusFilter(admin.SimpleListFilter):
 
 
 @admin.register(Canteen)
-class CanteenAdmin(SiretSirenSearchMixin, SoftDeletionHistoryAdmin):
+class CanteenAdmin(CanteenSearchMixin, SoftDeletionHistoryAdmin):
     list_display = (
         "name",
         "siret_or_siren_unite_legale_display",
@@ -82,13 +82,8 @@ class CanteenAdmin(SiretSirenSearchMixin, SoftDeletionHistoryAdmin):
         "is_filled",
         "is_clean",
     )
-    search_fields = (
-        "id__exact",
-        "name__unaccent__icontains",
-        "siret__istartswith",
-        "siren_unite_legale__istartswith",
-        "central_producer_siret__istartswith",
-    )
+    canteen_search_prefixes = ("",)
+    search_fields = ("central_producer_siret__istartswith",)
     search_help_text = "La recherche est faite sur les champs : ID, nom, siret, siren de l'unité légale, siret de la cuisine centrale."
 
     form = CanteenForm

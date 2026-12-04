@@ -1,7 +1,7 @@
 from django.contrib import admin
 
 from data.models import Message
-from data.admin.utils import ReadOnlyAdminMixin, SiretSirenSearchMixin
+from data.admin.utils import ReadOnlyAdminMixin, CanteenSearchMixin
 
 
 @admin.action(description="Valider et envoyer")
@@ -51,7 +51,7 @@ class MessageStatusFilter(admin.SimpleListFilter):
 
 
 @admin.register(Message)
-class MessageAdmin(SiretSirenSearchMixin, ReadOnlyAdminMixin, admin.ModelAdmin):
+class MessageAdmin(CanteenSearchMixin, ReadOnlyAdminMixin, admin.ModelAdmin):
     list_display = (
         "body",
         "sender_email",
@@ -60,14 +60,12 @@ class MessageAdmin(SiretSirenSearchMixin, ReadOnlyAdminMixin, admin.ModelAdmin):
         "statut",
     )
     list_filter = (MessageStatusFilter,)
+    canteen_search_prefixes = ("destination_canteen__",)
     search_fields = (
         "sender_name__unaccent__icontains",
         "sender_email",
-        "destination_canteen__name__unaccent__icontains",
-        "destination_canteen__siret__istartswith",
-        "destination_canteen__siren_unite_legale__istartswith",
     )
-    search_help_text = "La recherche est faite sur les champs : expéditeur (nom, email), cantine destinataire (nom, siret, siren de l'unité légale)"
+    search_help_text = "La recherche est faite sur les champs : expéditeur (nom, email), cantine destinataire (ID, nom, siret, siren de l'unité légale)"
     actions = [send, block]
 
     fields = (
