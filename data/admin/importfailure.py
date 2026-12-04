@@ -17,8 +17,8 @@ class ImportFailureAdmin(ReadOnlyAdminMixin, admin.ModelAdmin):
     list_filter = ["creation_date", "import_type"]
     search_fields = (
         "user__id__exact",
-        "user__first_name",
-        "user__last_name",
+        "user__first_name__unaccent__icontains",
+        "user__last_name__unaccent__icontains",
         "user__email",
     )
     search_help_text = "La recherche est faite sur les champs : utilisateur (ID, nom, prénom, email)"

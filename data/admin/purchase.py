@@ -29,7 +29,7 @@ class PurchaseAdmin(SiretSirenSearchMixin, SoftDeletionAdmin):
     search_fields = (
         "canteen__siret__istartswith",
         "canteen__siren_unite_legale__istartswith",
-        "description",
+        "description__unaccent__icontains",
         "import_source",
     )
     search_help_text = f"Cherche sur les champs : Cantine (SIRET), {Purchase._meta.get_field('description').verbose_name.capitalize()}, {Purchase._meta.get_field('import_source').verbose_name.capitalize()}"

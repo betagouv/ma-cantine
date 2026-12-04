@@ -20,10 +20,10 @@ class InvitationAdmin(SiretSirenSearchMixin, admin.ModelAdmin):
         "creation_date",
     )
     search_fields = (
-        "creation_canteen__name",
+        "creation_canteen__name__unaccent__icontains",
         "creation_canteen__siret__istartswith",
         "creation_canteen__siren_unite_legale__istartswith",
-        "invited_canteen__name",
+        "invited_canteen__name__unaccent__icontains",
         "invited_canteen__siret__istartswith",
         "invited_canteen__siren_unite_legale__istartswith",
     )

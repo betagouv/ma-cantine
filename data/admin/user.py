@@ -59,8 +59,8 @@ class MaCanteenUserAdmin(UserAdmin):
     )
     search_fields = (
         "id__exact",
-        "first_name",
-        "last_name",
+        "first_name__unaccent__icontains",
+        "last_name__unaccent__icontains",
         "email",
     )
     search_help_text = "La recherche est faite sur les champs : ID, prénom, nom, email."

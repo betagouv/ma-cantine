@@ -76,12 +76,12 @@ class EventLogAdmin(SiretSirenSearchMixin, ReadOnlyAdminMixin, admin.ModelAdmin)
     search_fields = (
         "name",
         "user__id__exact",
-        "user__first_name",
-        "user__last_name",
+        "user__first_name__unaccent__icontains",
+        "user__last_name__unaccent__icontains",
         "user__email",
         "canteen__id__exact",
         "canteen__siret__istartswith",
-        "canteen__name",
+        "canteen__name__unaccent__icontains",
     )
     search_help_text = (
         "La recherche est faite sur les champs : nom, utilisateur (ID, nom, prénom, email), cantine (ID, SIRET, nom)"

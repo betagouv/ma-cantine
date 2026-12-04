@@ -16,7 +16,7 @@ class WasteMeasurementAdmin(SiretSirenSearchMixin, SimpleHistoryAdmin):
         "is_sorted_by_source",
     )
     search_fields = (
-        "canteen__name",
+        "canteen__name__unaccent__icontains",
         "canteen__siret__istartswith",
         "canteen__siren_unite_legale__istartswith",
     )

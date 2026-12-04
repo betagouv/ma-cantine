@@ -15,7 +15,7 @@ class ManagerInvitationAdmin(SiretSirenSearchMixin, admin.ModelAdmin):
     list_filter = ("creation_date",)
     search_fields = (
         "email",
-        "canteen__name",
+        "canteen__name__unaccent__icontains",
         "canteen__siret__istartswith",
         "canteen__siren_unite_legale__istartswith",
     )

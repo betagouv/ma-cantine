@@ -87,7 +87,7 @@ class TeledeclarationAdmin(SiretSirenSearchMixin, ReadOnlyAdminMixin, SimpleHist
         "teledeclaration_mode",
     )
     search_fields = (
-        "canteen__name",
+        "canteen__name__unaccent__icontains",
         "canteen__siret__istartswith",
         "canteen__siren_unite_legale__istartswith",
         "applicant__email",
