@@ -16,7 +16,7 @@ const errorMessage = ref(null)
 /* Content */
 const creationCanteenName = computed(() => props.invitation?.creationCanteen.name)
 const invitedCanteenName = computed(() => props.invitation?.invitedCanteen.name)
-const title = computed(() => `Souhaitez-vous rejoindre le groupe « ${creationCanteenName.value} » ?`)
+const title = computed(() => `Souhaitez-vous que la cantine «\u00A0${invitedCanteenName.value}\u00A0» rejoigne le groupe «\u00A0${creationCanteenName.value}\u00A0»\u00A0?`)
 
 /* Teledeclaration */
 const isTeledeclared = computed(() => props.canteenAction === "95_nothing")
@@ -73,6 +73,9 @@ const displayError = (error) => {
     <p>
       <span class="fr-text--bold">En acceptant l’invitation,</span>
       vous rattachez votre cantine au groupe et autorisez son gestionnaire à télédéclarer pour votre compte vos approvisionnements et, le cas échéant, les autres volets de la loi EGalim. Vous pourrez toujours ajouter des approvisionnements et renseigner ou modifier les autres volets.
+    </p>
+    <p>
+      Attention si vous avez déjà télédéclaré, vous devrez annuler votre déclaration avant de rejoindre le groupe.
     </p>
     <p>
       <span class="fr-text--bold">En déclinant l’invitation,</span>
