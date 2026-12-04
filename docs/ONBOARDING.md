@@ -236,6 +236,11 @@ npm run dev
 
 Une fois la compilation finie des trois côtés, l'application se trouvera sous [127.0.0.1:8000](127.0.0.1:8000) (le port Django, non pas celui de npm).
 
+### Travailler avec l'antivirus en local
+
+Afin de tester le scan antivirus il est nécessaire [`d'installer clamav`](https://docs.clamav.net/manual/Installing.html) ainsi que de passer la variable d'environnement `CC_CLAMAV` à `true`.
+A défault d'installation les fichiers ne seront pas scannés et considérés comme bons.
+
 ## Pre-commit
 
 On utilise l'outil [`pre-commit`](https://pre-commit.com/) pour effectuer des vérifications automatiques
