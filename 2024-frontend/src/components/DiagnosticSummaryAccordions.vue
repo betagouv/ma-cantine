@@ -28,6 +28,13 @@ const isVoletTeledeclared = (volet) => {
   return false
 }
 
+/* Badge */
+const getBadge = (volet) => {
+  if (isVoletTeledeclared(volet)) return { label: "Volet télédéclaré", type: "success" }
+  if (volet.hasErrors && volet.isAppro) return { label: "Volet avec erreurs", type: "error" }
+  if (volet.hasErrors) return { label: "Volet non finalisé", type: "error" }
+  return { label: "Volet non télédéclaré", type: "neutral" }
+}
 </script>
 <template>
   <DsfrAccordionsGroup v-model="activeAccordion" class="diagnostic-summary-accordions">
@@ -41,7 +48,7 @@ const isVoletTeledeclared = (volet) => {
         <span class="ma-cantine--flex-start ma-cantine--flex-gap-1">
           <component :is="volet.macaron" :is-disabled="!volet.hasMacaron" class="diagnostic-summary-accordions__image" />
           {{ volet.title }}
-          <DsfrBadge v-if="volet.hasErrors" :label="volet.isAppro ? 'Erreurs' : 'Non finalisé'" type="error"/>
+          <DsfrBadge :label="getBadge(volet).label" :type="getBadge(volet).type" />
         </span>
       </template>
       <p v-if="!isVoletTeledeclared(volet)" class="fr-mb-0">
