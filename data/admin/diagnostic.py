@@ -2,7 +2,7 @@ from django import forms
 from django.contrib import admin
 from simple_history.admin import SimpleHistoryAdmin
 
-from data.admin.utils import ReadOnlyAdminMixin, json_pretty
+from data.admin.utils import ReadOnlyAdminMixin, SiretSirenSearchMixin, json_pretty
 from data.models import Diagnostic
 from data.models.creation_source import CreationSource
 from data.models.diagnostic_teledeclaration_fields import (
@@ -70,7 +70,7 @@ class AllObjectsFilter(admin.SimpleListFilter):
 
 
 @admin.register(Diagnostic)
-class DiagnosticAdmin(SimpleHistoryAdmin):
+class DiagnosticAdmin(SiretSirenSearchMixin, SimpleHistoryAdmin):
     list_display = (
         "canteen_name",
         "year",
@@ -83,8 +83,8 @@ class DiagnosticAdmin(SimpleHistoryAdmin):
     search_fields = (
         "id",
         "canteen__name",
-        "canteen__siret",
-        "canteen__siren_unite_legale",
+        "canteen__siret__istartswith",
+        "canteen__siren_unite_legale__istartswith",
     )
     search_help_text = "La recherche est faite sur les champs : ID, nom de la cantine, siret, siren de l'unité légale"
 

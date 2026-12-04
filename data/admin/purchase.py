@@ -3,13 +3,13 @@ from django.urls import reverse
 from django.utils.html import format_html
 
 from data.admin.softdeletionadmin import SoftDeletionAdmin, SoftDeletionStatusFilter
-from data.admin.utils import get_arrayfield_list_filter
+from data.admin.utils import SiretSirenSearchMixin, get_arrayfield_list_filter
 from data.models import Purchase
 from data.models.creation_source import CreationSource
 
 
 @admin.register(Purchase)
-class PurchaseAdmin(SoftDeletionAdmin):
+class PurchaseAdmin(SiretSirenSearchMixin, SoftDeletionAdmin):
     list_display = (
         "date",
         "canteen_with_link",
@@ -27,8 +27,8 @@ class PurchaseAdmin(SoftDeletionAdmin):
         "deletion_date",
     )
     search_fields = (
-        "canteen__siret",
-        "canteen__siren_unite_legale",
+        "canteen__siret__istartswith",
+        "canteen__siren_unite_legale__istartswith",
         "description",
         "import_source",
     )

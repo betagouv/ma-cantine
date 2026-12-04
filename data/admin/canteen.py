@@ -5,7 +5,7 @@ from django.utils import timezone
 from django.utils.html import format_html, format_html_join
 
 from data.admin.softdeletionadmin import SoftDeletionHistoryAdmin, SoftDeletionStatusFilter
-from data.admin.utils import get_arrayfield_list_filter, json_pretty
+from data.admin.utils import SiretSirenSearchMixin, get_arrayfield_list_filter, json_pretty
 from data.models import Canteen
 from data.models.creation_source import CreationSource
 
@@ -53,7 +53,7 @@ class PublicationStatusFilter(admin.SimpleListFilter):
 
 
 @admin.register(Canteen)
-class CanteenAdmin(SoftDeletionHistoryAdmin):
+class CanteenAdmin(SiretSirenSearchMixin, SoftDeletionHistoryAdmin):
     list_display = (
         "name",
         "siret_or_siren_unite_legale_display",

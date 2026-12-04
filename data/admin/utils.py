@@ -1,4 +1,5 @@
 import json
+import re
 
 from django.contrib import admin
 from django.utils.html import format_html
@@ -13,6 +14,18 @@ class ReadOnlyAdminMixin:
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+
+class SiretSirenSearchMixin:
+    """
+    Search a SIRET / SIREN even when typed with spaces (e.g. "123 456 789 00012")
+    Django splits the search term on spaces, and each part must match a field: the spaces are removed beforehand
+    """
+
+    def get_search_results(self, request, queryset, search_term):
+        if re.fullmatch(r"[\d\s]+", search_term or ""):
+            search_term = re.sub(r"\s", "", search_term)
+        return super().get_search_results(request, queryset, search_term)
 
 
 class ArrayFieldListFilter(admin.SimpleListFilter):

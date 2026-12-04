@@ -2,7 +2,7 @@ from django import forms
 from django.contrib import admin
 from simple_history.admin import SimpleHistoryAdmin
 
-from data.admin.utils import ReadOnlyAdminMixin, json_pretty
+from data.admin.utils import ReadOnlyAdminMixin, SiretSirenSearchMixin, json_pretty
 from data.models import Teledeclaration
 
 
@@ -36,7 +36,7 @@ class TeledeclarationInline(admin.TabularInline):
         return False
 
 
-class TeledeclarationAdmin(ReadOnlyAdminMixin, SimpleHistoryAdmin):
+class TeledeclarationAdmin(SiretSirenSearchMixin, ReadOnlyAdminMixin, SimpleHistoryAdmin):
     form = TeledeclarationForm
     list_display = (
         "canteen_name",
@@ -88,8 +88,8 @@ class TeledeclarationAdmin(ReadOnlyAdminMixin, SimpleHistoryAdmin):
     )
     search_fields = (
         "canteen__name",
-        "canteen__siret",
-        "canteen__siren_unite_legale",
+        "canteen__siret__istartswith",
+        "canteen__siren_unite_legale__istartswith",
         "applicant__email",
     )
 
