@@ -1,9 +1,12 @@
+from unittest.mock import patch
+
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
 from api.tests.utils import authenticate
+from common.utils.antivirus import FileInfected
 from data.models import Purchase
 from data.factories import CanteenFactory, PurchaseFactory
 
@@ -149,6 +152,32 @@ class PurchaseFactureUploadApiTest(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.purchase.refresh_from_db()
         self.assertNotEqual(self.purchase.facture.name, old_file_name)
+
+    @authenticate
+    @patch("api.serializers.utils.scan")
+    def test_facture_is_scanned_before_being_stored(self, mocked_scan):
+        self.canteen.managers.add(authenticate.user)
+        file = SimpleUploadedFile("facture.pdf", b"pdf content")
+
+        response = self.client.post(self.url, {"facture": file}, format="multipart")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        mocked_scan.assert_called_once()
+        self.assertEqual(mocked_scan.call_args.args[0].name, "facture.pdf")
+
+    @authenticate
+    @patch("api.serializers.utils.scan", side_effect=FileInfected("Eicar-Test-Signature"))
+    def test_cannot_upload_facture_if_infected(self, mocked_scan):
+        self.canteen.managers.add(authenticate.user)
+        file = SimpleUploadedFile("facture.pdf", b"pdf content")
+
+        response = self.client.post(self.url, {"facture": file}, format="multipart")
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("malveillant", response.json()["facture"][0])
+        mocked_scan.assert_called_once()
+        self.purchase.refresh_from_db()
+        self.assertFalse(self.purchase.facture)
 
 
 class PurchaseFactureRetrieveApiTest(APITestCase):

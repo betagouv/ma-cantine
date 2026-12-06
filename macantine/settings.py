@@ -697,3 +697,7 @@ SHOW_CONTACT_ALERT = os.getenv("SHOW_CONTACT_ALERT") == "True"
 MAX_DAYS_HISTORICAL_RECORDS = (
     int(os.getenv("MAX_DAYS_HISTORICAL_RECORDS")) if os.getenv("MAX_DAYS_HISTORICAL_RECORDS", None) else None
 )
+
+CLAMAV_ENABLED = os.getenv("CC_CLAMAV") == "True"
+CLAMAV_SOCKET = os.getenv("CLAMAV_SOCKET", "/run/clamav/clamd.ctl")
+CLAMAV_TIMEOUT = int(os.getenv("CLAMAV_TIMEOUT", 10))

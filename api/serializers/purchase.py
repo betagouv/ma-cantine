@@ -1,8 +1,8 @@
-from drf_base64.fields import Base64FileField
 from drf_spectacular.utils import extend_schema_serializer
 from rest_framework import serializers
 
 from api.serializers.utils import (
+    InvoiceFileField,
     PurchaseField,
     ReadOnlySerializerMixin,
     choice_list_to_choices,
@@ -22,7 +22,7 @@ class PurchaseOldSerializer(serializers.ModelSerializer):
         source="caracteristiques", choices=Purchase.Characteristic.choices, required=False, allow_blank=True
     )
     price_ht = serializers.DecimalField(source="prix_ht", max_digits=20, decimal_places=2, required=False)
-    invoice_file = Base64FileField(source="facture", required=False, allow_null=True)
+    invoice_file = InvoiceFileField(source="facture", required=False, allow_null=True)
     local_definition = serializers.ChoiceField(
         source="definition_local", choices=DefinitionLocal.choices, required=False, allow_blank=True
     )
@@ -232,7 +232,7 @@ class PurchaseSerializer(serializers.ModelSerializer):
 
 class PurchaseFactureSerializer(serializers.ModelSerializer):
     id = serializers.IntegerField(read_only=True)
-    facture = Base64FileField()
+    facture = InvoiceFileField()
 
     class Meta:
         model = Purchase
