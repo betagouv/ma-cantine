@@ -26,8 +26,8 @@
           {"label": "Saisie automatique : vous utilisez l'Outil de Suivi des Achats", "valueDisplay": "Saisie automatique", "value": "AUTO", "img": "/static/images/logo-osa-bleu.svg"}
         ]
       },
-      "valeurBioDontCommerceEquitable": {"shortName": "Dont achats bio issus du commerce équitable", "tooltip": "Achats à comptabiliser également dans le champ « Total des achats bio ou avec mention en conversion vers l'agriculture biologique »", "isRelatedField": "horizontal"},
-      "valeurEgalimAutresDontCommerceEquitable": {"tooltip": "Achats à comptabiliser également dans le champ « Total des autres achats EGalim »", "isRelatedField": "horizontal"},
+      "valeurBioDontCommerceEquitable": {"shortName": "Dont achats bio issus du commerce équitable", "tooltip": "Achats à comptabiliser également dans le champ « Total des achats bio ou avec mention en conversion vers l'agriculture biologique ». Ex : vous avez acheté 50€ de tomates bio et 50€ de café bio et équitable, vous devez renseigner 100€ dans le total des achats bio et 50€ dans le champ « Dont achats bio issus du commerce équitable ».", "isRelatedField": "horizontal"},
+      "valeurEgalimAutresDontCommerceEquitable": {"tooltip": "Achats à comptabiliser également dans le champ « Total des autres achats EGalim ». Indiquez ici uniquement le montant de la part « commerce équitable » de vos achats compatibles EGalim non bio et non SIQO (hors bio). Ex : vous avez acheté 50€ de poissons Écolabel pêche durable, 25€ de haricots verts RUP et 25€ de sucre du commerce équitable, vous devez renseigner 100€ dans le total des autres achats EGalim et 25€ dans « Dont total des achats non bio non SIQO (hors bio) issus du commerce équitable ».", "isRelatedField": "horizontal"},
       "valeurExternalitesPerformance": {"shortName": "Achats prenant en compte les externalités environnementales"},
       "valeurViandesVolailles": {"shortName": "Total des achats en viandes et volailles fraîches et surgelées"},
       "valeurViandesVolaillesEgalim": {"shortName": "Achats EGalim en viandes et volailles fraîches et surgelées"},
@@ -76,6 +76,7 @@
       "valeurAutresLocal": {"shortName": "Autres produits frais, surgelés et d'épicerie"},
       "valeurBoissonsLocal": {"shortName": "Boissons"},
       "definitionLocal": {
+        "forceRequired": true,
         "hint": "17bis : Veuillez renseigner le périmètre qui représente le mieux vos achats « locaux » : soit le périmètre majoritaire, soit la distance maximale",
         "type": "select",
         "options": [
@@ -87,7 +88,7 @@
           {"text": "Distance (en km)", "valueDisplay": "Distance (en km)", "value": "KM"}
         ]
       },
-      "definitionLocalKm": {"hint": "17ter : Veuillez renseigner la distance qui représente le mieux vos achats « locaux » : soit la distance majoritaire, soit la distance maximale"},
+      "definitionLocalKm": {"forceRequired": true, "isRelatedField": "horizontal", "hint": "17ter : Veuillez renseigner la distance qui représente le mieux vos achats « locaux » : soit la distance majoritaire, soit la distance maximale"},
       "valeurFruitsEtLegumesAocaop": {"shortName": "Fruits et légumes frais et surgelés"},
       "valeurCharcuterieAocaop": {"shortName": "Charcuteries"},
       "valeurProduitsLaitiersAocaop": {"shortName": "BOF (Produits laitiers, beurre et œufs)"},

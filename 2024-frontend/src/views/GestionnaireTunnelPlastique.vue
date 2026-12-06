@@ -44,7 +44,7 @@ const updateVenteEmporter = (value) => {
       <TunnelTeledeclarationButtonReset />
     </div>
   </div>
-  <div class="fr-mb-6w ma-cantine--fields-group">
+  <div class="fr-mb-9w ma-cantine--fields-group">
     <TunnelTeledeclarationGroupTitle
       title="Interdiction des bouteilles en plastique et obligation de mise à disposition de fontaines à eau"
       :documentation="bouteillesDocumentation"
@@ -63,14 +63,14 @@ const updateVenteEmporter = (value) => {
     <TunnelTeledeclarationField name="plastiqueBouteilleBoissonRemplace" />
     <TunnelTeledeclarationField name="plastiqueBouteilleRemplace" />
   </div>
-  <div class="fr-mb-6w ma-cantine--fields-group">
+  <div class="fr-mb-9w ma-cantine--fields-group">
     <TunnelTeledeclarationGroupTitle
       title="Interdiction des ustensiles en plastique à usage unique"
       :documentation="ustensilesDocumentation"
     />
     <TunnelTeledeclarationField name="plastiqueUstensileRemplace" />
   </div>
-  <div class="fr-mb-6w ma-cantine--fields-group">
+  <div class="fr-mb-9w ma-cantine--fields-group">
     <TunnelTeledeclarationGroupTitle title="Obligation de vaisselle réemployable" :documentation="vaisselleDocumentation" />
     <DsfrHighlight class="fr-ml-0">
       <p>
@@ -80,7 +80,7 @@ const updateVenteEmporter = (value) => {
     </DsfrHighlight>
     <TunnelTeledeclarationField name="plastiqueVaisselleJetableRemplace" />
   </div>
-  <div class="fr-mb-6w ma-cantine--fields-group">
+  <div class="fr-mb-9w ma-cantine--fields-group">
     <TunnelTeledeclarationGroupTitle
       title="Fin de l’utilisation de contenants de cuisson, réchauffe et service"
       :documentation="contenantsDocumentation"
@@ -94,7 +94,7 @@ const updateVenteEmporter = (value) => {
     </DsfrHighlight>
     <TunnelTeledeclarationField name="plastiqueContenantRemplace" />
   </div>
-  <div class="fr-mb-6w ma-cantine--fields-group">
+  <div class="fr-mb-9w ma-cantine--fields-group">
     <TunnelTeledeclarationGroupTitle title="Vente à emporter" :documentation="emporterDocumentation" />
     <DsfrHighlight class="fr-ml-0">
       <p>
