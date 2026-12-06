@@ -115,7 +115,7 @@ class RegisterUserView(FormView):
 
     def form_valid(self, form):
         user = form.save()
-        login(self.request, user)
+        login(self.request, user, backend=settings.DEFAULT_AUTH_BACKEND)
         email = form.cleaned_data["email"]
         try:
             _send_activation_email(email)
@@ -208,7 +208,7 @@ class AccountActivationView(View):
         if user is not None and tokens.default_token_generator.check_token(user, token):
             user.email_confirmed = True
             user.save()
-            login(request, user)
+            login(request, user, backend=settings.DEFAULT_AUTH_BACKEND)
             return redirect(reverse_lazy("app"))
         else:
             return redirect(reverse_lazy("invalid_token"))
@@ -255,7 +255,7 @@ class OIDCAuthorizeView(View):
             token = oauth.moncomptepro.authorize_access_token(request)
             mcp_data = oauth.moncomptepro.userinfo(token=token)
             user = OIDCAuthorizeView.get_or_create_user(mcp_data)
-            login(request, user)
+            login(request, user, backend=settings.DEFAULT_AUTH_BACKEND)
             return redirect(reverse_lazy("app"))
         except Exception as e:
             logger.exception("Error authenticating with MonComptePro")
