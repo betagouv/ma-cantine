@@ -7,6 +7,7 @@ from django.utils import timezone
 from django.core.management.base import BaseCommand
 
 from data.models import EventLog
+from data.models.historyauthenticationmethod import in_management_command
 
 
 DJANGO_DEFAULT_OPTIONS = {"no_color", "settings", "traceback", "verbosity", "pythonpath", "force_color", "skip_checks"}
@@ -21,6 +22,7 @@ class MaCantineBaseCommand(BaseCommand):
     """
     Custom base command that automatically logs execution
     - creates an EventLog entry (category COMMAND)
+    - sets the in_management_command flag: the history entries get the COMMAND source (see get_history_source)
         - data: args, options, trigger, seconds, message (the error, if the command failed)
           & output (captured INFO-level logs and above,
             limited to EVENT_LOG_OUTPUT_MAX_LENGTH: the start and the end are kept)
@@ -56,6 +58,7 @@ class MaCantineBaseCommand(BaseCommand):
         root_logger.setLevel(logging.INFO)
         root_logger.addHandler(handler)
 
+        in_management_command_token = in_management_command.set(True)
         try:
             result = super().execute(*args, **options)
             self._log_run(command_name, input_data, start_date, log_capture.getvalue())
@@ -66,6 +69,7 @@ class MaCantineBaseCommand(BaseCommand):
             self._send_to_sentry(command_name, e)
             raise e
         finally:
+            in_management_command.reset(in_management_command_token)
             root_logger.removeHandler(handler)
             root_logger.setLevel(original_level)
             log_capture.close()

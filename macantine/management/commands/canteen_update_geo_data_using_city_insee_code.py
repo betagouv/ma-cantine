@@ -8,6 +8,7 @@ from common.api.datagouv.pat import PAT_DATAGOUV_DATE, map_pat_list_to_communes_
 from common.api.decoupage_administratif import map_communes_infos, map_epcis_code_name
 from common.utils.commands import MaCantineBaseCommand
 from data.models import Canteen
+from data.models.historyauthenticationmethod import get_history_source_custom_historical_attrs
 from macantine.tasks import (
     fill_missing_canteen_geo_fields_from_insee_code,
     overwrite_canteen_pat_fields_from_insee_code,
@@ -32,7 +33,7 @@ class Command(MaCantineBaseCommand):
       values). Only for the PAT fields for now (e.g. after a PAT dataset update, see docs/geo.md)
     - loops over all the canteens with a city_insee_code (including deleted ones), and only saves the updated ones
     - saves in batches with bulk_update_with_history (only the updated geo fields): much faster than 1 save() per canteen
-        - the history is kept (with the change_reason), modification_date is not updated
+        - the history is kept (with the change_reason & the COMMAND source), modification_date is not updated
         - Canteen.save() & the post_save signals are skipped: fine here, as none of their logic depends on these geo fields
           (and the city_insee_code is never changed)
 
@@ -145,4 +146,5 @@ class Command(MaCantineBaseCommand):
             fields=sorted(canteen_batch_fields),
             default_change_reason=change_reason,
             manager=Canteen.all_objects,
+            custom_historical_attrs=get_history_source_custom_historical_attrs(),
         )
