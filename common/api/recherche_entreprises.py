@@ -38,6 +38,17 @@ RECHERCHE_ENTREPRISES_DATA_ETABLISSEMENT_FIELDS = [
     # "geo_adresse",  # address normalized with the BAN (mixed case): always empty (null) in the API responses
     # "geo_id",  # BAN address id: always empty (null) in the API responses
 ]
+# the siege (head office) of the unite_legale: NOT the canteen (except if it's the same SIRET), stored for both SIRET & SIREN
+RECHERCHE_ENTREPRISES_DATA_SIEGE_FIELDS = [
+    "siret",  # e.g. "21340172201787"
+    "etat_administratif",  # "A" (active), "F" (fermé)
+    "date_fermeture",
+    "activite_principale",
+    "adresse",
+    "latitude",
+    "longitude",
+    "commune",  # INSEE code, e.g. "34172"
+]
 
 
 def get_enseigne_name(etablissement):
@@ -219,7 +230,7 @@ def _find_matching_result(source, query, results):
 def fetch_recherche_entreprises_data(siret=None, siren=None):
     """
     Fetch the data stored in Canteen.recherche_entreprises_data (using the SIRET, else the SIREN)
-    - status "ok": unite_legale (+ etablissement for a SIRET) subsets
+    - status "ok": unite_legale & siege (+ etablissement for a SIRET) subsets
     - status "not_found": unknown (or invalid) SIRET / SIREN
     - None if API error (HTTP error, rate limit, timeout, unexpected format): nothing should be stored
 
@@ -235,6 +246,7 @@ def fetch_recherche_entreprises_data(siret=None, siren=None):
         "fetch_date": timezone.now().isoformat(),
         "unite_legale": None,
         "etablissement": None,
+        "siege": None,
     }
     is_valid_length = utils_siret.is_valid_length_siret if source == "siret" else utils_siret.is_valid_length_siren
     if not query or not is_valid_length(query):
@@ -255,6 +267,10 @@ def fetch_recherche_entreprises_data(siret=None, siren=None):
                 data["etablissement"] = {
                     field: etablissement[field] for field in RECHERCHE_ENTREPRISES_DATA_ETABLISSEMENT_FIELDS
                 }
+            # .get(): the siege is extra info, a missing field must not fail the whole fetch
+            siege = unite_legale.get("siege")
+            if siege:
+                data["siege"] = {field: siege.get(field) for field in RECHERCHE_ENTREPRISES_DATA_SIEGE_FIELDS}
         return data
     except requests.exceptions.RequestException as e:
         logger.error(f"API Recherche Entreprises : {source.upper()} {query} : {e.__class__.__name__}\n{e}")
@@ -273,6 +289,10 @@ MOCK_SIREN_923412845_RESULTS = [
         "nature_juridique": "9220",
         "activite_principale": "94.99Z",
         "siege": {
+            "activite_principale": "94.99Z",
+            "adresse": "3 RUE DU CHEMIN DE FER 59100 ROUBAIX",
+            "latitude": "50.693979573878",
+            "longitude": "3.16664533133567",
             "code_postal": "59100",
             "commune": "59512",
             "date_fermeture": None,
@@ -295,6 +315,10 @@ MOCK_SIREN_213401722_RESULTS = [
         "nature_juridique": "7210",
         "activite_principale": "84.11Z",
         "siege": {
+            "activite_principale": "84.11Z",
+            "adresse": "1 PL GEORGES FRECHE 34070 MONTPELLIER",
+            "latitude": "43.599168",
+            "longitude": "3.896652",
             "code_postal": "34070",
             "commune": "34172",
             "date_fermeture": None,
@@ -337,6 +361,10 @@ MOCK_SIRET_92341284500011_RESULTS = [
         "nature_juridique": "9220",
         "activite_principale": "94.99Z",
         "siege": {
+            "activite_principale": "94.99Z",
+            "adresse": "3 RUE DU CHEMIN DE FER 59100 ROUBAIX",
+            "latitude": "50.693979573878",
+            "longitude": "3.16664533133567",
             "code_postal": "59100",
             "commune": "59512",
             "date_fermeture": None,
@@ -376,6 +404,10 @@ MOCK_SIRET_21340172201787_RESULTS = [
         "nature_juridique": "7210",
         "activite_principale": "84.11Z",
         "siege": {
+            "activite_principale": "84.11Z",
+            "adresse": "1 PL GEORGES FRECHE 34070 MONTPELLIER",
+            "latitude": "43.599168",
+            "longitude": "3.896652",
             "code_postal": "34070",
             "commune": "34172",
             "date_fermeture": None,
@@ -415,6 +447,10 @@ MOCK_SIRET_21380185500072_RESULTS = [
         "nature_juridique": "7210",
         "activite_principale": "84.11Z",
         "siege": {
+            "activite_principale": "84.11Z",
+            "adresse": "11 BD JEAN PAIN 38000 GRENOBLE",
+            "latitude": "45.186775",
+            "longitude": "5.736387",
             "code_postal": "38000",
             "commune": "38185",
             "date_fermeture": None,
