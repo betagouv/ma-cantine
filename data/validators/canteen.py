@@ -234,13 +234,13 @@ def validate_canteen_line_ministry_field(instance):
                 utils_utils.add_validation_error(
                     errors,
                     field_name,
-                    "Le champ doit être rempli car vous avez sélectionné au moins un secteur nécessitant un ministère de tutelle.",
+                    "Le champ doit être rempli car au moins un secteur sélectionné nécessite un ministère de tutelle.",
                 )
             elif len(sectors_with_line_ministry) == 0 and value:
                 utils_utils.add_validation_error(
                     errors,
                     field_name,
-                    "Le champ doit être vide car vous n'avez pas sélectionné de secteur nécessitant un ministère de tutelle.",
+                    "Le champ doit être vide car aucun secteur sélectionné ne nécessite de ministère de tutelle.",
                 )
     return errors
 
@@ -301,20 +301,15 @@ def validate_canteen_groupe_change(instance):
         return errors
 
     campaign_year = get_current_campaign_year()
-    for groupe_id, message in [
-        (
-            old_groupe_id,
-            f"Vous ne pouvez pas retirer la cantine du groupe « {old_groupe_id} », car il possède un bilan télédéclaré (campagne de télédéclaration en cours). Pour retirer la cantine, vous devez annuler (corriger) la télédéclaration du groupe, puis télédéclarer à nouveau le bilan du groupe.",
-        ),
-        (
-            new_groupe_id,
-            f"Vous ne pouvez pas ajouter la cantine au groupe « {new_groupe_id} », car il possède un bilan télédéclaré (campagne de télédéclaration en cours). Pour ajouter la cantine, vous devez annuler (corriger) la télédéclaration du groupe, puis télédéclarer à nouveau le bilan du groupe.",
-        ),
-    ]:
+    for groupe_id, action in [(old_groupe_id, "d'en retirer"), (new_groupe_id, "d'y ajouter")]:
         if groupe_id:
             groupe = Canteen.all_objects.filter(id=groupe_id).first()
             if groupe and groupe.has_diagnostic_teledeclared_for_year(campaign_year):
-                utils_utils.add_validation_error(errors, field_name, message)
+                utils_utils.add_validation_error(
+                    errors,
+                    field_name,
+                    f"Le groupe « {groupe.name} » a déjà télédéclaré son bilan {campaign_year} : impossible {action} une cantine pendant la campagne, sauf si sa télédéclaration est annulée (corrigée).",
+                )
     return errors
 
 

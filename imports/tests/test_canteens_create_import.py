@@ -242,7 +242,7 @@ class CanteensImportApiErrorTest(APITestCase):
         )
         self.assertEqual(
             errors[1]["message"],
-            "Champ 'Ministère de tutelle' : Le champ doit être vide car vous n'avez pas sélectionné de secteur nécessitant un ministère de tutelle.",
+            "Champ 'Ministère de tutelle' : Le champ doit être vide car aucun secteur sélectionné ne nécessite de ministère de tutelle.",
         )
 
     @authenticate
@@ -332,7 +332,7 @@ class CanteensCreateImportApiGroupeTeledeclarationTest(APITestCase):
         self.assertEqual(len(body["canteens"]), 0)
         self.assertEqual(len(errors), 1)
         self.assertIn(
-            "Champ 'Groupe' : Vous ne pouvez pas ajouter la cantine au groupe « 9999999992 », car il possède un bilan télédéclaré (campagne de télédéclaration en cours). Pour ajouter la cantine, vous devez annuler (corriger) la télédéclaration du groupe, puis télédéclarer à nouveau le bilan du groupe.",
+            f"Champ 'Groupe' : Le groupe « {self.groupe_canteen.name} » a déjà télédéclaré son bilan 2024 : impossible d'y ajouter une cantine pendant la campagne, sauf si sa télédéclaration est annulée (corrigée).",
             errors[0]["message"],
         )
 

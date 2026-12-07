@@ -262,7 +262,7 @@ class CanteensUpdateImportApiGroupeTeledeclarationTest(APITestCase):
         self.assertEqual(body["count"], 0)
         self.assertEqual(len(errors), 1)
         self.assertIn(
-            "Champ 'Groupe' : Vous ne pouvez pas ajouter la cantine au groupe « 9999999992 », car il possède un bilan télédéclaré (campagne de télédéclaration en cours). Pour ajouter la cantine, vous devez annuler (corriger) la télédéclaration du groupe, puis télédéclarer à nouveau le bilan du groupe.",
+            f"Champ 'Groupe' : Le groupe « {self.groupe_canteen.name} » a déjà télédéclaré son bilan 2024 : impossible d'y ajouter une cantine pendant la campagne, sauf si sa télédéclaration est annulée (corrigée).",
             errors[0]["message"],
         )
         self.satellite_canteen.refresh_from_db()

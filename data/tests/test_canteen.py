@@ -771,7 +771,12 @@ class CanteenModelGroupeChangeValidationTest(TestCase):
         self.canteen_satellite_0.groupe = self.canteen_groupe_1
         with self.assertRaises(ValidationError) as context:
             self.canteen_satellite_0.save()
-        self.assertIn("Vous ne pouvez pas ajouter la cantine au groupe", str(context.exception.message_dict["groupe"]))
+        self.assertEqual(
+            context.exception.message_dict["groupe"],
+            [
+                f"Le groupe « {self.canteen_groupe_1.name} » a déjà télédéclaré son bilan 2024 : impossible d'y ajouter une cantine pendant la campagne, sauf si sa télédéclaration est annulée (corrigée)."
+            ],
+        )
         # also with skip_validations
         with self.assertRaises(ValidationError):
             self.canteen_satellite_0.save(skip_validations=True)
@@ -784,7 +789,12 @@ class CanteenModelGroupeChangeValidationTest(TestCase):
         self.canteen_satellite_11.groupe = None
         with self.assertRaises(ValidationError) as context:
             self.canteen_satellite_11.save()
-        self.assertIn("Vous ne pouvez pas retirer la cantine du groupe", str(context.exception.message_dict["groupe"]))
+        self.assertEqual(
+            context.exception.message_dict["groupe"],
+            [
+                f"Le groupe « {self.canteen_groupe_1.name} » a déjà télédéclaré son bilan 2024 : impossible d'en retirer une cantine pendant la campagne, sauf si sa télédéclaration est annulée (corrigée)."
+            ],
+        )
         # also with skip_validations
         with self.assertRaises(ValidationError):
             self.canteen_satellite_11.save(skip_validations=True)
