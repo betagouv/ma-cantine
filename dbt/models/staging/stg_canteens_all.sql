@@ -122,7 +122,25 @@ renamed as (
         case
             when re -> 'etablissement' ->> 'longitude' ~ '^-?[0-9]+(\.[0-9]+)?$'
             then (re -> 'etablissement' ->> 'longitude')::double precision
-        end                                                     as etablissement_longitude
+        end                                                     as etablissement_longitude,
+
+        -- le siège de l'unité légale (pour les cantines avec SIRET comme avec SIREN) : ce n'est
+        -- pas la cantine (sauf même SIRET), mais une localisation approximative de l'organisme.
+        re -> 'siege' ->> 'siret'                               as siege_siret,
+        re -> 'siege' ->> 'etat_administratif'                  as siege_etat_administratif,
+        case
+            when re -> 'siege' ->> 'adresse' !~ '^\[.*\]$'
+            then re -> 'siege' ->> 'adresse'
+        end                                                     as siege_adresse,
+        case
+            when re -> 'siege' ->> 'latitude' ~ '^-?[0-9]+(\.[0-9]+)?$'
+            then (re -> 'siege' ->> 'latitude')::double precision
+        end                                                     as siege_latitude,
+        case
+            when re -> 'siege' ->> 'longitude' ~ '^-?[0-9]+(\.[0-9]+)?$'
+            then (re -> 'siege' ->> 'longitude')::double precision
+        end                                                     as siege_longitude,
+        re -> 'siege' ->> 'commune'                             as siege_commune
         --creation_mtm_source,
         --creation_mtm_campaign,
         --creation_mtm_medium,
