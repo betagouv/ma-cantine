@@ -265,7 +265,7 @@ class InvitationModelAnswerTest(TestCase):
         self.assertEqual(
             context.exception.message_dict["creation_canteen"],
             [
-                f"Le groupe « {self.canteen_groupe.name} » a déjà télédéclaré 2024 il n'est pas possible de le rejoindre tant que la campagne de télédéclaration est en cours."
+                f"Le groupe « {self.canteen_groupe.name} » a déjà télédéclaré 2024 il n'est pas possible de le rejoindre tant que la campagne de télédéclaration est en cours, ou il faut contacter le gestionnaire du groupe pour lui demander d'annuler la télédéclaration."
             ],
         )
         self.invitation.refresh_from_db()

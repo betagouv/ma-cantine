@@ -131,7 +131,7 @@ def validate_invitation_accept(instance):
         utils_utils.add_validation_error(
             errors,
             "creation_canteen",
-            f"Le groupe « {groupe.name} » a déjà télédéclaré {campaign_year} il n'est pas possible de le rejoindre tant que la campagne de télédéclaration est en cours.",
+            f"Le groupe « {groupe.name} » a déjà télédéclaré {campaign_year} il n'est pas possible de le rejoindre tant que la campagne de télédéclaration est en cours, ou il faut contacter le gestionnaire du groupe pour lui demander d'annuler la télédéclaration.",
         )
     invited_canteen = instance.invited_canteen
     if invited_canteen.has_diagnostic_teledeclared_for_year(campaign_year):
