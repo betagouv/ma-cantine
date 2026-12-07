@@ -6,6 +6,73 @@ Ressources :
 - [release-please](https://github.com/google-github-actions/release-please-action) (automated releases)
 - [Semantic Versioning](https://semver.org/) & [Calendar Versioning](https://calver.org/)
 
+## [2026.67.0](https://github.com/betagouv/ma-cantine/compare/v2026.66.0...v2026.67.0) (2026-12-07)
+
+
+### Nouveautés
+
+* **dbt:** mart_cantines, données de l'API Recherche Entreprises (état, NAF, nature juridique, adresse, latitude, longitude) ([#7826](https://github.com/betagouv/ma-cantine/issues/7826)) ([d2db454](https://github.com/betagouv/ma-cantine/commit/d2db454e5c9b0c1258be0ecfa6a17df4aa1590e3))
+* **Invitation:** ajoute la modale pour répondre à l'invitation ([#7840](https://github.com/betagouv/ma-cantine/issues/7840)) ([802f5f9](https://github.com/betagouv/ma-cantine/commit/802f5f9a1d483c4675feb83308dff1b26660f6f3))
+* **Invitations:** affiche les invitations à rejoindre le groupe sur le tableau de bord ([#7838](https://github.com/betagouv/ma-cantine/issues/7838)) ([f9c4aa1](https://github.com/betagouv/ma-cantine/commit/f9c4aa1770bb96c8d9bd83e6e3aa0d5a7c93a92d))
+* **Invitations:** affiche les invitations envoyées par le groupe ([#7828](https://github.com/betagouv/ma-cantine/issues/7828)) ([220b6d8](https://github.com/betagouv/ma-cantine/commit/220b6d821712286d7f8a8941029ec4bdd8b6f51c))
+* **Invitations:** affiche les invitations sur la page de la cantine ([#7841](https://github.com/betagouv/ma-cantine/issues/7841)) ([4bf4c8b](https://github.com/betagouv/ma-cantine/commit/4bf4c8bbf59a7f3de1e333ade685c71cc2c834bc))
+* **Invitations:** ajoute l'invitation à rejoindre une groupe ([#7794](https://github.com/betagouv/ma-cantine/issues/7794)) ([8b99037](https://github.com/betagouv/ma-cantine/commit/8b99037721f332582a1e55cf078d1c93cacfcd49))
+* **Invitations:** permet d'annuler une invitation envoyée ([#7829](https://github.com/betagouv/ma-cantine/issues/7829)) ([d761c70](https://github.com/betagouv/ma-cantine/commit/d761c70c2ed4fbd18b8ed430eaca0e9d52f31c4b))
+* **Login:** Limite le nombre de tentatives de connexion ([#7864](https://github.com/betagouv/ma-cantine/issues/7864)) ([e0f7919](https://github.com/betagouv/ma-cantine/commit/e0f7919cb2c8cb89cc74310b5105011fe06036f6))
+* **Tâches asynchrones:** remplace Celery & Redis par cron.json ([#7285](https://github.com/betagouv/ma-cantine/issues/7285)) ([ae02910](https://github.com/betagouv/ma-cantine/commit/ae02910173180daa5187aec70e3bd0f9ebf0880e))
+
+
+### Améliorations
+
+* **Admin:** recherche par ID exact (et non plus « contient ») ([#7870](https://github.com/betagouv/ma-cantine/issues/7870)) ([d5ea2f5](https://github.com/betagouv/ma-cantine/commit/d5ea2f5b76b5adfca50ccb8776bdb64d2dbc20e8))
+* **Admin:** recherche par nom (cantine, utilisateur…) insensible aux accents ([#7871](https://github.com/betagouv/ma-cantine/issues/7871)) ([f5c0acf](https://github.com/betagouv/ma-cantine/commit/f5c0acfde76190e10d56042980a6751e2bc34e71))
+* **Admin:** recherche par SIRET / SIREN même avec des espaces, et uniquement en début de numéro ([#7869](https://github.com/betagouv/ma-cantine/issues/7869)) ([b23e21a](https://github.com/betagouv/ma-cantine/commit/b23e21ac3e60b8b30b7eaf028a5702f48c744a59))
+* **Admin:** recherche sur les admins Message, Expés, ResourceAction & Review (+ textes d'aide) ([#7873](https://github.com/betagouv/ma-cantine/issues/7873)) ([478324b](https://github.com/betagouv/ma-cantine/commit/478324bfd2bfed9696fc8474a4d6ed63d36a50e6))
+* **Données géo:** communes.json : ajoute les codes postaux (codesPostaux) ([#7880](https://github.com/betagouv/ma-cantine/issues/7880)) ([2814f66](https://github.com/betagouv/ma-cantine/commit/2814f669101edcb3bd59b99585bcde8021a5d324))
+* **Données géo:** normalisation explicite des libellés géo (normalize_geo_label) & regénère pats.json ([#7843](https://github.com/betagouv/ma-cantine/issues/7843)) ([ddf917c](https://github.com/betagouv/ma-cantine/commit/ddf917ca9e41013a54aff29a3be3a7ca71ce794f))
+* **Groupe:** Invitation : un groupe ayant télédéclaré ne peut pas envoyer d'invitation pendant la campagne ([#7849](https://github.com/betagouv/ma-cantine/issues/7849)) ([98ecb0b](https://github.com/betagouv/ma-cantine/commit/98ecb0b1507585cbab7d33df373fda3ab323ba9c))
+* **Groupe:** Invitation : une cantine ayant télédéclaré ne peut pas accepter d'invitation pendant la campagne ([#7850](https://github.com/betagouv/ma-cantine/issues/7850)) ([89c4fa4](https://github.com/betagouv/ma-cantine/commit/89c4fa4c47508bbdc67dd0d1d9d1be43ed6e90ea))
+* **Groupe:** Invitation : une cantine peut recevoir des invitations de plusieurs groupes (les autres sont refusées à l'acceptation) ([#7853](https://github.com/betagouv/ma-cantine/issues/7853)) ([d48a2d3](https://github.com/betagouv/ma-cantine/commit/d48a2d3dd5b0526a2cfc375838112576d1e0b8e4))
+* **Invitation:** créé un fichier de configuration ([#7839](https://github.com/betagouv/ma-cantine/issues/7839)) ([a424987](https://github.com/betagouv/ma-cantine/commit/a424987aee5f6345a3a3d5b2da0976066b115536))
+* **Invitations:** affiche un avertissement si le groupe a des invitations en attente avant de télédéclarer ([#7867](https://github.com/betagouv/ma-cantine/issues/7867)) ([98265a3](https://github.com/betagouv/ma-cantine/commit/98265a303c6d3a00e7179f4a3655fed131eaf92b))
+* **Invitations:** corrections de textes ([#7866](https://github.com/betagouv/ma-cantine/issues/7866)) ([e956e43](https://github.com/betagouv/ma-cantine/commit/e956e43436a36dfe83bf6ffbdce1d14201244bd5))
+* **Invitations:** différencie les cantines du groupe et celles invitées ([#7793](https://github.com/betagouv/ma-cantine/issues/7793)) ([fefeaba](https://github.com/betagouv/ma-cantine/commit/fefeaba41d0539377b2d945b848c5d87312ab8ae))
+* **Invitations:** homogénéise l'utilisation des tableaux des cantines et de la barre de recherche ([#7830](https://github.com/betagouv/ma-cantine/issues/7830)) ([8144a96](https://github.com/betagouv/ma-cantine/commit/8144a96918084f43b4294a5a57a2849d88d45591))
+* **Invitations:** tâche nocturne qui annule les invitations en attente qui ne peuvent plus être acceptées ([#7879](https://github.com/betagouv/ma-cantine/issues/7879)) ([ea9938b](https://github.com/betagouv/ma-cantine/commit/ea9938bc0d3cd7d1047f09a542f2e576b7fbc16a))
+* **Télédéclaration:** déplace le bouton "Modifier ma télédéclaration" ([#7875](https://github.com/betagouv/ma-cantine/issues/7875)) ([7e388e7](https://github.com/betagouv/ma-cantine/commit/7e388e725f5ac9c0cff8250ed6b71985cd8cbd99))
+* **Télédéclaration:** revoit l'affichage des accordéons ([#7877](https://github.com/betagouv/ma-cantine/issues/7877)) ([316fd4f](https://github.com/betagouv/ma-cantine/commit/316fd4fe910b9bd23a654cafe56246d6641902b5))
+
+
+### Corrections (bugs, typos...)
+
+* **Données géo:** PAT: décode le fichier en Windows-1252 (servi en utf-8), pour ne plus avoir de « � » dans les libellés ([#7842](https://github.com/betagouv/ma-cantine/issues/7842)) ([63f4600](https://github.com/betagouv/ma-cantine/commit/63f46008f613778ec07db6fb8b314f62214d5285))
+* **Télédéclarations:** ajustements dans les formulaires ([#7882](https://github.com/betagouv/ma-cantine/issues/7882)) ([1ac82f4](https://github.com/betagouv/ma-cantine/commit/1ac82f499e5e9e2df19d849996fd29712e99f390))
+* **Télédéclarations:** différents ajustements ([#7892](https://github.com/betagouv/ma-cantine/issues/7892)) ([0bf7c8b](https://github.com/betagouv/ma-cantine/commit/0bf7c8ba85ccfad6a44683768ca195c0d0bc6e20))
+
+
+### Technique
+
+* **Admin:** CanteenSearchMixin pour la recherche par cantine ([#7874](https://github.com/betagouv/ma-cantine/issues/7874)) ([520c4a2](https://github.com/betagouv/ma-cantine/commit/520c4a2d426ef0f8c605f6347d5c9e623ce7ab29))
+* **Admin:** EventLog : filtre « déclenchement » (cron / manuel) pour les commandes ([#7857](https://github.com/betagouv/ma-cantine/issues/7857)) ([eb3a4ab](https://github.com/betagouv/ma-cantine/commit/eb3a4ab24939a86eba976efab61dcde79002a0f5))
+* **Admin:** supprime les tests de l'admin (diagnostic, eventlog) ([#7868](https://github.com/betagouv/ma-cantine/issues/7868)) ([645fc00](https://github.com/betagouv/ma-cantine/commit/645fc00063a8c58145d6c865d9d178d8d06c918d))
+* **Cantines:** messages d'erreur impersonnels (groupe télédéclaré avec son nom, ministère de tutelle) ([#7894](https://github.com/betagouv/ma-cantine/issues/7894)) ([8ac508e](https://github.com/betagouv/ma-cantine/commit/8ac508e59544bf485d02cd7260bb64bcf6072067))
+* **CMS:** supprime l'API Wagtail v2 inutilisée (apicms/v1) ([#7824](https://github.com/betagouv/ma-cantine/issues/7824)) ([912e4fc](https://github.com/betagouv/ma-cantine/commit/912e4fc4f5abbdca8417dd5825c1e56b43e8a8c5))
+* **deps-dev:** bump @vitejs/plugin-vue from 6.0.8 to 6.0.11 in /2024-frontend ([#7817](https://github.com/betagouv/ma-cantine/issues/7817)) ([af88d0f](https://github.com/betagouv/ma-cantine/commit/af88d0f322a5818d3a32defe055eb97f4102f7de))
+* **deps-dev:** bump cross-spawn from 7.0.6 to 7.1.2 in /2024-frontend ([#7837](https://github.com/betagouv/ma-cantine/issues/7837)) ([f49b83b](https://github.com/betagouv/ma-cantine/commit/f49b83bd5f21198e408c7b40754759cfe5b05e8f))
+* **deps-dev:** bump minimatch from 11.0.9 to 11.0.10 in /2024-frontend ([#7888](https://github.com/betagouv/ma-cantine/issues/7888)) ([e1e5dcf](https://github.com/betagouv/ma-cantine/commit/e1e5dcf574eb5582bc851d4f225cb2bd63503079))
+* **deps:** bump @intlify/core-base and vue-i18n in /2024-frontend ([#7887](https://github.com/betagouv/ma-cantine/issues/7887)) ([b87c10d](https://github.com/betagouv/ma-cantine/commit/b87c10dd874891d8dc774e86307cec278ee79c9f))
+* **deps:** bump @intlify/shared and vue-i18n in /2024-frontend ([#7890](https://github.com/betagouv/ma-cantine/issues/7890)) ([8ae5298](https://github.com/betagouv/ma-cantine/commit/8ae5298004ba5e19a7d997c8dadbeb75b4ec9783))
+* **deps:** bump vue-router from 5.3.0 to 5.5.3 in /2024-frontend ([#7816](https://github.com/betagouv/ma-cantine/issues/7816)) ([4998588](https://github.com/betagouv/ma-cantine/commit/4998588985fddcda1f4181578e2131b5ed7831db))
+* **deps:** met à jour django (5.2.20) ([#7895](https://github.com/betagouv/ma-cantine/issues/7895)) ([65cba7a](https://github.com/betagouv/ma-cantine/commit/65cba7aee8855deb5bd14da3045481518b23dc40))
+* **Données géo:** commande canteen_update_geolocation_data_using_siret : remplit le code INSEE manquant & option --only-missing-city-insee-code ([#7883](https://github.com/betagouv/ma-cantine/issues/7883)) ([a2b5ba6](https://github.com/betagouv/ma-cantine/commit/a2b5ba6ed2062cbacffbe72a590db0ec364fc1cc))
+* **Données géo:** découpe common/api/datagouv.py en un dossier (client, ma_cantine, pat) ([#7854](https://github.com/betagouv/ma-cantine/issues/7854)) ([b4f3e1f](https://github.com/betagouv/ma-cantine/commit/b4f3e1fcbb4c9c99089bebc8179579237ba3e8ad))
+* **Données géo:** lance les tests de common/api (__init__.py manquant) et répare les 4 tests obsolètes ([#7844](https://github.com/betagouv/ma-cantine/issues/7844)) ([b6642cd](https://github.com/betagouv/ma-cantine/commit/b6642cdb3a236b12c9119ae00d75b04110f52eb6))
+* **Données géo:** SIRET : interprétation commune de la réponse Recherche Entreprises (tâche & commande) ([#7884](https://github.com/betagouv/ma-cantine/issues/7884)) ([338cd1e](https://github.com/betagouv/ma-cantine/commit/338cd1eed625e2c74d1948835eda6dfa563151c6))
+* **Données géo:** supprime communes_avec_epci.json & le scope city_with_epci (non utilisés) ([#7848](https://github.com/betagouv/ma-cantine/issues/7848)) ([34833c3](https://github.com/betagouv/ma-cantine/commit/34833c36296f98adc4df92e38adc6c68aa0b4f13))
+* **Invitations:** message d'erreur dédié à l'acceptation si le groupe a télédéclaré, messages impersonnels ([#7893](https://github.com/betagouv/ma-cantine/issues/7893)) ([4d97d8d](https://github.com/betagouv/ma-cantine/commit/4d97d8d53cbf5706a7e4e8f18bc824af10b0817b))
+* **Tâches asynchrones:** supprime les tables de django-celery-results ([#7858](https://github.com/betagouv/ma-cantine/issues/7858)) ([398ce35](https://github.com/betagouv/ma-cantine/commit/398ce35b6f810462ccb1cda65a32a2468f031d1d))
+* **Utilisateurs:** déplace les tests de connexion dans web/tests ([#7896](https://github.com/betagouv/ma-cantine/issues/7896)) ([b47277a](https://github.com/betagouv/ma-cantine/commit/b47277a2e626af7fcf484f8cfe96fac2c6fca550))
+
 ## [2026.66.0](https://github.com/betagouv/ma-cantine/compare/v2026.65.0...v2026.66.0) (2026-12-02)
 
 
