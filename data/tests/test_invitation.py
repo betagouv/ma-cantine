@@ -105,7 +105,7 @@ class InvitationModelSaveTest(TestCase):
         with self.assertRaises(ValidationError) as context:
             InvitationFactory(creation_canteen=self.canteen_groupe, invited_canteen=self.canteen_satellite)
         self.assertIn(
-            "Cette cantine a déjà été invitée par le groupe.",
+            "Cette cantine a déjà une invitation en attente pour rejoindre le groupe.",
             context.exception.message_dict["invited_canteen"],
         )
         # other groupe: allowed
