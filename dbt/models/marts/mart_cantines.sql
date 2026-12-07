@@ -62,7 +62,13 @@ cantines as (
         unite_legale_etat_administratif,
         unite_legale_date_fermeture,
         unite_legale_nature_juridique,
-        unite_legale_activite_principale
+        unite_legale_activite_principale,
+        siege_siret,
+        siege_etat_administratif,
+        siege_adresse,
+        siege_latitude,
+        siege_longitude,
+        siege_commune
     from source
 )
 
@@ -155,6 +161,15 @@ select
     -- catégories juridiques INSEE 4 (personne morale de droit public soumise au droit
     -- commercial) et 7 (personne morale et organisme soumis au droit administratif)
     left(unite_legale_nature_juridique, 1) in ('4', '7') as organisme_public,
-    unite_legale_activite_principale                    as organisme_naf
+    unite_legale_activite_principale                    as organisme_naf,
+    -- siege_* = le siège de l'organisme (SIREN), pour les cantines avec SIRET comme avec SIREN :
+    -- ce n'est pas la cantine (sauf siege_est_cantine), seulement une localisation approximative.
+    siege_siret,
+    siege_siret = siret                                 as siege_est_cantine,
+    siege_etat_administratif = 'F'                      as siege_ferme,
+    siege_adresse,
+    siege_latitude,
+    siege_longitude,
+    siege_commune
 
 from cantines

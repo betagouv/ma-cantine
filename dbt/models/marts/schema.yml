@@ -23,7 +23,7 @@ models:
           expression: >
             coalesce(recherche_entreprises_statut, '') = 'ok'
             or (organisme_cesse is null and organisme_nature_juridique is null
-                and etablissement_ferme is null)
+                and etablissement_ferme is null and siege_siret is null and siege_adresse is null)
     columns:
       - name: id
         description: Identifiant unique de la cantine. = `id` dans le RNC.
@@ -206,8 +206,9 @@ models:
           Code seulement, libellés dans la nomenclature INSEE.
       - name: etablissement_adresse
         description: >
-          Adresse de l'établissement selon l'INSEE. Vide si l'INSEE la masque (diffusion
-          restreinte) ou si la donnée a été récupérée avant le 25/11/2026 (champ ajouté ensuite).
+          Adresse de l'établissement selon l'INSEE. Vide pour une cantine qui n'a qu'un SIREN
+          (voir siege_adresse, approximative), si l'INSEE la masque (diffusion restreinte) ou si
+          la donnée a été récupérée avant le 25/11/2026 (champ ajouté ensuite).
       - name: etablissement_latitude
         description: Latitude de l'établissement selon l'INSEE (mêmes cas de vide que l'adresse).
       - name: etablissement_longitude
@@ -233,6 +234,29 @@ models:
         description: >
           Code NAF (rév. 2) de l'unité légale, souvent 84.11Z (administration publique générale)
           pour une commune : moins parlant que etablissement_naf.
+      - name: siege_siret
+        description: >
+          SIRET du siège de l'unité légale (INSEE). Renseigné pour les cantines avec SIRET comme
+          pour celles qui n'ont qu'un SIREN. Le siège n'est pas la cantine (sauf siege_est_cantine) :
+          par exemple la mairie, ou le siège d'une société de restauration dans un autre département.
+          Vide si la donnée a été récupérée avant l'ajout du siège.
+      - name: siege_est_cantine
+        description: >
+          Vrai si le siège de l'unité légale est la cantine elle-même (même SIRET). Vide pour une
+          cantine qui n'a qu'un SIREN.
+      - name: siege_ferme
+        description: Vrai si le siège est fermé à l'INSEE (état « F »).
+      - name: siege_adresse
+        description: >
+          Adresse du siège de l'unité légale selon l'INSEE : localisation approximative, utile
+          pour les cantines qui n'ont qu'un SIREN (pas d'etablissement_adresse). Vide si l'INSEE
+          la masque (diffusion restreinte).
+      - name: siege_latitude
+        description: Latitude du siège selon l'INSEE (mêmes cas de vide que l'adresse).
+      - name: siege_longitude
+        description: Longitude du siège selon l'INSEE (mêmes cas de vide que l'adresse).
+      - name: siege_commune
+        description: Code INSEE de la commune du siège.
 
   - name: mart_teledeclarations
     description: >
