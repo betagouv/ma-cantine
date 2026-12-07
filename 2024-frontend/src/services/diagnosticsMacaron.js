@@ -24,40 +24,14 @@ const isObjectiveReached = (key, recap) => {
   return objectives[key]
 }
 
-const getStatus = (key, isTeledeclared, check, recap) => {
-  const isCleanVolets = {
-    information: check?.isCleanInformation,
-    gaspillage: check?.isCleanGaspillage,
-    diversification: check?.isCleanDiversification,
-    plastique: check?.isCleanPlastique,
-    approvisionnement: check?.isCleanApprovisionnement,
-  }
-
-  const isFilledVolets = {
-    information: check?.isFilledInformation,
-    gaspillage: check?.isFilledGaspillage,
-    diversification: check?.isFilledDiversification,
-    plastique: check?.isFilledPlastique,
-    approvisionnement: check?.isFilledApprovisionnement,
-  }
-
-  const isAppro = key === "approvisionnement"
-  if (isTeledeclared && isObjectiveReached(key, recap)) return "objectivesReached"
-  if (isAppro && isTeledeclared) return "teledeclared"
-  if (!isAppro && isTeledeclared && isCleanVolets[key] && isFilledVolets[key]) return "teledeclared"
-  if (isAppro && isCleanVolets[key]) return "clean"
-  if (!isAppro && isCleanVolets[key] && isFilledVolets[key]) return "clean"
-  return "empty"
-}
-
-const getMacaronsStatus = (isTeledeclared, check, recap) => {
+const getMacaronVolets = (isTeledeclared, recap) => {
   return {
-    approvisionnement: getStatus("approvisionnement", isTeledeclared, check, recap),
-    information: getStatus("information", isTeledeclared, check, recap),
-    gaspillage: getStatus("gaspillage", isTeledeclared, check, recap),
-    diversification: getStatus("diversification", isTeledeclared, check, recap),
-    plastique: getStatus("plastique", isTeledeclared, check, recap),
+    approvisionnement: isTeledeclared && isObjectiveReached("approvisionnement", recap),
+    information: isTeledeclared && isObjectiveReached("information", recap),
+    gaspillage: isTeledeclared && isObjectiveReached("gaspillage", recap),
+    diversification: isTeledeclared && isObjectiveReached("diversification", recap),
+    plastique: isTeledeclared && isObjectiveReached("plastique", recap),
   }
 }
 
-export default { getMacaronsStatus, isObjectiveReached, getColor }
+export default { getMacaronVolets, isObjectiveReached, getColor }
