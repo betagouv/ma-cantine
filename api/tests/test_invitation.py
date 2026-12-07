@@ -257,7 +257,7 @@ class UserInvitationCreateApiTest(APITestCase):
         response = self.client.post(self.url, self.payload, format="json")
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn(
-            f"Le groupe « {self.canteen_groupe.name} » a déjà validé sa télédéclaration 2024 il n'est pas possible d'inviter une cantine tant que la campagne de télédéclaration est en cours.",
+            f"Le groupe « {self.canteen_groupe.name} » a déjà télédéclaré 2024 il n'est pas possible d'inviter une cantine tant que la campagne de télédéclaration est en cours.",
             response.json()["creationCanteen"][0],
         )
         self.assertEqual(Invitation.objects.count(), 0)
@@ -390,7 +390,7 @@ class UserInvitationAcceptApiTest(APITestCase):
         self.assertEqual(
             response.json()["creationCanteen"],
             [
-                f"Le groupe « {self.canteen_groupe.name} » a déjà validé sa télédéclaration 2024 il n'est pas possible de le rejoindre tant que la campagne de télédéclaration est en cours."
+                f"Le groupe « {self.canteen_groupe.name} » a déjà télédéclaré 2024 il n'est pas possible de le rejoindre tant que la campagne de télédéclaration est en cours."
             ],
         )
         self.invitation.refresh_from_db()
@@ -409,7 +409,7 @@ class UserInvitationAcceptApiTest(APITestCase):
         response = self.client.post(self.url)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn(
-            f"La cantine « {self.canteen_satellite.name} » a déjà validé sa télédéclaration 2024 il n'est pas possible de rejoindre un groupe tant que la campagne de télédéclaration est en cours.",
+            f"La cantine « {self.canteen_satellite.name} » a déjà télédéclaré 2024 il n'est pas possible de rejoindre un groupe tant que la campagne de télédéclaration est en cours.",
             response.json()["invitedCanteen"][0],
         )
         self.invitation.refresh_from_db()
