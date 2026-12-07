@@ -9,8 +9,12 @@ from common.api.recherche_entreprises import (
     DEFAULT_PARAMS,
     MOCK_SIRET_92341284500011_RESULTS,
     RECHERCHE_ENTREPRISES_API_URL,
+    SIRET_RESPONSE_STATUS_API_ERROR,
+    SIRET_RESPONSE_STATUS_FOUND,
+    SIRET_RESPONSE_STATUS_UNKNOWN,
     fetch_geo_data_from_siret,
     fetch_recherche_entreprises_data,
+    get_siret_fields_from_response,
     mock_fetch_geo_data_from_siren,
     mock_fetch_geo_data_from_siret,
 )
@@ -139,6 +143,26 @@ class TestRechercheEntrepriseAPI(unittest.TestCase):
         canteen_siret = "92341284500011"
         result = fetch_geo_data_from_siret(canteen_siret)
         self.assertEqual(result, {"siret": canteen_siret})
+
+
+class TestGetSiretFieldsFromResponse(unittest.TestCase):
+    def test_unknown(self):
+        self.assertEqual(
+            get_siret_fields_from_response(None),
+            (SIRET_RESPONSE_STATUS_UNKNOWN, {"siret_inconnu": True, "siret_etat_administratif": None}),
+        )
+
+    def test_api_error(self):
+        self.assertEqual(
+            get_siret_fields_from_response({"siret": "92341284500011"}), (SIRET_RESPONSE_STATUS_API_ERROR, {})
+        )
+
+    def test_found(self):
+        response = {"siret": "92341284500011", "city_insee_code": "59512", "etat_administratif": "F"}
+        self.assertEqual(
+            get_siret_fields_from_response(response),
+            (SIRET_RESPONSE_STATUS_FOUND, {"siret_inconnu": False, "siret_etat_administratif": "F"}),
+        )
 
 
 @requests_mock.Mocker()

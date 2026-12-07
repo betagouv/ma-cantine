@@ -109,7 +109,7 @@ deepdiff==8.6.2
     # via dbt-common
 defusedxml==0.7.1
     # via willow
-django==5.2.18
+django==5.2.20
     # via
     #   django-anymail
     #   django-axes

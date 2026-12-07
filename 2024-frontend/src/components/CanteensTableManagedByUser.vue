@@ -48,7 +48,7 @@ const header = [
   },
   {
     key: "actions",
-    label: "Actions",
+    label: "",
     headerAttrs: { class: "fr-col-2" },
   },
 ]

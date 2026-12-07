@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from "vue"
+import { computed, ref } from "vue"
 import { storeToRefs } from "pinia"
 import { useRoute } from "vue-router"
 import { useStoreTeledeclaration } from "@/stores/teledeclaration"
@@ -8,10 +8,12 @@ import tunnelTeledeclarationService from "@/services/tunnelTeledeclaration"
 import documentation from "@/data/documentation.json"
 import AppHelpCard from "@/components/AppHelpCard.vue"
 import TunnelTeledeclarationCalloutField from "@/components/TunnelTeledeclarationCalloutField.vue"
+import CanteensTableSearch from "@/components/CanteensTableSearch.vue"
 import CanteensTableCouvertsGroupe from "@/components/CanteensTableCouvertsGroupe.vue"
 
 const teledeclarationStore = useStoreTeledeclaration()
-const { diagnostic } = storeToRefs(teledeclarationStore)
+const { diagnostic, groupeCanteensMealCount } = storeToRefs(teledeclarationStore)
+const canteensDisplayed = ref([])
 const route = useRoute()
 const sumField = tunnelTeledeclarationService.getField("satellitesNombreRepasAnSum")
 const sumErrorMessage =computed(() => tunnelTeledeclarationService.getFieldError("nombreRepasAn", teledeclarationStore.getDisplayedErrors(route.meta)))
@@ -56,6 +58,7 @@ const nombreRepasAnSentence = computed(() => {
       :error-message="sumErrorMessage"
       tooltip="Ce champ n’est pas modifiable : il est calculé automatiquement en faisant la somme des couverts annuels de chacune des cantines du groupe. Si ce total est erroné, veuillez vérifier et modifier la donnée « couverts / an » de vos cantines ci-dessous."
     />
-    <CanteensTableCouvertsGroupe />
+    <CanteensTableSearch :canteens="groupeCanteensMealCount" @filter="(canteens) => canteensDisplayed = canteens" />
+    <CanteensTableCouvertsGroupe v-if="canteensDisplayed.length > 0" :canteens="canteensDisplayed" />
   </div>
 </template>

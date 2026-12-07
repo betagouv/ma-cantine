@@ -1,15 +1,19 @@
 <script setup>
 import { ref, computed } from "vue"
 import { computedAsync } from "@vueuse/core"
+import { storeToRefs } from "pinia"
 import { useRootStore } from "@/stores/root"
+import { useStoreInvitations } from "@/stores/invitations.js"
 import documentation from "@/data/documentation.json"
 import canteenService from "@/services/canteens.js"
 import canteensTableService from "@/services/canteensTable.js"
 import GestionnaireGuides from "@/components/GestionnaireGuides.vue"
 import GestionnaireEmptyCanteen from "@/components/GestionnaireEmptyCanteen.vue"
-import CanteensTable from "@/components/CanteensTable.vue"
+import CanteensTableManagedByUser from "@/components/CanteensTableManagedByUser.vue"
 import CanteenModalExport from "@/components/CanteenModalExport.vue"
 import AppDropdownMenu from "@/components/AppDropdownMenu.vue"
+import AppInvitationCard from "@/components/AppInvitationCard.vue"
+import CanteenModalInvitation from "@/components/CanteenModalInvitation.vue"
 import AppLoader from "@/components/AppLoader.vue"
 import AppJeDonneMonAvis from "@/components/AppJeDonneMonAvis.vue"
 import FilterByBase from "@/components/FilterByBase.vue"
@@ -42,6 +46,21 @@ const links = [
 const modalExportOpened = ref(false)
 const clickDropdownMenu = (emitEvent) => {
   if (emitEvent === 'clickExport') modalExportOpened.value = true
+}
+
+/* INVITATIONS */
+const { receivedInvitationsPending } = storeToRefs(useStoreInvitations())
+const invitationSelected = ref(null)
+const showInvitationModal = ref(false)
+
+const invitedCanteenAction = computed(() => {
+  const invitedCanteenId = invitationSelected.value?.invitedCanteen.id
+  return allCanteens.value.find((canteen) => canteen.id === invitedCanteenId)?.action
+})
+
+const openInvitationModal = (invitation) => {
+  invitationSelected.value = invitation
+  showInvitationModal.value = true
 }
 
 /* SEARCH AND FILTERS */
@@ -80,7 +99,7 @@ const canteenSentence = computed(() => {
 
 const canteensTable = computed(() => {
   let canteensToDisplay = [...allCanteens.value]
-  if (search.value) canteensToDisplay = canteensTableService.searchCanteensBySiretOrSirenOrName(search.value, canteensToDisplay)
+  if (search.value) canteensToDisplay = canteensTableService.searchCanteens(search.value, canteensToDisplay, { searchById: false })
   if (filterTeledeclaration.value) {
     const teledeclarationFilterValue = filterTeledeclaration.value === '1'
     canteensToDisplay = canteensTableService.filterCanteensByTeledeclaration(teledeclarationFilterValue, canteensToDisplay)
@@ -105,6 +124,15 @@ const tableIsEmpty = computed(() => {
   <DsfrAlert v-if="canteensGroup.displayBanner > 0" :title="canteensGroup.title" class="fr-mb-4w">
     <p>Vous pouvez requalifier vos groupes directement depuis ce tableau de bord, <a :href="documentation.groupesRestaurantsSatellites" target="_blank">découvrez comment faire</a></p>
   </DsfrAlert>
+  <section v-if="receivedInvitationsPending.length > 0" class="fr-mb-4w">
+    <AppInvitationCard
+      v-for="invitation in receivedInvitationsPending"
+      :key="invitation.id"
+      :invitation="invitation"
+      @answer="openInvitationModal(invitation)"
+      class="fr-mb-1w"
+    />
+  </section>
   <AppLoader v-if="isLoading" class="fr-mb-4w" />
   <section v-else>
     <GestionnaireEmptyCanteen v-if="store.canteenPreviews.length === 0" />
@@ -148,7 +176,7 @@ const tableIsEmpty = computed(() => {
         <span v-if="search && filterTeledeclaration"> et </span>
         <span v-if="filterTeledeclaration">un « bilan {{ filterTeledeclaration === '1' ? 'télédéclaré' : 'non télédéclaré' }} »</span>
       </p>
-      <CanteensTable v-else :canteens="canteensTable" />
+      <CanteensTableManagedByUser v-else :canteens="canteensTable" />
     </div>
   </section>
   <section class="ma-cantine--bg-blue fr-py-4w">
@@ -157,6 +185,12 @@ const tableIsEmpty = computed(() => {
   <AppJeDonneMonAvis
     url="https://jedonnemonavis.numerique.gouv.fr/Demarches/3661?button=4069"
     title="Qu'avez-vous pensé de la page Tableau de bord ?"
+  />
+  <CanteenModalInvitation
+    :opened="showInvitationModal"
+    :invitation="invitationSelected"
+    :canteen-action="invitedCanteenAction"
+    @close="showInvitationModal = false"
   />
   <CanteenModalExport :opened="modalExportOpened" @close="modalExportOpened = false" />
 </template>

@@ -4,6 +4,7 @@ import { useStoreTeledeclaration } from "@/stores/teledeclaration"
 import { useStoreCanteen } from "@/stores/canteen"
 import { useStorePurchaseSummary } from "@/stores/purchaseSummary"
 import { useStoreCampaignDates } from "@/stores/campaignDates"
+import { useStoreInvitations } from "@/stores/invitations"
 import urlService from "@/services/urls"
 
 import vue3routes from "./vue3.js"
@@ -61,6 +62,7 @@ router.beforeEach(async (to) => {
       teledeclaration: useStoreTeledeclaration(),
       purchaseSummary: useStorePurchaseSummary(),
       campaignDates: useStoreCampaignDates(),
+      invitations: useStoreInvitations(),
     }
     await Promise.all(to.meta.storesRequired.map((storeName) => stores[storeName].initStore(canteenId)))
   }

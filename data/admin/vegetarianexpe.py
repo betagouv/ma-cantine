@@ -1,5 +1,6 @@
 from django.contrib import admin
 
+from data.admin.utils import CanteenSearchMixin
 from data.models import VegetarianExpe
 
 
@@ -37,13 +38,14 @@ class VegetarianExpeParticipantFilter(admin.SimpleListFilter):
 
 
 @admin.register(VegetarianExpe)
-class VegetarianExpeAdmin(admin.ModelAdmin):
+class VegetarianExpeAdmin(CanteenSearchMixin, admin.ModelAdmin):
     list_display = (
         "canteen_name",
         "creation_date",
         "has_daily_vegetarian_offer",
     )
     list_filter = (VegetarianExpeParticipantFilter,)
+    search_help_text = "La recherche est faite sur les champs : cantine (ID, nom, siret, siren de l'unité légale)"
 
     fieldsets = (
         (

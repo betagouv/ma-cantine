@@ -5,7 +5,7 @@ from django.core.management.base import CommandError
 from django.test import TestCase
 from django.utils import timezone
 
-from common.api.datagouv import mock_get_pat_csv, mock_get_pat_dataset_resource
+from common.api.datagouv.pat import mock_get_pat_csv, mock_get_pat_dataset_resource
 from common.api.decoupage_administratif import mock_fetch_communes, mock_fetch_epcis
 from data.factories import CanteenFactory
 

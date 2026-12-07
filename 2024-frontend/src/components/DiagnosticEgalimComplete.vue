@@ -135,7 +135,7 @@ const hveImage = `${logosFolder}/hve.png`
 const rupImage = `${logosFolder}/rup.png`
 </script>
 <template>
-  <div class="fr-mb-6w">
+  <div class="fr-mb-9w">
     <TunnelTeledeclarationGroupTitle title="Total des achats par famille de produits" />
     <div class="fr-grid-row fr-grid-row--gutters">
       <div v-for="field in totalAchatsFields" :key="field" class="fr-col-12 fr-col-md-6">
@@ -143,23 +143,20 @@ const rupImage = `${logosFolder}/rup.png`
       </div>
     </div>
   </div>
-  <div class="fr-mb-6w">
+  <div class="fr-mb-9w">
     <TunnelTeledeclarationGroupTitle
       title="Achats bio ou avec mention « en conversion vers l’agriculture biologique », par famille de produits"
       :logo="bioImage"
       logo-alt="Label bio"
       :documentation="documentation.commerceEquitable"
     />
-    <p>
-      Les achats en produits bio et issus du commerce équitable sont à renseigner dans le champ principal (achat bio ou en conversion), par famille. Si vous en avez la possibilité, vous pouvez également les comptabiliser dans le champ facultatif « [...] dont bio équitable ». Les achats bio issus du commerce équitable sont ainsi les seuls achats qui peuvent être comptabilisés dans deux champs distincts de cette étape (double comptabilisation).
-    </p>
     <div class="fr-grid-row fr-grid-row--gutters">
       <div v-for="group in bioFields" :key="group[0]" class="fr-col-12 fr-col-md-6">
         <TunnelTeledeclarationField v-for="field in group" :key="field" :name="field" />
       </div>
     </div>
   </div>
-  <div class="fr-mb-6w">
+  <div class="fr-mb-9w">
     <TunnelTeledeclarationGroupTitle title="Label rouge, par famille de produits" :logo="labelRougeImage" logo-alt="Label rouge" />
     <div class="fr-grid-row fr-grid-row--gutters">
       <div v-for="field in labelRougeFields" :key="field" class="fr-col-12 fr-col-md-6">
@@ -167,7 +164,7 @@ const rupImage = `${logosFolder}/rup.png`
       </div>
     </div>
   </div>
-  <div class="fr-mb-6w">
+  <div class="fr-mb-9w">
     <TunnelTeledeclarationGroupTitle title="AOC / AOP, par famille de produits" :logo="aocaopImage" logo-alt="Labels AOC et AOP" />
     <div class="fr-grid-row fr-grid-row--gutters">
       <div v-for="field in aocaopFields" :key="field" class="fr-col-12 fr-col-md-6">
@@ -175,7 +172,7 @@ const rupImage = `${logosFolder}/rup.png`
       </div>
     </div>
   </div>
-  <div class="fr-mb-6w">
+  <div class="fr-mb-9w">
     <TunnelTeledeclarationGroupTitle title="IGP, par famille de produits" :logo="igpImage" logo-alt="Label IGP" />
     <div class="fr-grid-row fr-grid-row--gutters">
       <div v-for="field in igpFields" :key="field" class="fr-col-12 fr-col-md-6">
@@ -183,7 +180,7 @@ const rupImage = `${logosFolder}/rup.png`
       </div>
     </div>
   </div>
-  <div class="fr-mb-6w">
+  <div class="fr-mb-9w">
     <TunnelTeledeclarationGroupTitle title="STG, par famille de produits" :logo="stgImage" logo-alt="Label STG" />
     <div class="fr-grid-row fr-grid-row--gutters">
       <div v-for="field in stgFields" :key="field" class="fr-col-12 fr-col-md-6">
@@ -191,7 +188,7 @@ const rupImage = `${logosFolder}/rup.png`
       </div>
     </div>
   </div>
-  <div class="fr-mb-6w">
+  <div class="fr-mb-9w">
     <TunnelTeledeclarationGroupTitle
       title="Certification environnementale de niveau 2 ou 3 (Haute Valeur Environnementale - HVE), par famille de produits"
       badge="Nouveauté loi UPSA"
@@ -199,31 +196,25 @@ const rupImage = `${logosFolder}/rup.png`
       logo-alt="Label Haute Valeur Environnementale"
       :documentation="documentation.hveCertificationEnvironnementale"
     />
-    <p>
-      En raison de l'intégration de l'HVE dans l'objectif de 30% SIQO/HVE/« fermier », la certification environnementale de niveau 2 (CE2) et le HVE seront deux catégories EGalim distinctes à partir de la télédéclaration 2028. En ce sens, nous vous invitons à initier un suivi séparé des produits CE2 et HVE dès le 1er janvier 2027.
-    </p>
     <div class="fr-grid-row fr-grid-row--gutters">
       <div v-for="field in hveFields" :key="field" class="fr-col-12 fr-col-md-6">
         <TunnelTeledeclarationField :name="field" />
       </div>
     </div>
   </div>
-  <div class="fr-mb-6w">
+  <div class="fr-mb-9w">
     <TunnelTeledeclarationGroupTitle
       title="Ecolabel pêche durable, 7°bis ou 7°ter"
       badge="Nouveauté loi UPSA"
       :documentation="documentation.pecheDurable"
     />
-    <p>
-      Intégration dans cette catégorie EGalim des produits issus de la pêche (7°bis) ou aquacoles (7°ter) conformes aux exigences de la réglementation européenne et issus d’une démarche collective définie par un cahier des charges garantissant l’origine, la traçabilité et la fraîcheur des produits.
-    </p>
     <div class="fr-grid-row fr-grid-row--gutters">
       <div v-for="field in pecheDurableFields" :key="field" class="fr-col-12 fr-col-md-6">
         <TunnelTeledeclarationField :name="field" />
       </div>
     </div>
   </div>
-  <div class="fr-mb-6w">
+  <div class="fr-mb-9w">
     <TunnelTeledeclarationGroupTitle title="RUP, par famille de produits" :logo="rupImage" logo-alt="Logo Région ultrapériphérique" />
     <div class="fr-grid-row fr-grid-row--gutters">
       <div v-for="field in rupFields" :key="field" class="fr-col-12 fr-col-md-6">
@@ -231,36 +222,30 @@ const rupImage = `${logosFolder}/rup.png`
       </div>
     </div>
   </div>
-  <div class="fr-mb-6w">
+  <div class="fr-mb-9w">
     <TunnelTeledeclarationGroupTitle
       title="Commerce équitable non bio, par famille de produits"
       :documentation="documentation.commerceEquitable"
     />
-    <p>
-      Renseignez ici uniquement les achats en produits issus du commerce équitable non bio. Les achats en produits bio équitables sont à renseigner dans les champs « Bio » (obligatoire) ET « Bio issu du commerce équitable » (facultatif, en fonction de vos possibilités de suivi).
-    </p>
     <div class="fr-grid-row fr-grid-row--gutters">
       <div v-for="field in commerceEquitableFields" :key="field" class="fr-col-12 fr-col-md-6">
         <TunnelTeledeclarationField :name="field" />
       </div>
     </div>
   </div>
-  <div class="fr-mb-6w">
+  <div class="fr-mb-9w">
     <TunnelTeledeclarationGroupTitle
       title="Produits « fermiers », 3°quater ou 4°bis, par famille de produits"
       badge="Nouveauté loi UPSA"
       :documentation="documentation.fermier"
     />
-    <p>
-      Les produits répondants aux alinéas 3°quater ou 4°bis de l'article L.230-5-1. du CRPM sont intégrés de manière transitoire à la catégorie « fermier ». En raison de l'intégration des produits « fermiers » dans l'objectif de 30% SIQO/HVE/« fermier », cette catégorie sera divisée en trois catégories distinctes à partir de la télédéclaration 2028. En ce sens, nous vous invitons à réaliser un suivi séparé des produits « fermiers », 3°quater et 4°bis dès le 1er janvier 2027.
-    </p>
     <div class="fr-grid-row fr-grid-row--gutters">
       <div v-for="field in fermierFields" :key="field" class="fr-col-12 fr-col-md-6">
         <TunnelTeledeclarationField :name="field" />
       </div>
     </div>
   </div>
-  <div class="fr-mb-6w">
+  <div class="fr-mb-9w">
     <TunnelTeledeclarationGroupTitle
       title="Produits sélectionnés sur la base de critères d’externalités environnementales"
       :documentation="documentation.externalites"
@@ -271,7 +256,7 @@ const rupImage = `${logosFolder}/rup.png`
       </div>
     </div>
   </div>
-  <div class="fr-mb-6w">
+  <div class="fr-mb-9w">
     <TunnelTeledeclarationGroupTitle
       title="Produits sélectionnés sur la base de critères de performance environnementale et d’approvisionnements directs"
       :documentation="documentation.performance"

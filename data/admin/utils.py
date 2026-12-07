@@ -1,4 +1,5 @@
 import json
+import re
 
 from django.contrib import admin
 from django.utils.html import format_html
@@ -13,6 +14,35 @@ class ReadOnlyAdminMixin:
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+
+class CanteenSearchMixin:
+    """
+    Search on the canteen(s) of the object: ID, name (ignoring accents), SIRET & SIREN (from the beginning of the number)
+    - canteen_search_prefixes: path(s) to the canteen ("" for the Canteen admin, "canteen__" by default)
+    - the other search_fields of the admin are kept
+    A SIRET / SIREN typed with spaces (e.g. "123 456 789 00012") is also found:
+    Django splits the search term on spaces, and each part must match a field: the spaces are removed beforehand
+    """
+
+    canteen_search_prefixes = ("canteen__",)
+    CANTEEN_SEARCH_LOOKUPS = (
+        "id__exact",
+        "name__unaccent__icontains",
+        "siret__istartswith",
+        "siren_unite_legale__istartswith",
+    )
+
+    def get_search_fields(self, request):
+        canteen_search_fields = tuple(
+            f"{prefix}{lookup}" for prefix in self.canteen_search_prefixes for lookup in self.CANTEEN_SEARCH_LOOKUPS
+        )
+        return canteen_search_fields + tuple(super().get_search_fields(request))
+
+    def get_search_results(self, request, queryset, search_term):
+        if re.fullmatch(r"[\d\s]+", search_term or ""):
+            search_term = re.sub(r"\s", "", search_term)
+        return super().get_search_results(request, queryset, search_term)
 
 
 class ArrayFieldListFilter(admin.SimpleListFilter):

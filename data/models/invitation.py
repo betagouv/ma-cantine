@@ -130,16 +130,35 @@ class Invitation(models.Model):
     def accept(self, user):
         """
         - re-run the validations on fresh data (the canteens may have changed since the invitation was sent)
+        - extra validations specific to the accept action (see validate_invitation_accept)
         - ADD_SATELLITE: link the invited canteen to the groupe
             - skip_validations=True: like CanteenGroupeSatelliteLinkView (the satellite data may be incomplete)
             - the groupe change validation is always run (see Canteen.save)
+            - lock the invited canteen first: it can have pending invitations from several groupes,
+              only one can be accepted (locked before the invitation, to avoid deadlocks with the other
+              pending invitations declined below)
+            - decline the other pending invitations of the invited canteen
         """
         with transaction.atomic():
+            if self.category == Invitation.Category.ADD_SATELLITE and self.invited_canteen_id:
+                Canteen.all_objects.select_for_update().get(pk=self.invited_canteen_id)
             invitation = self._get_pending_invitation_for_update()
             invitation.full_clean()
+            accept_errors = invitation_validators.validate_invitation_accept(invitation)
+            if accept_errors:
+                raise ValidationError(accept_errors)
             if invitation.category == Invitation.Category.ADD_SATELLITE:
                 invitation.invited_canteen.groupe = invitation.creation_canteen
                 invitation.invited_canteen.save(skip_validations=True)
+                # update() only on the invitations still pending (re-checked after waiting for their lock)
+                now = timezone.now()
+                Invitation.objects.filter(
+                    category=Invitation.Category.ADD_SATELLITE,
+                    status=Invitation.Status.SENT,
+                    invited_canteen_id=invitation.invited_canteen_id,
+                ).exclude(pk=invitation.pk).update(
+                    status=Invitation.Status.DECLINED, answer_user=user, answer_date=now, modification_date=now
+                )
             self._answer(invitation, Invitation.Status.ACCEPTED, user)
 
     def decline(self, user):

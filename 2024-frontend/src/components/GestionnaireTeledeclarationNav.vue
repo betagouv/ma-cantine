@@ -27,20 +27,23 @@ const currentYear = window.TELEDECLARATION_YEAR
 const isInTeledeclaration = computed(() => currentCampaignInformations.value.inTeledeclaration || false)
 const isInCorrection = computed(() => currentCampaignInformations.value.inCorrection || false)
 
+/* Teledeclaration */
+const teledeclarationStore = useStoreTeledeclaration()
+const { isTeledeclared, diagnosticRecap } = storeToRefs(teledeclarationStore)
+
 /* Canteen */
 const tdYear = window.TELEDECLARATION_YEAR
 const isGroupe = computed(() => props.canteen?.isGroupe)
 const allCanteens = computedAsync(async () => await canteensService.fetchCanteensActions(tdYear), [])
 const currentCanteenAction = computed(() => {
+  if (teledeclarationStore.canteenAction) return teledeclarationStore.canteenAction
   if (!allCanteens.value) return null
   const canteen = allCanteens.value.find((canteen) => canteen.id === props.canteen.id)
   return canteen?.action || null
 })
 
-/* Macaron status */
-const teledeclarationStore = useStoreTeledeclaration()
-const { diagnoticCheck, isTeledeclared, diagnosticRecap } = storeToRefs(teledeclarationStore)
-const macaronsStatus = computed(() => diagnosticsMacaron.getMacaronsStatus(isTeledeclared.value, diagnoticCheck.value, diagnosticRecap.value))
+/* Macarons */
+const macaronVolets = computed(() => diagnosticsMacaron.getMacaronVolets(isTeledeclared.value, diagnosticRecap.value))
 const macaronGrey = diagnosticsMacaron.getColor("grey")
 </script>
 <template>
@@ -54,12 +57,12 @@ const macaronGrey = diagnosticsMacaron.getColor("grey")
             <div class="gestionnaire-teledeclaration-nav__indicator ma-cantine--width-100">
               <IconLink bottom="50%" class="gestionnaire-teledeclaration-nav__link" />
               <div class="gestionnaire-teledeclaration-nav__macarons fr-py-1v fr-px-1w">
-                <IconMacaronApprovisionnement :status="macaronsStatus.approvisionnement" />
+                <IconMacaronApprovisionnement :is-disabled="!macaronVolets.approvisionnement" />
                 <AppSeparator orientation="vertical" class="fr-my-0-5v" />
-                <IconMacaronInformation :status="macaronsStatus.information" />
-                <IconMacaronGaspillage :status="macaronsStatus.gaspillage" />
-                <IconMacaronDiversification :status="macaronsStatus.diversification" />
-                <IconMacaronPlastique :status="macaronsStatus.plastique" />
+                <IconMacaronInformation :is-disabled="!macaronVolets.information" />
+                <IconMacaronGaspillage :is-disabled="!macaronVolets.gaspillage" />
+                <IconMacaronDiversification :is-disabled="!macaronVolets.diversification" />
+                <IconMacaronPlastique :is-disabled="!macaronVolets.plastique" />
               </div>
             </div>
           </router-link>

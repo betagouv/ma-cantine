@@ -6,15 +6,23 @@ import { useStoreCanteen } from "@/stores/canteen.js"
 import { useStoreTeledeclaration } from "@/stores/teledeclaration.js"
 import { useRootStore } from "@/stores/root.js"
 import diagnosticService from "@/services/diagnostics.js"
+import diagnosticsMacaron from "@/services/diagnosticsMacaron.js"
 import documentation from "@/data/documentation.json"
 import GestionnaireSidebarTitle from "@/components/GestionnaireSidebarTitle.vue"
+import AppDropdownMenu from "@/components/AppDropdownMenu.vue"
 import AppHelpCard from "@/components/AppHelpCard.vue"
 import DiagnosticSatellitesLinked from "@/components/DiagnosticSatellitesLinked.vue"
 import DiagnosticPurchasesLinked from "@/components/DiagnosticPurchasesLinked.vue"
-import DiagnosticSummary from "@/components/DiagnosticSummary.vue"
+import DiagnosticSummaryAccordions from "@/components/DiagnosticSummaryAccordions.vue"
 import DiagnosticPdf from "@/components/DiagnosticPdf.vue"
 import DiagnosticModalCancel from "@/components/DiagnosticModalCancel.vue"
+import DiagnosticModalEditApprovisionnements from "@/components/DiagnosticModalEditApprovisionnements.vue"
 import AppDeleteCard from "@/components/AppDeleteCard.vue"
+import IconMacaronApprovisionnement from "@/components/IconMacaronApprovisionnement.vue"
+import IconMacaronInformation from "@/components/IconMacaronInformation.vue"
+import IconMacaronGaspillage from "@/components/IconMacaronGaspillage.vue"
+import IconMacaronDiversification from "@/components/IconMacaronDiversification.vue"
+import IconMacaronPlastique from "@/components/IconMacaronPlastique.vue"
 
 const rootStore = useRootStore()
 const canteenStore = useStoreCanteen()
@@ -63,6 +71,66 @@ const createDiagnostic = () => {
 const goToTunnel = (pageName) => router.push({ name: pageName })
 const showError = (message) => rootStore.notifyServerError(message)
 
+/* Volets */
+const volets = computed(() => {
+  const macaronVolets = diagnosticsMacaron.getMacaronVolets(isTeledeclared.value, diagnosticRecap.value)
+  return [
+    {
+      key: "approvisionnement",
+      isAppro: true,
+      title: "Approvisionnements",
+      macaron: IconMacaronApprovisionnement,
+      hasMacaron: macaronVolets.approvisionnement,
+      hasErrors: teledeclarationStore.hasVoletErrors("approvisionnement"),
+      isFilled: teledeclarationStore.isVoletFilled("approvisionnement"),
+      page: { name: "GestionnaireTunnelApproRecapitulatif" }
+    },
+    {
+      key: "information",
+      title: "Information des convives",
+      macaron: IconMacaronInformation,
+      hasMacaron: macaronVolets.information,
+      hasErrors: teledeclarationStore.hasVoletErrors("information"),
+      isFilled: teledeclarationStore.isVoletFilled("information"),
+      page: { name: "GestionnaireTunnelConvives" }
+    },
+    {
+      key: "gaspillage",
+      title: "Lutte contre le gaspillage alimentaire",
+      macaron: IconMacaronGaspillage,
+      hasMacaron: macaronVolets.gaspillage,
+      hasErrors: teledeclarationStore.hasVoletErrors("gaspillage"),
+      isFilled: teledeclarationStore.isVoletFilled("gaspillage"),
+      page: { name: "GestionnaireTunnelGaspillage" }
+    },
+    {
+      key: "diversification",
+      title: "Diversification des sources de protéines et menus végétariens",
+      macaron: IconMacaronDiversification,
+      hasMacaron: macaronVolets.diversification,
+      hasErrors: teledeclarationStore.hasVoletErrors("diversification"),
+      isFilled: teledeclarationStore.isVoletFilled("diversification"),
+      page: { name: "GestionnaireTunnelVegetarien" }
+    },
+    {
+      key: "plastique",
+      title: "Substitution du plastique",
+      macaron: IconMacaronPlastique,
+      hasMacaron: macaronVolets.plastique,
+      hasErrors: teledeclarationStore.hasVoletErrors("plastique"),
+      isFilled: teledeclarationStore.isVoletFilled("plastique"),
+      page: { name: "GestionnaireTunnelPlastique" }
+    }
+  ]
+})
+
+/* Edit */
+const showEditApproModal = ref(false)
+const editLinks = [
+  { label: "Modifier mes approvisionnements", emitEvent: "editAppro" },
+  { label: "Modifier mes volets thématiques", to: { name: "GestionnaireTunnelConvives" } },
+]
+
 /* Cancel teledeclaration */
 const showCancelModal = ref(false)
 </script>
@@ -76,7 +144,13 @@ const showCancelModal = ref(false)
       :label="buttonTop.label"
       :icon="buttonTop.icon"
     />
-    <DiagnosticPdf v-if="isTeledeclared && diagnosticRecap" :diagnostic="diagnosticRecap" :canteen-id="canteenInformations.id" />
+    <AppDropdownMenu
+      v-if="isTeledeclared"
+      label="Modifier ma télédéclaration"
+      icon="fr-icon-edit-line"
+      :links="editLinks"
+      @click="showEditApproModal = true"
+    />
   </GestionnaireSidebarTitle>
 
   <div class="fr-mb-5w fr-grid-row fr-grid-row--gutters fr-grid-row--top">
@@ -101,8 +175,11 @@ const showCancelModal = ref(false)
         </p>
       </div>
     </div>
-    <div v-if="!isTeledeclared" class="fr-col-12 fr-col-md-5">
-      <AppHelpCard title="Documents utiles pour vous aider à faire votre télédéclaration">
+    <div class="fr-col-12 fr-col-md-5">
+      <AppHelpCard v-if="isTeledeclared && diagnosticRecap" title="Les documents essentiels" icon="fr-icon-information-fill">
+        <DiagnosticPdf :diagnostic="diagnosticRecap" :canteen-id="canteenInformations.id" />
+      </AppHelpCard>
+      <AppHelpCard v-else-if="!isTeledeclared" title="Documents utiles pour vous aider à faire votre télédéclaration">
         <ul class="ma-cantine--unstyled-list fr-mb-0">
           <li class="fr-mb-1w">
             <a :href="documentation.teledeclarationMatrice" target="_blank">La matrice de télédéclaration</a>
@@ -120,7 +197,14 @@ const showCancelModal = ref(false)
       </AppHelpCard>
     </div>
   </div>
-  <DiagnosticSummary v-if="hasDiagnostic" class="fr-mb-5w" />
+  <div v-if="hasDiagnostic" class="fr-mb-5w">
+    <h3 class="fr-h5 fr-mb-4w">Ma télédéclaration EGalim</h3>
+    <DiagnosticSummaryAccordions
+      :volets="volets"
+      :is-teledeclared="isTeledeclared"
+      :diagnostic-recap="diagnosticRecap"
+    />
+  </div>
   <div v-else>
     <h3 class="fr-h5 fr-mb-4w">Avant de débuter :</h3>
     <DiagnosticSatellitesLinked class="fr-mt-4w" :canteen-informations="canteenInformations" />
@@ -128,6 +212,7 @@ const showCancelModal = ref(false)
   </div>
   <AppDeleteCard
     v-if="isTeledeclared"
+    id="annuler-teledeclaration"
     title="Annuler la télédéclaration"
     button-label="Annuler ma télédéclaration"
     @click="showCancelModal = true"
@@ -136,5 +221,6 @@ const showCancelModal = ref(false)
       En annulant votre télédéclaration, vos données resteront saisies<span v-if="!canteenInformations.isGroupe"> et toujours visibles sur la page trouver une cantine votre page publique</span>.
     </p>
   </AppDeleteCard>
+  <DiagnosticModalEditApprovisionnements :opened="showEditApproModal" @close="showEditApproModal = false" />
   <DiagnosticModalCancel :opened="showCancelModal" @close="showCancelModal = false" />
 </template>

@@ -41,7 +41,7 @@ Plus d'infos dans [common/api/decoupage_administratif.py](../common/api/decoupag
 
 Elle nous permet de récupérer l'ensemble des PAT (Projets Alimentaires Territoriaux).
 
-Plus d'infos dans [common/api/datagouv.py](../common/api/datagouv.py).
+Plus d'infos dans [common/api/datagouv/pat.py](../common/api/datagouv/pat.py).
 
 ### Autres
 
@@ -80,6 +80,8 @@ Côté backend, les départements & régions sont stockés en dur ([data/models/
 
 Lancer la commande `python manage.py canteen_update_geo_data_using_city_insee_code` ("apply") : elle remplit les champs vides des cantines ayant un `city_insee_code`, sans écraser les valeurs existantes.
 
+Pour les cantines avec SIRET mais sans `city_insee_code` (ex : erreur de l'API Recherche Entreprises à la création, jamais relancée) : `python manage.py canteen_update_geolocation_data_using_siret --only-missing-city-insee-code --apply` (1 appel API par cantine, à relancer en cas d'erreurs API). Le `city_insee_code` est rempli, puis le signal `post_save` complète les autres champs.
+
 ### Comment remplir le champ `recherche_entreprises_data` ?
 
 Lancer la commande `python manage.py canteen_update_recherche_entreprises_data_using_siret_or_siren` ("apply") : 1 appel API par Siret (ou Siren pour les cantines sans Siret) distinct.
@@ -96,7 +98,7 @@ voir [common/api/decoupage_administratif.py](../common/api/decoupage_administrat
 
 * Backend : rien à faire, l'API Découpage Administratif est appelée en direct (cache de 7 jours)
 * Frontend : regénérer les fichiers JSON avec `python manage.py generate_geo_data_to_json --scope <scope>`, puis les copier dans `2024-frontend/src/data/` :
-  * `--scope city` : `city.json` → `communes.json`
+  * `--scope city` : `city.json` → `communes.json` (code, département, nom & codes postaux)
   * `--scope epci` : `epci.json` → `epcis.json`
   * `--scope department` : `department.json` → `departements.json`
   * `--scope region` : `region.json` → `regions.json`
@@ -110,7 +112,7 @@ Limites connues (pas d'outil pour l'instant) :
 
 ### Comment gérer la MAJ des PAT ?
 
-Le jeu de données est mis à jour 2 fois par an. Voir [common/api/datagouv.py](../common/api/datagouv.py)
+Le jeu de données est mis à jour 2 fois par an. Voir [common/api/datagouv/pat.py](../common/api/datagouv/pat.py)
 
 * mettre à jour le fichier source : `PAT_DATAGOUV_DATE`, `PAT_DATAGOUV_RESOURCE_ID` & `PAT_DATAGOUV_CSV_URL` (prendre le CSV ISO-8859-1)
 * frontend : regénérer `2024-frontend/src/data/pats.json` avec `python manage.py generate_geo_data_to_json --scope pat` (`pat.json` → `pats.json`)

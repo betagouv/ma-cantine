@@ -14,7 +14,7 @@ const canteenRoutes = {
   path: "",
   component: LayoutSidebarCanteen,
   meta: {
-    storesRequired: ["canteen", "purchaseSummary", "teledeclaration", "campaignDates"],
+    storesRequired: ["canteen", "purchaseSummary", "teledeclaration", "campaignDates", "invitations"],
   },
   children: [
     {
@@ -30,6 +30,7 @@ const canteenRoutes = {
       path: "cantines-groupe",
       name: "GestionnaireCantineGroupe",
       component: GestionnaireCantineGroupe,
+      props: (route) => ({ tab: route.query.tab }),
       meta: {
         title: "Cantines du groupe",
         breadcrumbs: [

@@ -58,9 +58,9 @@ class MaCanteenUserAdmin(UserAdmin):
         HasTOTPDeviceFilter,
     )
     search_fields = (
-        "id",
-        "first_name",
-        "last_name",
+        "id__exact",
+        "first_name__unaccent__icontains",
+        "last_name__unaccent__icontains",
         "email",
     )
     search_help_text = "La recherche est faite sur les champs : ID, prénom, nom, email."

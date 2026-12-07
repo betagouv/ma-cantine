@@ -1,5 +1,6 @@
 from django.contrib import admin
 
+from data.admin.utils import CanteenSearchMixin
 from data.models import ReservationExpe
 
 
@@ -37,13 +38,14 @@ class ReservationExpeParticipantFilter(admin.SimpleListFilter):
 
 
 @admin.register(ReservationExpe)
-class ReservationExpeAdmin(admin.ModelAdmin):
+class ReservationExpeAdmin(CanteenSearchMixin, admin.ModelAdmin):
     list_display = (
         "canteen_name",
         "creation_date",
         "has_reservation_system",
     )
     list_filter = (ReservationExpeParticipantFilter,)
+    search_help_text = "La recherche est faite sur les champs : cantine (ID, nom, siret, siren de l'unité légale)"
 
     fieldsets = (
         (

@@ -3,10 +3,24 @@ from django.test import TestCase
 from django.utils import timezone
 from freezegun import freeze_time
 
-from common.tests.utils import date_in_campaign
+from common.tests.utils import date_after_campaign, date_in_campaign
 
 from data.factories import CanteenFactory, DiagnosticFactory, InvitationFactory, UserFactory
 from data.models import Canteen, Invitation
+
+
+def teledeclare_groupe(canteen_groupe, year):
+    # a groupe needs a manager & at least 1 satellite to teledeclare
+    groupe_manager = UserFactory()
+    canteen_groupe.managers.add(groupe_manager)
+    CanteenFactory(production_type=Canteen.ProductionType.ON_SITE_CENTRAL, groupe=canteen_groupe)
+    DiagnosticFactory(canteen=canteen_groupe, year=year, valeur_totale=100).teledeclare(applicant=groupe_manager)
+
+
+def teledeclare_canteen(canteen, year):
+    canteen_manager = UserFactory()
+    canteen.managers.add(canteen_manager)
+    DiagnosticFactory(canteen=canteen, year=year, valeur_totale=100).teledeclare(applicant=canteen_manager)
 
 
 class InvitationModelSaveTest(TestCase):
@@ -32,6 +46,22 @@ class InvitationModelSaveTest(TestCase):
                     "Le champ doit être une cantine de type 'Groupe'.",
                     context.exception.message_dict["creation_canteen"],
                 )
+
+    def test_invitation_creation_canteen_teledeclared(self):
+        with freeze_time(date_in_campaign(2024)):
+            teledeclare_groupe(self.canteen_groupe, 2024)
+            with self.assertRaises(ValidationError) as context:
+                InvitationFactory(creation_canteen=self.canteen_groupe, invited_canteen=self.canteen_satellite)
+            self.assertIn(
+                f"Le groupe « {self.canteen_groupe.name} » a déjà télédéclaré son bilan 2024",
+                context.exception.message_dict["creation_canteen"][0],
+            )
+        # after the campaign
+        with freeze_time(date_after_campaign(2024)):
+            invitation = InvitationFactory(
+                creation_canteen=self.canteen_groupe, invited_canteen=self.canteen_satellite
+            )
+            self.assertEqual(invitation.status, Invitation.Status.SENT)
 
     def test_invitation_invited_canteen_empty(self):
         with self.assertRaises(ValidationError) as context:
@@ -62,6 +92,13 @@ class InvitationModelSaveTest(TestCase):
             "Cette cantine est déjà rattachée à un groupe.", context.exception.message_dict["invited_canteen"]
         )
 
+    @freeze_time(date_in_campaign(2024))
+    def test_invitation_invited_canteen_teledeclared_can_be_invited(self):
+        # only checked when accepting the invitation (see validate_invitation_accept)
+        teledeclare_canteen(self.canteen_satellite, 2024)
+        invitation = InvitationFactory(creation_canteen=self.canteen_groupe, invited_canteen=self.canteen_satellite)
+        self.assertEqual(invitation.status, Invitation.Status.SENT)
+
     def test_invitation_invited_canteen_already_has_pending_invitation(self):
         InvitationFactory(creation_canteen=self.canteen_groupe, invited_canteen=self.canteen_satellite)
         # same groupe
@@ -71,13 +108,9 @@ class InvitationModelSaveTest(TestCase):
             "Cette cantine a déjà une invitation en attente de ce groupe.",
             context.exception.message_dict["invited_canteen"],
         )
-        # other groupe
-        with self.assertRaises(ValidationError) as context:
-            InvitationFactory(creation_canteen=self.canteen_groupe_2, invited_canteen=self.canteen_satellite)
-        self.assertIn(
-            "Cette cantine a déjà une invitation en attente d'un autre groupe.",
-            context.exception.message_dict["invited_canteen"],
-        )
+        # other groupe: allowed
+        invitation = InvitationFactory(creation_canteen=self.canteen_groupe_2, invited_canteen=self.canteen_satellite)
+        self.assertEqual(invitation.status, Invitation.Status.SENT)
 
     def test_invitation_invited_canteen_with_answered_invitations(self):
         for status in [Invitation.Status.ACCEPTED, Invitation.Status.DECLINED, Invitation.Status.CANCELLED]:
@@ -157,6 +190,26 @@ class InvitationModelAnswerTest(TestCase):
         self.canteen_satellite.refresh_from_db()
         self.assertEqual(self.canteen_satellite.groupe, self.canteen_groupe)
 
+    def test_accept_declines_other_pending_invitations(self):
+        invitation_other_groupe = InvitationFactory(
+            creation_canteen=self.canteen_groupe_2, invited_canteen=self.canteen_satellite
+        )
+        invitation_other_canteen = InvitationFactory(creation_canteen=self.canteen_groupe_2)
+        self.invitation.accept(self.user)
+        self.assertEqual(self.invitation.status, Invitation.Status.ACCEPTED)
+        invitation_other_groupe.refresh_from_db()
+        self.assertEqual(invitation_other_groupe.status, Invitation.Status.DECLINED)
+        self.assertEqual(invitation_other_groupe.answer_user, self.user)
+        self.assertIsNotNone(invitation_other_groupe.answer_date)
+        invitation_other_canteen.refresh_from_db()
+        self.assertEqual(invitation_other_canteen.status, Invitation.Status.SENT)
+        # the declined invitation cannot be accepted anymore
+        with self.assertRaises(ValidationError) as context:
+            invitation_other_groupe.accept(self.user)
+        self.assertIn("L'invitation n'est plus en attente.", context.exception.message_dict["status"])
+        self.canteen_satellite.refresh_from_db()
+        self.assertEqual(self.canteen_satellite.groupe, self.canteen_groupe)
+
     def test_cannot_accept_if_not_pending(self):
         with self.assertRaises(ValidationError) as context:
             self.invitation_declined.accept(self.user)
@@ -206,17 +259,49 @@ class InvitationModelAnswerTest(TestCase):
 
     @freeze_time(date_in_campaign(2024))
     def test_cannot_accept_during_teledeclaration_if_groupe_has_diagnostic_teledeclared(self):
-        # a groupe needs a manager & at least 1 satellite to teledeclare
-        self.canteen_groupe.managers.add(self.user)
-        CanteenFactory(production_type=Canteen.ProductionType.ON_SITE_CENTRAL, groupe=self.canteen_groupe)
-        DiagnosticFactory(canteen=self.canteen_groupe, year=2024, valeur_totale=100).teledeclare(applicant=self.user)
+        teledeclare_groupe(self.canteen_groupe, 2024)
         with self.assertRaises(ValidationError) as context:
             self.invitation.accept(self.user)
-        self.assertIn("groupe", context.exception.message_dict)
+        self.assertIn(
+            f"Le groupe « {self.canteen_groupe.name} » a déjà télédéclaré son bilan 2024",
+            context.exception.message_dict["creation_canteen"][0],
+        )
         self.invitation.refresh_from_db()
         self.assertEqual(self.invitation.status, Invitation.Status.SENT)
         self.canteen_satellite.refresh_from_db()
         self.assertIsNone(self.canteen_satellite.groupe)
+
+    @freeze_time(date_in_campaign(2024))
+    def test_cannot_accept_during_teledeclaration_if_canteen_has_diagnostic_teledeclared(self):
+        # the canteen teledeclared after receiving the invitation
+        teledeclare_canteen(self.canteen_satellite, 2024)
+        with self.assertRaises(ValidationError) as context:
+            self.invitation.accept(self.user)
+        self.assertIn(
+            f"La cantine « {self.canteen_satellite.name} » a déjà télédéclaré son bilan 2024",
+            context.exception.message_dict["invited_canteen"][0],
+        )
+        self.invitation.refresh_from_db()
+        self.assertEqual(self.invitation.status, Invitation.Status.SENT)
+        self.canteen_satellite.refresh_from_db()
+        self.assertIsNone(self.canteen_satellite.groupe)
+
+    @freeze_time(date_in_campaign(2024))
+    def test_accept_during_teledeclaration_if_canteen_has_diagnostic_not_teledeclared(self):
+        DiagnosticFactory(canteen=self.canteen_satellite, year=2024, valeur_totale=100)
+        self.invitation.accept(self.user)
+        self.assertEqual(self.invitation.status, Invitation.Status.ACCEPTED)
+        self.canteen_satellite.refresh_from_db()
+        self.assertEqual(self.canteen_satellite.groupe, self.canteen_groupe)
+
+    def test_accept_after_teledeclaration_if_canteen_has_diagnostic_teledeclared(self):
+        with freeze_time(date_in_campaign(2024)):
+            teledeclare_canteen(self.canteen_satellite, 2024)
+        with freeze_time(date_after_campaign(2024)):
+            self.invitation.accept(self.user)
+        self.assertEqual(self.invitation.status, Invitation.Status.ACCEPTED)
+        self.canteen_satellite.refresh_from_db()
+        self.assertEqual(self.canteen_satellite.groupe, self.canteen_groupe)
 
 
 class InvitationQuerySetTest(TestCase):

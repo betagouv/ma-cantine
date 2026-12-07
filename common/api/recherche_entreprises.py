@@ -12,6 +12,11 @@ logger = logging.getLogger(__name__)
 RECHERCHE_ENTREPRISES_API_URL = "https://recherche-entreprises.api.gouv.fr/search"
 DEFAULT_PARAMS = "etat_administratif=A&page=1&per_page=1&mtm_campaign=ma-cantine"
 
+# fetch_geo_data_from_siret: response status (see get_siret_fields_from_response)
+SIRET_RESPONSE_STATUS_FOUND = "found"
+SIRET_RESPONSE_STATUS_UNKNOWN = "unknown"
+SIRET_RESPONSE_STATUS_API_ERROR = "api_error"
+
 # Canteen.recherche_entreprises_data: subset of the API response (add fields as the need comes)
 RECHERCHE_ENTREPRISES_DATA_STATUS_OK = "ok"
 RECHERCHE_ENTREPRISES_DATA_STATUS_NOT_FOUND = "not_found"
@@ -174,6 +179,24 @@ def fetch_geo_data_from_siret(siret):
     except Exception as e:
         logger.error(f"Api Recherche Entreprises: Unexpected exception\n{e}")
     return response
+
+
+def get_siret_fields_from_response(response):
+    """
+    Interpret the response of fetch_geo_data_from_siret (or a similar dict, e.g. from a cache CSV)
+    Output: (status, siret_fields), siret_fields being the Canteen siret_* fields to set
+    - "unknown" (empty response): the SIRET is probably unknown (or closed, or invalid)
+    - "api_error" (response without city_insee_code: HTTP error, rate limit, timeout...): nothing to set
+    - "found": the SIRET is known (city_insee_code is in the response)
+    """
+    if not response:
+        return SIRET_RESPONSE_STATUS_UNKNOWN, {"siret_inconnu": True, "siret_etat_administratif": None}
+    if not response.get("city_insee_code"):
+        return SIRET_RESPONSE_STATUS_API_ERROR, {}
+    return SIRET_RESPONSE_STATUS_FOUND, {
+        "siret_inconnu": False,
+        "siret_etat_administratif": response.get("etat_administratif"),
+    }
 
 
 def _find_matching_result(source, query, results):

@@ -1,10 +1,11 @@
 from django.contrib import admin
 
+from data.admin.utils import CanteenSearchMixin
 from data.models import ManagerInvitation
 
 
 @admin.register(ManagerInvitation)
-class ManagerInvitationAdmin(admin.ModelAdmin):
+class ManagerInvitationAdmin(CanteenSearchMixin, admin.ModelAdmin):
     list_display = (
         "creation_date",
         "email",
@@ -12,11 +13,9 @@ class ManagerInvitationAdmin(admin.ModelAdmin):
         "siret",
     )
     list_filter = ("creation_date",)
-    search_fields = (
-        "email",
-        "canteen__name",
-        "canteen__siret",
-        "canteen__siren_unite_legale",
+    search_fields = ("email",)
+    search_help_text = (
+        "La recherche est faite sur les champs : email, cantine (ID, nom, siret, siren de l'unité légale)"
     )
 
     def siret(self, obj):

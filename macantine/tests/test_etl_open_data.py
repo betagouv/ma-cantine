@@ -9,9 +9,9 @@ from django.core.files.storage import default_storage
 from django.test import TestCase
 from freezegun import freeze_time
 
-from common.api.datagouv import mock_get_pat_csv, mock_get_pat_dataset_resource
+from common.api.datagouv.pat import mock_get_pat_csv, mock_get_pat_dataset_resource
 from common.api.decoupage_administratif import mock_fetch_communes, mock_fetch_epcis
-from common.api.datagouv import update_dataset_resources
+from common.api.datagouv.client import update_dataset_resources
 from common.api.validata import VALIDATA_PROD_API_URL, mock_post_validate_file_against_schema
 from common.tests.utils import date_in_campaign
 from data.models import Canteen, Diagnostic
