@@ -2,6 +2,7 @@ import logging
 from collections import Counter
 
 from django.core.management.base import CommandError
+from simple_history.utils import bulk_update_with_history
 
 from common.api.datagouv.pat import PAT_DATAGOUV_DATE, map_pat_list_to_communes_insee_code
 from common.api.decoupage_administratif import map_communes_infos, map_epcis_code_name
@@ -18,6 +19,7 @@ COMMAND_NAME = "canteen_update_geo_data_using_city_insee_code"
 GEO_FIELDS_FROM_CITY_INSEE_CODE = [field for field in Canteen.GEO_FIELDS if field != "city_insee_code"]
 # for now, only the PAT fields can be overwritten (see the possible v2 below)
 GEO_FIELDS_OVERWRITABLE = Canteen.GEO_PAT_FIELDS
+BATCH_SIZE = 500
 
 
 class Command(MaCantineBaseCommand):
@@ -29,7 +31,10 @@ class Command(MaCantineBaseCommand):
     - --overwrite --fields ...: update these fields to match the current dataset (replace or clear the existing
       values). Only for the PAT fields for now (e.g. after a PAT dataset update, see docs/geo.md)
     - loops over all the canteens with a city_insee_code (including deleted ones), and only saves the updated ones
-    - saves with update_fields (only the updated geo fields): modification_date is not updated
+    - saves in batches with bulk_update_with_history (only the updated geo fields): much faster than 1 save() per canteen
+        - the history is kept (with the change_reason), modification_date is not updated
+        - Canteen.save() & the post_save signals are skipped: fine here, as none of their logic depends on these geo fields
+          (and the city_insee_code is never changed)
 
     Possible v2 (e.g. yearly refresh of the communes & EPCI, or when adding new geo fields, such as PNR or SCOT):
     - --overwrite for the other fields that fully come from a dataset (epci, department, region, *_lib...),
@@ -99,6 +104,8 @@ class Command(MaCantineBaseCommand):
 
         canteen_updated_count = 0
         field_updated_counter = Counter()
+        canteen_batch = []
+        canteen_batch_fields = set()
 
         for canteen in canteen_qs.iterator():
             if overwrite:
@@ -113,9 +120,29 @@ class Command(MaCantineBaseCommand):
                 canteen_updated_count += 1
                 field_updated_counter.update(updated_fields)
                 if apply:
-                    canteen._change_reason = change_reason
-                    canteen.save(skip_validations=True, update_fields=updated_fields)
+                    canteen_batch.append(canteen)
+                    canteen_batch_fields.update(updated_fields)
+                    if len(canteen_batch) >= BATCH_SIZE:
+                        self.save_batch(canteen_batch, canteen_batch_fields, change_reason)
+                        canteen_batch, canteen_batch_fields = [], set()
+
+        if canteen_batch:
+            self.save_batch(canteen_batch, canteen_batch_fields, change_reason)
 
         logger.info(f"Canteens {'updated' if apply else 'to update'}: {canteen_updated_count}")
         for field_name, count in sorted(field_updated_counter.items()):
             logger.info(f"- {field_name}: {count}")
+
+    def save_batch(self, canteen_batch, canteen_batch_fields, change_reason):
+        """
+        Save a batch of canteens (only the updated geo fields), with their history
+        - fields: all the fields updated in the batch (a canteen may not have updated all of them: same value rewritten)
+        - manager: all_objects, to also update the deleted canteens (the default manager excludes them)
+        """
+        bulk_update_with_history(
+            canteen_batch,
+            Canteen,
+            fields=sorted(canteen_batch_fields),
+            default_change_reason=change_reason,
+            manager=Canteen.all_objects,
+        )

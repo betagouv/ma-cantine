@@ -1,8 +1,12 @@
+from unittest import mock as unittest_mock
+
 import requests_mock
 from django.core.cache import cache
 from django.core.management import call_command
 from django.core.management.base import CommandError
+from django.db import connection
 from django.test import TestCase
+from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
 from common.api.datagouv.pat import mock_get_pat_csv, mock_get_pat_dataset_resource
@@ -74,6 +78,7 @@ class CanteenUpdateGeoDataUsingCityInseeCodeCommandTest(TestCase):
         # saved with update_fields
         self.assertEqual(canteen.modification_date, modification_date)
         self.assertEqual(canteen.history.count(), 1)
+        self.assertEqual(canteen.history.first().history_type, "~")
         self.assertIn(COMMAND_NAME, canteen.history.first().history_change_reason)
 
     def test_canteen_existing_geo_data_not_overwritten(self, mock):
@@ -125,6 +130,36 @@ class CanteenUpdateGeoDataUsingCityInseeCodeCommandTest(TestCase):
 
         canteen.refresh_from_db()
         self.assertEqual(canteen.department, "34")
+
+    def test_canteens_saved_in_batches(self, mock):
+        # the number of queries doesn't depend on the number of updated canteens (bulk_update_with_history)
+        self.mock_apis(mock)
+        call_command(COMMAND_NAME, apply=True)  # warm the cache
+
+        CanteenFactory(city_insee_code="34172", **GEO_FIELDS_EMPTY)
+        with CaptureQueriesContext(connection) as context_1_canteen:
+            call_command(COMMAND_NAME, apply=True)
+
+        canteens = CanteenFactory.create_batch(3, city_insee_code="34172", **GEO_FIELDS_EMPTY)
+        with CaptureQueriesContext(connection) as context_3_canteens:
+            call_command(COMMAND_NAME, apply=True)
+
+        self.assertEqual(len(context_1_canteen.captured_queries), len(context_3_canteens.captured_queries))
+        for canteen in canteens:
+            canteen.refresh_from_db()
+            self.assertEqual(canteen.department, "34")
+
+    @unittest_mock.patch("macantine.management.commands.canteen_update_geo_data_using_city_insee_code.BATCH_SIZE", 2)
+    def test_canteens_saved_in_multiple_batches(self, mock):
+        self.mock_apis(mock)
+        canteens = CanteenFactory.create_batch(3, city_insee_code="34172", **GEO_FIELDS_EMPTY)
+
+        call_command(COMMAND_NAME, apply=True)
+
+        for canteen in canteens:
+            canteen.refresh_from_db()
+            self.assertEqual(canteen.department, "34")
+            self.assertEqual(canteen.history.count(), 1)
 
     def test_dry_run(self, mock):
         self.mock_apis(mock)
