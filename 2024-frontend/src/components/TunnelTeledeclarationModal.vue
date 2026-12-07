@@ -1,10 +1,11 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
 import { useRootStore } from '@/stores/root'
 import { useStoreTeledeclaration } from '@/stores/teledeclaration'
 import { useStoreCanteen } from '@/stores/canteen'
+import invitationsService from '@/services/invitations.js'
 import AppLinkRouter from '@/components/AppLinkRouter.vue'
 
 const opened = defineModel(['opened'])
@@ -25,6 +26,19 @@ const title = computed(() => {
   const count = canteenInformations.value.satellitesCount
   const restaurants = count > 1 ? `vos ${count} restaurants` : 'votre restaurant'
   return `Plus qu’une étape pour télédéclarer ${restaurants}`
+})
+
+/* Invitations */
+const pendingInvitationsCount = ref(0)
+const updatePendingInvitationsCount = () => {
+  invitationsService.getPendingGroupInvitations(canteenInformations.value.id).then((response) => {
+    if (!Array.isArray(response)) return rootStore.notifyServerError(response)
+    pendingInvitationsCount.value = response.length
+  })
+}
+
+onMounted(() => {
+  if (isGroupe.value) updatePendingInvitationsCount()
 })
 
 /* Modale */
@@ -80,9 +94,14 @@ const displayError = (error) => {
   <DsfrModal
     :opened="opened"
     :title="title"
+    size="xl"
     @close="closeModal"
     :actions="modalActions"
   >
+    <DsfrAlert v-if="pendingInvitationsCount > 0" type="info" small class="fr-mb-3w">
+      {{ pendingInvitationsCount }} {{ pendingInvitationsCount > 1 ? 'cantines n’ont pas accepté leur invitation' : 'cantine n’a pas accepté son invitation' }} à rejoindre le groupe, en télédéclarant vos données {{ pendingInvitationsCount > 1 ? 'ces cantines ne pourront' : 'cette cantine ne pourra plus' }} accepter l'invitation.
+      <AppLinkRouter :to="{ name: 'GestionnaireCantineGroupe', query: { tab: 'cantines-invitees' } }" title="Accéder à la page des cantines invitées" />
+    </DsfrAlert>
     <p v-if="isGroupe">
       Vous allez effectuer une déclaration pour l’ensemble des cantines de votre groupe. Les cantines de votre groupe pourront ajouter des approvisionnements additionnels et compléter les volets thématiques.
     </p>

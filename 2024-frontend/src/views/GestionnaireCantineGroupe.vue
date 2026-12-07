@@ -15,6 +15,8 @@ import CanteensTableInvitations from "@/components/CanteensTableInvitations.vue"
 import CanteenModalSatelliteAdd from "@/components/CanteenModalSatelliteAdd.vue"
 import CanteenModalSatelliteRemove from "@/components/CanteenModalSatelliteRemove.vue"
 
+const props = defineProps(["tab"])
+
 /* Store */
 const route = useRoute()
 const canteenStore = useStoreCanteen()
@@ -68,11 +70,12 @@ const showModalRemoveSatellite = (satellite) => {
 }
 
 /* Tabs */
-const selectedTab = ref(0)
 const tabTitles = [
   { title: "Cantines du groupe", tabId: "tab-cantines-groupe", panelId: "panel-cantines-groupe" },
   { title: "Cantines invitées", tabId: "tab-cantines-invitees", panelId: "panel-cantines-invitees" },
 ]
+const forcedTabIndex = tabTitles.findIndex((tab) => tab.tabId === `tab-${props.tab}`)
+const selectedTab = ref(forcedTabIndex === -1 ? 0 : forcedTabIndex)
 </script>
 <template>
   <div class="gestionnaire-cantine-groupe">
