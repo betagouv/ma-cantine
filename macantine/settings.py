@@ -707,4 +707,7 @@ MAX_DAYS_HISTORICAL_RECORDS = (
 AXES_FAILURE_LIMIT = int(os.getenv("AXES_FAILURE_LIMIT", 10))
 AXES_COOLOFF_TIME = float(os.getenv("AXES_COOLOFF_TIME", 0.25))
 AXES_LOCKOUT_PARAMETERS = ["username"]
+# the login form field is named "username" (Django's AuthenticationForm), even though it holds the email
 AXES_USERNAME_FORM_FIELD = "username"
+# the login identifier is an email, matched case-insensitively by EmailBackend
+AXES_USERNAME_CALLABLE = "macantine.utils.get_axes_username"
