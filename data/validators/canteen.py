@@ -301,14 +301,14 @@ def validate_canteen_groupe_change(instance):
         return errors
 
     campaign_year = get_current_campaign_year()
-    for groupe_id, action in [(old_groupe_id, "d'en retirer"), (new_groupe_id, "d'y ajouter")]:
+    for groupe_id, action in [(old_groupe_id, "de retirer"), (new_groupe_id, "d'ajouter")]:
         if groupe_id:
             groupe = Canteen.all_objects.filter(id=groupe_id).first()
             if groupe and groupe.has_diagnostic_teledeclared_for_year(campaign_year):
                 utils_utils.add_validation_error(
                     errors,
                     field_name,
-                    f"Le groupe « {groupe.name} » a déjà télédéclaré son bilan {campaign_year} : impossible {action} une cantine pendant la campagne, sauf si sa télédéclaration est annulée (corrigée).",
+                    f"Le groupe « {groupe.name} » a déjà télédéclaré {campaign_year} il n'est pas possible {action} une cantine tant que la campagne de télédéclaration est en cours, ou il faut annuler la télédéclaration.",
                 )
     return errors
 

@@ -262,7 +262,7 @@ class CanteensUpdateImportApiGroupeTeledeclarationTest(APITestCase):
         self.assertEqual(body["count"], 0)
         self.assertEqual(len(errors), 1)
         self.assertIn(
-            f"Champ 'Groupe' : Le groupe « {self.groupe_canteen.name} » a déjà télédéclaré son bilan 2024 : impossible d'y ajouter une cantine pendant la campagne, sauf si sa télédéclaration est annulée (corrigée).",
+            f"Champ 'Groupe' : Le groupe « {self.groupe_canteen.name} » a déjà télédéclaré 2024 il n'est pas possible d'ajouter une cantine tant que la campagne de télédéclaration est en cours, ou il faut annuler la télédéclaration.",
             errors[0]["message"],
         )
         self.satellite_canteen.refresh_from_db()
