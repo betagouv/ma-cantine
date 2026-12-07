@@ -77,7 +77,7 @@ def validate_invitation_invited_canteen_field(instance):
                     utils_utils.add_validation_error(
                         errors,
                         field_name,
-                        "Cette cantine a déjà une invitation en attente de ce groupe.",
+                        "Cette cantine a déjà été invitée par le groupe.",
                     )
     except Canteen.DoesNotExist:
         # already handled by clean_fields()

@@ -234,7 +234,7 @@ class UserInvitationCreateApiTest(APITestCase):
         response = self.client.post(self.url, self.payload, format="json")
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn(
-            "Cette cantine a déjà une invitation en attente de ce groupe.",
+            "Cette cantine a déjà été invitée par le groupe.",
             response.json()["invitedCanteen"],
         )
 
