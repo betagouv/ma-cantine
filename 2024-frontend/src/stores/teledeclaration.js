@@ -395,6 +395,7 @@ const useStoreTeledeclaration = defineStore("teledeclaration", () => {
     getDisplayedErrors,
     addErrorsFromCheck,
     clearErrors,
+    clearError,
     getErrorsPage,
     getErrorsGroup,
     isFieldError,
