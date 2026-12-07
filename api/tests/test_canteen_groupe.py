@@ -310,7 +310,7 @@ class CanteenGroupeSatelliteLinkUnlinkApiTest(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEqual(
             response.json()["error"],
-            f"Vous ne pouvez pas ajouter la cantine au groupe « {self.canteen_groupe_1.id} », car il possède un bilan télédéclaré (campagne de télédéclaration en cours). Pour ajouter la cantine, vous devez annuler (corriger) la télédéclaration du groupe, puis télédéclarer à nouveau le bilan du groupe.",
+            f"Le groupe « {self.canteen_groupe_1.name} » a déjà télédéclaré 2024 il n'est pas possible d'ajouter une cantine tant que la campagne de télédéclaration est en cours, ou il faut annuler la télédéclaration.",
         )
 
         # try to unlink a satellite from groupe_1
@@ -323,7 +323,7 @@ class CanteenGroupeSatelliteLinkUnlinkApiTest(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEqual(
             response.json()["error"],
-            f"Vous ne pouvez pas retirer la cantine du groupe « {self.canteen_groupe_1.id} », car il possède un bilan télédéclaré (campagne de télédéclaration en cours). Pour retirer la cantine, vous devez annuler (corriger) la télédéclaration du groupe, puis télédéclarer à nouveau le bilan du groupe.",
+            f"Le groupe « {self.canteen_groupe_1.name} » a déjà télédéclaré 2024 il n'est pas possible de retirer une cantine tant que la campagne de télédéclaration est en cours, ou il faut annuler la télédéclaration.",
         )
 
     @authenticate
