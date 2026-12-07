@@ -30,7 +30,7 @@ def set_satellite_common_fields_from_groupe_diagnostic(diagnostic, satellite_dic
 
     Rules:
     - before 2025, we override the satellite with the groupe's values: geo data, sector_list, line_ministry. We also change the yearly_meal_count (divided by the number of satellites)
-    - in 2025, we stop overriding fields
+    - since 2025, we stop overriding fields
     """
     from data.models import Canteen  # avoid circular import
 
@@ -51,7 +51,7 @@ def set_satellite_common_fields_from_groupe_diagnostic(diagnostic, satellite_dic
             "sector_list",
             "line_ministry",
         ]
-    elif diagnostic.year == 2025:
+    else:
         fields_overridden_by_groupe = []
 
     # build dict
@@ -85,6 +85,8 @@ def set_satellite_diagnostic_appro_values_from_groupe_diagnostic(diagnostic, sat
     - before 2025, we divide by the number of satellites
     - in 2025, we divide by the satellite's yearly_meal_count (ratio)
         - Note: requires with_satellites_snapshot_stats() queryset
+    - since 2026, we divide by the satellite's nombre_repas_an (ratio), declared in the groupe's diagnostic
+        - see satellites_nombre_repas_an_list & satellites_nombre_repas_an_sum
     """
     from data.models import Diagnostic  # avoid circular import
 
@@ -100,6 +102,13 @@ def set_satellite_diagnostic_appro_values_from_groupe_diagnostic(diagnostic, sat
             if satellite_dict.get("yearly_meal_count")
             else 0
         )
+    else:
+        satellite_nombre_repas_an = get_satellite_nombre_repas_an_from_groupe_diagnostic(diagnostic, satellite_dict)
+        divisor = (
+            diagnostic.satellites_nombre_repas_an_sum / satellite_nombre_repas_an
+            if diagnostic.satellites_nombre_repas_an_sum and satellite_nombre_repas_an
+            else 0
+        )
 
     # build dict
     for field in Diagnostic.APPRO_1TD1SITE_FIELDS:
@@ -112,3 +121,14 @@ def set_satellite_diagnostic_appro_values_from_groupe_diagnostic(diagnostic, sat
             appro_fields_satellite[field] = None
 
     return appro_fields_satellite
+
+
+def get_satellite_nombre_repas_an_from_groupe_diagnostic(diagnostic, satellite_dict) -> int | None:
+    """
+    [NEW in 2026] The nombre_repas_an of a satellite, declared in its groupe's diagnostic
+    (see satellites_nombre_repas_an_list)
+    """
+    for item in diagnostic.satellites_nombre_repas_an_list or []:
+        if isinstance(item, dict) and item.get("id") == satellite_dict["id"]:
+            return item.get("nombre_repas_an")
+    return None

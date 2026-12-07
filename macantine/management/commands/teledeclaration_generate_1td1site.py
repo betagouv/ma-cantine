@@ -8,6 +8,7 @@ from django.db.utils import IntegrityError
 from api.serializers import CanteenTeledeclarationSerializer
 from data.models import Canteen, Diagnostic
 from macantine.utils import (
+    get_satellite_nombre_repas_an_from_groupe_diagnostic,
     set_satellite_common_fields_from_groupe_diagnostic,
     set_satellite_diagnostic_appro_values_from_groupe_diagnostic,
 )
@@ -27,6 +28,7 @@ class Command(MaCantineBaseCommand):
     - appro values distribution:
         - before 2025, we divide by the number of satellites
         - in 2025, we divide by the yearly_meal_count
+        - since 2026, we divide by the nombre_repas_an (declared by the groupe in satellites_nombre_repas_an_list)
 
     Usage:
     - python manage.py teledeclaration_generate_1td1site --year 2024
@@ -145,6 +147,9 @@ def process_groupe_diagnostic_teledeclared(diagnostic, apply=False):
 
     2025
     - each satellite will have its own appro values based on its yearly_meal_count
+
+    2026
+    - each satellite will have its own appro values based on its nombre_repas_an (see satellites_nombre_repas_an_list)
     """
     # for each satellite, create a diagnostic (and archive any existing diagnostic)
     if diagnostic.satellites_snapshot_count_annotated:
@@ -194,6 +199,14 @@ def create_diagnostic_teledeclared_for_satellite(diagnostic, satellite_dict, app
     updated_common_fields = set_satellite_common_fields_from_groupe_diagnostic(diagnostic, satellite_dict)
     for field in updated_common_fields.keys():
         diagnostic_satellite.canteen_snapshot[field] = updated_common_fields[field]
+
+    # [NEW in 2026] canteen & groupe fields: the satellite's nombre_repas_an (declared by the groupe)
+    if diagnostic.year >= 2026:
+        diagnostic_satellite.nombre_repas_an = get_satellite_nombre_repas_an_from_groupe_diagnostic(
+            diagnostic, satellite_dict
+        )
+        diagnostic_satellite.satellites_nombre_repas_an_list = []
+        diagnostic_satellite.satellites_nombre_repas_an_sum = None
 
     # update diagnostic appro fields (from groupe)
     updated_diagnostic_appro_fields = set_satellite_diagnostic_appro_values_from_groupe_diagnostic(
