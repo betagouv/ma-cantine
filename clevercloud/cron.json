@@ -5,5 +5,6 @@
   "0 23 * * * $ROOT/clevercloud/cron.sh --prod-only export_dataset --model Raw --destination analysis",
   "30 23 * * * $ROOT/clevercloud/cron.sh --prod-only dbt_run",
   "0 0 * * * $ROOT/clevercloud/cron.sh --prod-only export_dataset --model Canteen --destination opendata",
-  "0 1 * * * $ROOT/clevercloud/cron.sh history_delete_old_records"
+  "0 1 * * * $ROOT/clevercloud/cron.sh history_delete_old_records",
+  "15 1 * * * $ROOT/clevercloud/cron.sh invitation_cleanup --apply"
 ]
