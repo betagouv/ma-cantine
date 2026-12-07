@@ -76,6 +76,8 @@ const fieldChange = () =>  {
 
 const preventScrollChange = (event) => event.target.blur()
 
+const clearFieldError = () => storeTeledeclaration.clearError(props.name)
+
 const prefillField = () => {
   field.value = storeTeledeclaration.diagnostic[props.name]
   if (isCheckboxes.value && !field.value) field.value = []
@@ -104,13 +106,13 @@ const resetField = () => {
       <AppSeparator class="fr-m-0" />
     </div>
     <div class="fr-col" :class="{'fr-pt-1w': isRelatedVertical}">
-      <DsfrInputGroup v-if="isNumber" v-model="field" :label="displayedLabel" :label-visible="true" :name="props.name" type="number" @change="fieldChange" @wheel="preventScrollChange" :error-message="errorMessage" :hint="hint" :placeholder="placeholder" min="0" :wrapper-class="{ 'tunnel-teledeclaration-field__autofill-group': displayAutofill }">
+      <DsfrInputGroup v-if="isNumber" v-model="field" :label="displayedLabel" :label-visible="true" :name="props.name" type="number" @change="fieldChange" @update:modelValue="clearFieldError" @wheel="preventScrollChange" :error-message="errorMessage" :hint="hint" :placeholder="placeholder" min="0" :wrapper-class="{ 'tunnel-teledeclaration-field__autofill-group': displayAutofill }">
         <template #before-input>
           <TunnelTeledeclarationAutofill v-if="displayAutofill" :name="props.name" :value="field" @fill="fillField" @reset="resetField" class="tunnel-teledeclaration-field__container-tag" />
         </template>
       </DsfrInputGroup>
-      <DsfrInputGroup v-if="isText" v-model="field" :label="displayedLabel" :label-visible="true" :name="props.name" type="text" @change="fieldChange" :error-message="errorMessage" :hint="hint" />
-      <DsfrInputGroup v-if="isTextarea" v-model="field" :label="displayedLabel" :label-visible="true" :name="props.name" is-textarea rows="4" class="ma-cantine--textarea" @change="fieldChange" :error-message="errorMessage" :hint="hint" />
+      <DsfrInputGroup v-if="isText" v-model="field" :label="displayedLabel" :label-visible="true" :name="props.name" type="text" @change="fieldChange" @update:modelValue="clearFieldError" :error-message="errorMessage" :hint="hint" />
+      <DsfrInputGroup v-if="isTextarea" v-model="field" :label="displayedLabel" :label-visible="true" :name="props.name" is-textarea rows="4" class="ma-cantine--textarea" @change="fieldChange" @update:modelValue="clearFieldError" :error-message="errorMessage" :hint="hint" />
       <DsfrSelect v-if="isSelect" v-model="field" :label="displayedLabel" :label-visible="true" :name="props.name" :options="options" @update:modelValue="fieldChange" :error-message="selectErrorMessage" :hint="hint"/>
       <DsfrRadioButtonSet v-if="isRadio" v-model="field" :legend="displayedLabel" :name="props.name" :options="radioOptions" :inline="isInline" @update:modelValue="fieldChange" :error-message="selectErrorMessage" :hint="hint" />
       <DsfrCheckboxSet v-if="isCheckboxes" v-model="field" :legend="displayedLabel" :options="checkboxesOptions" :inline="isInline" @update:modelValue="fieldChange" :error-message="selectErrorMessage" />

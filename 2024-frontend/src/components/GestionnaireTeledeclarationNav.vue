@@ -27,19 +27,22 @@ const currentYear = window.TELEDECLARATION_YEAR
 const isInTeledeclaration = computed(() => currentCampaignInformations.value.inTeledeclaration || false)
 const isInCorrection = computed(() => currentCampaignInformations.value.inCorrection || false)
 
+/* Teledeclaration */
+const teledeclarationStore = useStoreTeledeclaration()
+const { isTeledeclared, diagnosticRecap } = storeToRefs(teledeclarationStore)
+
 /* Canteen */
 const tdYear = window.TELEDECLARATION_YEAR
 const isGroupe = computed(() => props.canteen?.isGroupe)
 const allCanteens = computedAsync(async () => await canteensService.fetchCanteensActions(tdYear), [])
 const currentCanteenAction = computed(() => {
+  if (teledeclarationStore.canteenAction) return teledeclarationStore.canteenAction
   if (!allCanteens.value) return null
   const canteen = allCanteens.value.find((canteen) => canteen.id === props.canteen.id)
   return canteen?.action || null
 })
 
 /* Macarons */
-const teledeclarationStore = useStoreTeledeclaration()
-const { isTeledeclared, diagnosticRecap } = storeToRefs(teledeclarationStore)
 const macaronVolets = computed(() => diagnosticsMacaron.getMacaronVolets(isTeledeclared.value, diagnosticRecap.value))
 const macaronGrey = diagnosticsMacaron.getColor("grey")
 </script>
