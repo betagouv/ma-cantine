@@ -53,7 +53,7 @@ class InvitationModelSaveTest(TestCase):
             with self.assertRaises(ValidationError) as context:
                 InvitationFactory(creation_canteen=self.canteen_groupe, invited_canteen=self.canteen_satellite)
             self.assertIn(
-                f"Le groupe « {self.canteen_groupe.name} » a déjà télédéclaré son bilan 2024",
+                f"Le groupe « {self.canteen_groupe.name} » a déjà télédéclaré 2024 il n'est pas possible d'inviter une cantine tant que la campagne de télédéclaration est en cours, ou il faut annuler la télédéclaration.",
                 context.exception.message_dict["creation_canteen"][0],
             )
         # after the campaign
@@ -105,7 +105,7 @@ class InvitationModelSaveTest(TestCase):
         with self.assertRaises(ValidationError) as context:
             InvitationFactory(creation_canteen=self.canteen_groupe, invited_canteen=self.canteen_satellite)
         self.assertIn(
-            "Cette cantine a déjà une invitation en attente de ce groupe.",
+            "Cette cantine a déjà une invitation en attente pour rejoindre le groupe.",
             context.exception.message_dict["invited_canteen"],
         )
         # other groupe: allowed
@@ -262,9 +262,11 @@ class InvitationModelAnswerTest(TestCase):
         teledeclare_groupe(self.canteen_groupe, 2024)
         with self.assertRaises(ValidationError) as context:
             self.invitation.accept(self.user)
-        self.assertIn(
-            f"Le groupe « {self.canteen_groupe.name} » a déjà télédéclaré son bilan 2024",
-            context.exception.message_dict["creation_canteen"][0],
+        self.assertEqual(
+            context.exception.message_dict["creation_canteen"],
+            [
+                f"Le groupe « {self.canteen_groupe.name} » a déjà télédéclaré 2024 il n'est pas possible de le rejoindre tant que la campagne de télédéclaration est en cours, ou il faut contacter le gestionnaire du groupe pour lui demander d'annuler la télédéclaration."
+            ],
         )
         self.invitation.refresh_from_db()
         self.assertEqual(self.invitation.status, Invitation.Status.SENT)
@@ -278,7 +280,7 @@ class InvitationModelAnswerTest(TestCase):
         with self.assertRaises(ValidationError) as context:
             self.invitation.accept(self.user)
         self.assertIn(
-            f"La cantine « {self.canteen_satellite.name} » a déjà télédéclaré son bilan 2024",
+            f"La cantine « {self.canteen_satellite.name} » a déjà télédéclaré 2024 il n'est pas possible de rejoindre un groupe tant que la campagne de télédéclaration est en cours, ou il faut annuler la télédéclaration.",
             context.exception.message_dict["invited_canteen"][0],
         )
         self.invitation.refresh_from_db()
