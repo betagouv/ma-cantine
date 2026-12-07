@@ -118,7 +118,6 @@ django==5.2.18
     #   django-dirtyfields
     #   django-extensions
     #   django-filter
-    #   django-ipware
     #   django-js-asset
     #   django-modelcluster
     #   django-oauth-toolkit
@@ -154,8 +153,6 @@ django-filter==26.2
     # via
     #   ma-cantine
     #   wagtail
-django-ipware==9.0.1
-    # via django-axes
 django-js-asset==4.1.0
     # via django-ckeditor
 django-magicauth==1.0.3
@@ -377,8 +374,6 @@ python-dotenv==1.2.4
     # via
     #   dbt-core
     #   ma-cantine
-python-ipware==5.0.1
-    # via django-ipware
 python-slugify==8.0.4
     # via agate
 pytimeparse==1.1.8
