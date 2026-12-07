@@ -6,9 +6,9 @@ const props = defineProps(["canteen"])
 const badge = computed(() => {
   const isGroupe = props.canteen?.isGroupe
   const isInGroupe = !!props.canteen?.groupe // satellite or site
-  if (isGroupe) return { type: "info", label: "Groupe" }
+  if (isGroupe) return { type: "warning", label: "Groupe" }
   else if (isInGroupe) return { type: "new", label: "Cantine en gestion groupée" }
-  return { type: "success", label: "Cantine" }
+  return { type: "new", label: "Cantine" }
 })
 </script>
 
