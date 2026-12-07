@@ -390,7 +390,7 @@ class UserInvitationAcceptApiTest(APITestCase):
         self.assertEqual(
             response.json()["creationCanteen"],
             [
-                f"Le groupe « {self.canteen_groupe.name} » a déjà télédéclaré son bilan 2024 : impossible de le rejoindre pendant la campagne, sauf s'il annule (corrige) sa télédéclaration."
+                f"Le groupe « {self.canteen_groupe.name} » a déjà validé sa télédéclaration 2024 il n'est pas possible de le rejoindre tant que la campagne de télédéclaration est en cours."
             ],
         )
         self.invitation.refresh_from_db()
