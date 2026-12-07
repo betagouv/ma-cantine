@@ -53,7 +53,7 @@ class InvitationModelSaveTest(TestCase):
             with self.assertRaises(ValidationError) as context:
                 InvitationFactory(creation_canteen=self.canteen_groupe, invited_canteen=self.canteen_satellite)
             self.assertIn(
-                f"Le groupe « {self.canteen_groupe.name} » a déjà télédéclaré son bilan 2024",
+                f"Le groupe « {self.canteen_groupe.name} » a déjà télédéclaré son bilan 2024 : impossible d'y ajouter une cantine",
                 context.exception.message_dict["creation_canteen"][0],
             )
         # after the campaign
@@ -262,9 +262,11 @@ class InvitationModelAnswerTest(TestCase):
         teledeclare_groupe(self.canteen_groupe, 2024)
         with self.assertRaises(ValidationError) as context:
             self.invitation.accept(self.user)
-        self.assertIn(
-            f"Le groupe « {self.canteen_groupe.name} » a déjà télédéclaré son bilan 2024",
-            context.exception.message_dict["creation_canteen"][0],
+        self.assertEqual(
+            context.exception.message_dict["creation_canteen"],
+            [
+                f"Le groupe « {self.canteen_groupe.name} » a déjà télédéclaré son bilan 2024 : impossible de le rejoindre pendant la campagne, sauf s'il annule (corrige) sa télédéclaration."
+            ],
         )
         self.invitation.refresh_from_db()
         self.assertEqual(self.invitation.status, Invitation.Status.SENT)
@@ -278,7 +280,7 @@ class InvitationModelAnswerTest(TestCase):
         with self.assertRaises(ValidationError) as context:
             self.invitation.accept(self.user)
         self.assertIn(
-            f"La cantine « {self.canteen_satellite.name} » a déjà télédéclaré son bilan 2024",
+            f"La cantine « {self.canteen_satellite.name} » a déjà télédéclaré son bilan 2024 : impossible de rejoindre un groupe",
             context.exception.message_dict["invited_canteen"][0],
         )
         self.invitation.refresh_from_db()

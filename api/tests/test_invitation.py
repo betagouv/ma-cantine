@@ -234,7 +234,8 @@ class UserInvitationCreateApiTest(APITestCase):
         response = self.client.post(self.url, self.payload, format="json")
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn(
-            "Cette cantine a déjà une invitation en attente de ce groupe.", response.json()["invitedCanteen"]
+            "Cette cantine a déjà une invitation en attente de ce groupe.",
+            response.json()["invitedCanteen"],
         )
 
     @authenticate
@@ -256,7 +257,7 @@ class UserInvitationCreateApiTest(APITestCase):
         response = self.client.post(self.url, self.payload, format="json")
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn(
-            f"Le groupe « {self.canteen_groupe.name} » a déjà télédéclaré son bilan 2024",
+            f"Le groupe « {self.canteen_groupe.name} » a déjà télédéclaré son bilan 2024 : impossible d'y ajouter une cantine",
             response.json()["creationCanteen"][0],
         )
         self.assertEqual(Invitation.objects.count(), 0)
@@ -386,9 +387,11 @@ class UserInvitationAcceptApiTest(APITestCase):
         )
         response = self.client.post(self.url)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn(
-            f"Le groupe « {self.canteen_groupe.name} » a déjà télédéclaré son bilan 2024",
-            response.json()["creationCanteen"][0],
+        self.assertEqual(
+            response.json()["creationCanteen"],
+            [
+                f"Le groupe « {self.canteen_groupe.name} » a déjà télédéclaré son bilan 2024 : impossible de le rejoindre pendant la campagne, sauf s'il annule (corrige) sa télédéclaration."
+            ],
         )
         self.invitation.refresh_from_db()
         self.assertEqual(self.invitation.status, Invitation.Status.SENT)
@@ -406,7 +409,7 @@ class UserInvitationAcceptApiTest(APITestCase):
         response = self.client.post(self.url)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn(
-            f"La cantine « {self.canteen_satellite.name} » a déjà télédéclaré son bilan 2024",
+            f"La cantine « {self.canteen_satellite.name} » a déjà télédéclaré son bilan 2024 : impossible de rejoindre un groupe",
             response.json()["invitedCanteen"][0],
         )
         self.invitation.refresh_from_db()
