@@ -42,8 +42,10 @@ DEBUG = os.getenv("DEBUG") == "True"
 # Default to True so that tests can pass without this env var being defined
 DEBUG_FRONT = os.getenv("DEBUG_FRONT") == "True" if os.getenv("DEBUG_FRONT") else True
 AUTH_USER_MODEL = "data.User"
+DEFAULT_AUTH_BACKEND = "macantine.backends.EmailBackend"
 AUTHENTICATION_BACKENDS = [
-    "macantine.backends.EmailBackend",
+    "axes.backends.AxesStandaloneBackend",
+    DEFAULT_AUTH_BACKEND,
 ]
 ALLOWED_HOSTS = [x.strip() for x in os.getenv("ALLOWED_HOSTS").split(",")]
 ENFORCE_HOST = os.getenv("ENFORCE_HOST", None)
@@ -95,6 +97,7 @@ THIRD_PARTY_APPS = [
     "django_otp",
     "django_otp.plugins.otp_totp",
     "django_otp.plugins.otp_static",
+    "axes",
 ]
 LOCAL_APPS = ["macantine", "data", "api", "imports", "web", "common"]
 INSTALLED_APPS = WAGTAIL_INSTALLED_APPS + DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -118,6 +121,7 @@ MIDDLEWARE = [
     "wagtail.contrib.redirects.middleware.RedirectMiddleware",
     # django_otp
     "django_otp.middleware.OTPMiddleware",
+    "axes.middleware.AxesMiddleware",
 ]
 CSRF_COOKIE_NAME = "csrftoken"
 ROOT_URLCONF = "macantine.urls"
@@ -390,6 +394,7 @@ DJANGO_VITE = {
 # https://github.com/betagouv/django-magicauth
 # ------------------------------------------------------------------------------
 
+MAGICAUTH_DEFAULT_AUTHENTICATION_BACKEND = DEFAULT_AUTH_BACKEND
 MAGICAUTH_EMAIL_FIELD = "email"
 MAGICAUTH_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL")
 MAGICAUTH_LOGIN_URL = "envoyer-email-conexion"
@@ -696,3 +701,12 @@ SHOW_CONTACT_ALERT = os.getenv("SHOW_CONTACT_ALERT") == "True"
 MAX_DAYS_HISTORICAL_RECORDS = (
     int(os.getenv("MAX_DAYS_HISTORICAL_RECORDS")) if os.getenv("MAX_DAYS_HISTORICAL_RECORDS", None) else None
 )
+
+# Rate limiting on login
+AXES_FAILURE_LIMIT = int(os.getenv("AXES_FAILURE_LIMIT", 10))
+AXES_COOLOFF_TIME = float(os.getenv("AXES_COOLOFF_TIME", 0.25))
+AXES_LOCKOUT_PARAMETERS = ["username"]
+# the login form field is named "username" (Django's AuthenticationForm), even though it holds the email
+AXES_USERNAME_FORM_FIELD = "username"
+# the login identifier is an email, matched case-insensitively by EmailBackend
+AXES_USERNAME_CALLABLE = "macantine.utils.get_axes_username"

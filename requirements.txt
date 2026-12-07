@@ -21,7 +21,9 @@ anyascii==0.3.3
 arabic-reshaper==3.0.1
     # via xhtml2pdf
 asgiref==3.12.1
-    # via django
+    # via
+    #   django
+    #   django-axes
 asn1crypto==1.5.1
     # via
     #   oscrypto
@@ -110,6 +112,7 @@ defusedxml==0.7.1
 django==5.2.20
     # via
     #   django-anymail
+    #   django-axes
     #   django-ckeditor
     #   django-csp
     #   django-dirtyfields
@@ -135,6 +138,8 @@ django==5.2.20
     #   ma-cantine
     #   wagtail
 django-anymail==15.3
+    # via ma-cantine
+django-axes==9.1.0
     # via ma-cantine
 django-ckeditor==6.7.3
     # via ma-cantine

@@ -1,5 +1,7 @@
 import logging
 
+from axes.helpers import get_username_from_data
+
 from data.utils import to_decimal
 
 logger = logging.getLogger(__name__)
@@ -9,6 +11,17 @@ logger = logging.getLogger(__name__)
 # and update docs/teledeclaration_versions.md
 TELEDECLARATION_CURRENT_VERSION = 16
 YEARS_WITH_1TD1SITE = [2024, 2025]
+
+
+def get_axes_username(request, credentials=None) -> str:
+    """
+    Normalize the username used by django-axes to count failed logins
+    EmailBackend matches emails case-insensitively: without this, each case variant
+    of an email (User@x.fr, user@x.fr...) would get its own failure counter
+    """
+    data = credentials or getattr(request, "data", request.POST)
+    username = get_username_from_data(data) or ""
+    return username.strip().lower()
 
 
 def set_satellite_common_fields_from_groupe_diagnostic(diagnostic, satellite_dict) -> dict:
