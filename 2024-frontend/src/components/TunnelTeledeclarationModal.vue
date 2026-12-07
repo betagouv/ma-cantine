@@ -99,8 +99,8 @@ const displayError = (error) => {
     :actions="modalActions"
   >
     <DsfrAlert v-if="pendingInvitationsCount > 0" type="info" small class="fr-mb-3w">
-      {{ pendingInvitationsCount }} {{ pendingInvitationsCount > 1 ? 'cantines n’ont pas accepté leur invitation' : 'cantine n’a pas accepté son invitation' }} à rejoindre le groupe, en télédéclarant vos données {{ pendingInvitationsCount > 1 ? 'ces invitations seront automatiquement annulées' : 'cette invitation sera automatiquement annulée' }}.
-      <AppLinkRouter :to="{ name: 'GestionnaireCantineGroupe' }" title="Voir les cantines invitées" />
+      {{ pendingInvitationsCount }} {{ pendingInvitationsCount > 1 ? 'cantines n’ont pas accepté leur invitation' : 'cantine n’a pas accepté son invitation' }} à rejoindre le groupe, en télédéclarant vos données {{ pendingInvitationsCount > 1 ? 'ces cantines ne pourront' : 'cette cantine ne pourra plus' }} accepter l'invitation.
+      <AppLinkRouter :to="{ name: 'GestionnaireCantineGroupe' }" title="Accéder à la page des cantines du groupe" />
     </DsfrAlert>
     <p v-if="isGroupe">
       Vous allez effectuer une déclaration pour l’ensemble des cantines de votre groupe. Les cantines de votre groupe pourront ajouter des approvisionnements additionnels et compléter les volets thématiques.
