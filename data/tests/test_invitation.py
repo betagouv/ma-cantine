@@ -53,7 +53,7 @@ class InvitationModelSaveTest(TestCase):
             with self.assertRaises(ValidationError) as context:
                 InvitationFactory(creation_canteen=self.canteen_groupe, invited_canteen=self.canteen_satellite)
             self.assertIn(
-                f"Le groupe « {self.canteen_groupe.name} » a déjà télédéclaré son bilan 2024 : impossible d'y ajouter une cantine",
+                f"Le groupe « {self.canteen_groupe.name} » a déjà validé sa télédéclaration 2024 il n'est pas possible d'inviter une cantine tant que la campagne de télédéclaration est en cours.",
                 context.exception.message_dict["creation_canteen"][0],
             )
         # after the campaign

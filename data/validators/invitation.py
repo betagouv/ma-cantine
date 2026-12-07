@@ -26,7 +26,7 @@ def validate_invitation_creation_canteen_field(instance):
                 utils_utils.add_validation_error(
                     errors,
                     field_name,
-                    f"Le groupe « {value.name} » a déjà télédéclaré son bilan {campaign_year} : impossible d'y ajouter une cantine pendant la campagne, sauf si sa télédéclaration est annulée (corrigée).",
+                    f"Le groupe « {value.name} » a déjà validé sa télédéclaration {campaign_year} il n'est pas possible d'inviter une cantine tant que la campagne de télédéclaration est en cours.",
                 )
     except Canteen.DoesNotExist:
         # already handled by clean_fields()
