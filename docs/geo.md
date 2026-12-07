@@ -88,6 +88,7 @@ Lancer la commande `python manage.py canteen_update_recherche_entreprises_data_u
 
 * Siret : données de l'unité légale & de l'établissement (`etat_administratif`, `date_fermeture`, `activite_principale`, + `nature_juridique` pour l'unité légale, + `adresse`, `latitude` & `longitude` pour l'établissement)
 * Siren : données de l'unité légale uniquement (son siège n'est pas la cantine)
+* Siret & Siren : données du siège de l'unité légale, à part (`siege` : `siret`, `adresse`, `latitude`, `longitude`, `commune`...). Ce n'est pas la cantine (sauf si même Siret), mais donne une localisation approximative pour les cantines sans Siret. Pour le remplir sur les données déjà récupérées : relancer sans `--only-missing`
 * `status` : `ok` ou `not_found` (Siret / Siren inconnu). En cas d'erreur API, la cantine n'est pas modifiée : relancer avec `--only-missing` (ne traite que les cantines jamais récupérées, ou dont le Siret / Siren a changé)
 
 Les champs stockés sont listés dans [common/api/recherche_entreprises.py](../common/api/recherche_entreprises.py) (`RECHERCHE_ENTREPRISES_DATA_*_FIELDS`), à compléter selon les besoins.

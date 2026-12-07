@@ -7,6 +7,7 @@ import requests_mock
 
 from common.api.recherche_entreprises import (
     DEFAULT_PARAMS,
+    MOCK_SIREN_213401722_RESULTS,
     MOCK_SIRET_92341284500011_RESULTS,
     RECHERCHE_ENTREPRISES_API_URL,
     SIRET_RESPONSE_STATUS_API_ERROR,
@@ -194,6 +195,20 @@ class TestFetchRechercheEntreprisesData(unittest.TestCase):
                 "longitude": "5.736387",
             },
         )
+        # the siege of the unite_legale: another SIRET than the canteen
+        self.assertEqual(
+            data["siege"],
+            {
+                "siret": "21380185500015",
+                "etat_administratif": "A",
+                "date_fermeture": None,
+                "activite_principale": "84.11Z",
+                "adresse": "11 BD JEAN PAIN 38000 GRENOBLE",
+                "latitude": "45.186775",
+                "longitude": "5.736387",
+                "commune": "38185",
+            },
+        )
 
     def test_siret_not_found(self, mock):
         mock_fetch_geo_data_from_siret(mock, siret="00000000000000", success=True)
@@ -201,6 +216,7 @@ class TestFetchRechercheEntreprisesData(unittest.TestCase):
         self.assertEqual(data["status"], "not_found")
         self.assertIsNone(data["unite_legale"])
         self.assertIsNone(data["etablissement"])
+        self.assertIsNone(data["siege"])
 
     def test_siret_result_not_matching(self, mock):
         # the API returns another unite_legale (fuzzy search): not found
@@ -224,6 +240,32 @@ class TestFetchRechercheEntreprisesData(unittest.TestCase):
         self.assertEqual(data["status"], "ok")
         self.assertEqual(data["unite_legale"]["nature_juridique"], "7210")
         self.assertIsNone(data["etablissement"])  # the siege isn't the canteen
+        # but it is stored separately
+        self.assertEqual(data["siege"]["siret"], "21340172201787")
+        self.assertEqual(data["siege"]["adresse"], "1 PL GEORGES FRECHE 34070 MONTPELLIER")
+        self.assertEqual(data["siege"]["commune"], "34172")
+
+    def test_siege_missing_fields(self, mock):
+        # the siege is extra info: missing fields (or a missing siege) don't fail the fetch
+        results = json.loads(json.dumps(MOCK_SIREN_213401722_RESULTS))
+        results[0]["siege"] = {"siret": "21340172201787"}
+        mock.get(
+            f"{RECHERCHE_ENTREPRISES_API_URL}?{DEFAULT_PARAMS}&q=213401722",
+            text=json.dumps({"results": results, "total_results": 1}),
+        )
+        data = fetch_recherche_entreprises_data(siren="213401722")
+        self.assertEqual(data["status"], "ok")
+        self.assertEqual(data["siege"]["siret"], "21340172201787")
+        self.assertIsNone(data["siege"]["adresse"])
+
+        del results[0]["siege"]
+        mock.get(
+            f"{RECHERCHE_ENTREPRISES_API_URL}?{DEFAULT_PARAMS}&q=213401722",
+            text=json.dumps({"results": results, "total_results": 1}),
+        )
+        data = fetch_recherche_entreprises_data(siren="213401722")
+        self.assertEqual(data["status"], "ok")
+        self.assertIsNone(data["siege"])
 
     def test_siren_not_found(self, mock):
         mock_fetch_geo_data_from_siren(mock, siren="000000000", success=True)
