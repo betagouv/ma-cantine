@@ -26,7 +26,7 @@ def validate_invitation_creation_canteen_field(instance):
                 utils_utils.add_validation_error(
                     errors,
                     field_name,
-                    f"Le groupe « {value.name} » a déjà télédéclaré {campaign_year} il n'est pas possible d'inviter une cantine tant que la campagne de télédéclaration est en cours.",
+                    f"Le groupe « {value.name} » a déjà télédéclaré {campaign_year} il n'est pas possible d'inviter une cantine tant que la campagne de télédéclaration est en cours, ou il faut annuler la télédéclaration.",
                 )
     except Canteen.DoesNotExist:
         # already handled by clean_fields()
@@ -138,6 +138,6 @@ def validate_invitation_accept(instance):
         utils_utils.add_validation_error(
             errors,
             "invited_canteen",
-            f"La cantine « {invited_canteen.name} » a déjà télédéclaré {campaign_year} il n'est pas possible de rejoindre un groupe tant que la campagne de télédéclaration est en cours.",
+            f"La cantine « {invited_canteen.name} » a déjà télédéclaré {campaign_year} il n'est pas possible de rejoindre un groupe tant que la campagne de télédéclaration est en cours, ou il faut annuler la télédéclaration.",
         )
     return errors
