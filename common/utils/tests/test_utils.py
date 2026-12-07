@@ -5,7 +5,13 @@ from django.core.management import CommandError, call_command
 
 from common.utils import commands as commands_utils
 from common.utils import utils as utils_utils
+from data.factories import CanteenFactory
 from data.models import EventLog
+from data.models.creation_source import CreationSource
+from data.models.historyauthenticationmethod import (
+    get_history_source_custom_historical_attrs,
+    in_management_command,
+)
 
 
 class UtilsTest(TestCase):
@@ -97,6 +103,31 @@ class CommandsTest(TestCase):
 
         capture_exception_mock.assert_called_once()
         self.assertIn("No dataset for Canteen (analysis)", str(capture_exception_mock.call_args.args[0]))
+
+    def test_ma_cantine_base_command_history_source(self):
+        canteen = CanteenFactory(siret="92341284500011")  # no history on creation (see CanteenFactory)
+        canteen.save()
+        self.assertIsNone(canteen.history.first().history_source)  # outside a command (no request)
+
+        call_command("canteen_delete", "--canteen-siret-list", "92341284500011")
+
+        self.assertEqual(canteen.history.first().history_source, CreationSource.COMMAND)
+        self.assertFalse(in_management_command.get())  # reset after the command
+
+    def test_ma_cantine_base_command_history_source_custom_historical_attrs(self):
+        # bulk_*_with_history calls (no signal): same source as the save() calls
+        self.assertEqual(
+            get_history_source_custom_historical_attrs(),
+            {"history_source": None, "history_source_api_oauth2_application": None},
+        )
+        token = in_management_command.set(True)
+        try:
+            self.assertEqual(
+                get_history_source_custom_historical_attrs(),
+                {"history_source": CreationSource.COMMAND, "history_source_api_oauth2_application": None},
+            )
+        finally:
+            in_management_command.reset(token)
 
     @mock.patch("common.utils.commands.sentry_sdk.capture_exception")
     def test_ma_cantine_base_command_success_is_not_sent_to_sentry(self, capture_exception_mock):

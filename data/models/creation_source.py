@@ -6,3 +6,4 @@ class CreationSource(models.TextChoices):
     API = "API", "API"
     IMPORT = "IMPORT", "IMPORT"
     ADMIN = "ADMIN", "ADMIN"
+    COMMAND = "COMMAND", "COMMAND"

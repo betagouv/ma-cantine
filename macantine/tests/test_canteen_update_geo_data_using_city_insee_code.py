@@ -12,6 +12,7 @@ from django.utils import timezone
 from common.api.datagouv.pat import mock_get_pat_csv, mock_get_pat_dataset_resource
 from common.api.decoupage_administratif import mock_fetch_communes, mock_fetch_epcis
 from data.factories import CanteenFactory
+from data.models.creation_source import CreationSource
 
 COMMAND_NAME = "canteen_update_geo_data_using_city_insee_code"
 GEO_FIELDS_EMPTY = {
@@ -79,6 +80,7 @@ class CanteenUpdateGeoDataUsingCityInseeCodeCommandTest(TestCase):
         self.assertEqual(canteen.modification_date, modification_date)
         self.assertEqual(canteen.history.count(), 1)
         self.assertEqual(canteen.history.first().history_type, "~")
+        self.assertEqual(canteen.history.first().history_source, CreationSource.COMMAND)
         self.assertIn(COMMAND_NAME, canteen.history.first().history_change_reason)
 
     def test_canteen_existing_geo_data_not_overwritten(self, mock):
