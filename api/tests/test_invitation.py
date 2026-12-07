@@ -409,7 +409,7 @@ class UserInvitationAcceptApiTest(APITestCase):
         response = self.client.post(self.url)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn(
-            f"La cantine « {self.canteen_satellite.name} » a déjà télédéclaré son bilan 2024 : impossible de rejoindre un groupe",
+            f"La cantine « {self.canteen_satellite.name} » a déjà validé sa télédéclaration 2024 il n'est pas possible de rejoindre un groupe tant que la campagne de télédéclaration est en cours.",
             response.json()["invitedCanteen"][0],
         )
         self.invitation.refresh_from_db()

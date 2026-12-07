@@ -138,6 +138,6 @@ def validate_invitation_accept(instance):
         utils_utils.add_validation_error(
             errors,
             "invited_canteen",
-            f"La cantine « {invited_canteen.name} » a déjà télédéclaré son bilan {campaign_year} : impossible de rejoindre un groupe pendant la campagne, sauf si sa télédéclaration est annulée (corrigée).",
+            f"La cantine « {invited_canteen.name} » a déjà validé sa télédéclaration {campaign_year} il n'est pas possible de rejoindre un groupe tant que la campagne de télédéclaration est en cours.",
         )
     return errors
