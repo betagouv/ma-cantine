@@ -39,7 +39,7 @@ const informationNutritionnelleDocumentation = `${documentation.informationsConv
       <TunnelTeledeclarationButtonReset />
     </div>
   </div>
-  <div class="fr-mb-6w ma-cantine--fields-group">
+  <div class="fr-mb-9w ma-cantine--fields-group">
     <TunnelTeledeclarationGroupTitle
       title="Information des usagers sur la part des produits EGalim (dont bio) et/ou issus de Projets alimentaires territoriaux"
       :documentation="informationEgalimDocumentation"
@@ -56,7 +56,7 @@ const informationNutritionnelleDocumentation = `${documentation.informationsConv
     <TunnelTeledeclarationField name="informationPartEgalim" />
     <TunnelTeledeclarationField name="informationPartPat" />
   </div>
-  <div class="fr-mb-6w ma-cantine--fields-group">
+  <div class="fr-mb-9w ma-cantine--fields-group">
     <TunnelTeledeclarationGroupTitle title="Information nutritionnelle" :documentation="informationNutritionnelleDocumentation" />
     <DsfrHighlight class="fr-ml-0">
       <p>

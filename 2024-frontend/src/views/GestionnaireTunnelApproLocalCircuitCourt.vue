@@ -49,12 +49,17 @@ const canteenPage = computed(() => ({
   params: { canteenUrlComponent: urlService.getCanteenUrl(canteenInformations.value) },
 }))
 
-/* Définition du local : la distance n'est attendue que pour le périmètre "KM" */
+/* Définition du local */
 const storeTeledeclaration = useStoreTeledeclaration()
-const { diagnostic, isComplete } = storeToRefs(storeTeledeclaration)
+const { diagnostic, isComplete, hasLocalValue } = storeToRefs(storeTeledeclaration)
 const isDefinitionLocalKm = computed(() => diagnostic.value.definitionLocal === "KM")
 const updateDefinitionLocal = (value) => {
   if (value !== "KM") storeTeledeclaration.setValue("definitionLocalKm", null)
+}
+const updateLocalValue = () => {
+  if (hasLocalValue.value) return
+  storeTeledeclaration.setValue("definitionLocal", null)
+  storeTeledeclaration.setValue("definitionLocalKm", null)
 }
 </script>
 <template>
@@ -71,46 +76,40 @@ const updateDefinitionLocal = (value) => {
       </p>
     </div>
   </div>
-  <div class="fr-mb-6w">
+  <div class="fr-mb-9w">
     <TunnelTeledeclarationGroupTitle title="Achats en circuit court" :documentation="documentation.circuitCourt" />
     <div class="fr-grid-row fr-grid-row--gutters">
       <div class="fr-col-12">
         <TunnelTeledeclarationField name="valeurCircuitCourt" />
       </div>
-    </div>
-    <div class="fr-grid-row fr-grid-row--gutters">
       <div v-for="field in circuitCourtFields" :key="field" class="fr-col-12 fr-col-md-6">
         <TunnelTeledeclarationField :name="field" />
       </div>
     </div>
   </div>
-  <div class="fr-mb-6w">
+  <div class="fr-mb-9w">
     <TunnelTeledeclarationGroupTitle title="Achats en produits « locaux »" :documentation="documentation.produitsLocaux" />
     <div class="fr-grid-row fr-grid-row--gutters">
       <div class="fr-col-12">
-        <TunnelTeledeclarationField name="valeurLocal" />
+        <TunnelTeledeclarationField name="valeurLocal" @change="updateLocalValue" />
       </div>
-    </div>
-    <div class="fr-grid-row fr-grid-row--gutters">
-      <div class="fr-col-12 fr-col-md-6">
+      <div v-for="field in localFields" :key="field" class="fr-col-12 fr-col-md-6">
+        <TunnelTeledeclarationField :name="field" @change="updateLocalValue" />
+      </div>
+      <div v-if="hasLocalValue" class="fr-col-12 fr-col-md-6">
         <TunnelTeledeclarationField name="definitionLocal" @change="updateDefinitionLocal" />
       </div>
-      <div v-if="isDefinitionLocalKm" class="fr-col-12 fr-col-md-6">
+      <div v-if="hasLocalValue && isDefinitionLocalKm" class="fr-col-12 fr-col-md-6">
         <TunnelTeledeclarationField name="definitionLocalKm" />
       </div>
     </div>
-    <div class="fr-grid-row fr-grid-row--gutters">
-      <div v-for="field in localFields" :key="field" class="fr-col-12 fr-col-md-6">
-        <TunnelTeledeclarationField :name="field" />
-      </div>
-    </div>
   </div>
-  <div v-if="!isComplete" class="fr-mb-6w">
+  <div v-if="!isComplete" class="fr-mb-9w">
     <TunnelTeledeclarationGroupTitle title="Total des achats par famille de produits" />
-    <p class="fr-mb-2w">
-      Pour chaque famille de produits renseignée dans les achats « local » ou circuit court, vous devez déclarer le total des achats de cette famille. Les montants déjà inscrits sont issus de votre déclaration des données EGalim.
-    </p>
     <DsfrHighlight class="fr-ml-0 fr-mb-2w">
+      <p>
+        Pour chaque famille de produits renseignée dans les achats « local » ou circuit court, vous devez déclarer le total des achats de cette famille. Les montants déjà inscrits sont issus de votre déclaration des données EGalim.
+      </p>
       <p>
         <span class="fr-text--bold">Exemple :</span><br />
         Vous indiquez 35€ de Charcuteries en circuit court, vous devez donc préciser ici le total des achats de Charcuteries effectués dans l’année.

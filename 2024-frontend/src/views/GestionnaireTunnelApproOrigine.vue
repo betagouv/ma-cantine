@@ -60,42 +60,40 @@ const { isComplete } = storeToRefs(storeTeledeclaration)
       </AppHelpCard>
     </div>
   </div>
-  <div class="fr-mb-6w">
+  <div class="fr-mb-9w">
     <TunnelTeledeclarationGroupTitle title="Achats origine France" />
     <div class="fr-grid-row fr-grid-row--gutters">
       <div class="fr-col-12">
         <TunnelTeledeclarationField name="valeurFrance" />
       </div>
-    </div>
-    <div class="fr-grid-row fr-grid-row--gutters">
       <div v-for="field in franceFields" :key="field" class="fr-col-12 fr-col-md-6">
         <TunnelTeledeclarationField :name="field" />
       </div>
     </div>
   </div>
-  <div class="fr-mb-6w">
+  <div class="fr-mb-9w">
     <TunnelTeledeclarationGroupTitle title="Achats origine Europe (hors France)" />
-    <p>
-      Achats issus de l'Union Européenne (UE), de l'Espace économique européen (EEE) ou des pays et territoires
-      d'outre-mer (PTOM)
-    </p>
+    <DsfrHighlight class="fr-ml-0 fr-mb-2w">
+      <p>
+        Achats issus de l'Union Européenne (UE), de l'Espace économique européen (EEE) ou des pays et territoires
+        d'outre-mer (PTOM)
+      </p>
+    </DsfrHighlight>
     <div class="fr-grid-row fr-grid-row--gutters">
       <div class="fr-col-12">
         <TunnelTeledeclarationField name="valeurEurope" />
       </div>
-    </div>
-    <div class="fr-grid-row fr-grid-row--gutters">
       <div v-for="field in europeFields" :key="field" class="fr-col-12 fr-col-md-6">
         <TunnelTeledeclarationField :name="field" />
       </div>
     </div>
   </div>
-  <div v-if="!isComplete" class="fr-mb-6w">
+  <div v-if="!isComplete" class="fr-mb-9w">
     <TunnelTeledeclarationGroupTitle title="Total des achats par famille de produits" />
-    <p class="fr-mb-2w">
-      Pour chaque famille de produits renseignée dans les achats origine France ou origine Europe (hors France), vous devez déclarer le total des achats de cette famille. Les montants déjà inscrits sont issus de votre déclaration des données EGalim.
-    </p>
     <DsfrHighlight class="fr-ml-0 fr-mb-2w">
+      <p>
+        Pour chaque famille de produits renseignée dans les achats origine France ou origine Europe (hors France), vous devez déclarer le total des achats de cette famille. Les montants déjà inscrits sont issus de votre déclaration des données EGalim.
+      </p>
       <p>
         <span class="fr-text--bold">Exemple :</span><br />
         Vous indiquez 35€ de Charcuteries Origine France, vous devez donc préciser ici le total des achats de Charcuteries effectués dans l’année.
