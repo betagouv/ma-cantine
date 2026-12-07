@@ -8,12 +8,14 @@ import { useRootStore } from "@/stores/root.js"
 import diagnosticService from "@/services/diagnostics.js"
 import documentation from "@/data/documentation.json"
 import GestionnaireSidebarTitle from "@/components/GestionnaireSidebarTitle.vue"
+import AppDropdownMenu from "@/components/AppDropdownMenu.vue"
 import AppHelpCard from "@/components/AppHelpCard.vue"
 import DiagnosticSatellitesLinked from "@/components/DiagnosticSatellitesLinked.vue"
 import DiagnosticPurchasesLinked from "@/components/DiagnosticPurchasesLinked.vue"
 import DiagnosticSummary from "@/components/DiagnosticSummary.vue"
 import DiagnosticPdf from "@/components/DiagnosticPdf.vue"
 import DiagnosticModalCancel from "@/components/DiagnosticModalCancel.vue"
+import DiagnosticModalEditApprovisionnements from "@/components/DiagnosticModalEditApprovisionnements.vue"
 import AppDeleteCard from "@/components/AppDeleteCard.vue"
 
 const rootStore = useRootStore()
@@ -63,6 +65,13 @@ const createDiagnostic = () => {
 const goToTunnel = (pageName) => router.push({ name: pageName })
 const showError = (message) => rootStore.notifyServerError(message)
 
+/* Edit */
+const showEditApproModal = ref(false)
+const editLinks = [
+  { label: "Modifier mes approvisionnements", emitEvent: "editAppro" },
+  { label: "Modifier mes volets thématiques", to: { name: "GestionnaireTunnelConvives" } },
+]
+
 /* Cancel teledeclaration */
 const showCancelModal = ref(false)
 </script>
@@ -76,7 +85,13 @@ const showCancelModal = ref(false)
       :label="buttonTop.label"
       :icon="buttonTop.icon"
     />
-    <DiagnosticPdf v-if="isTeledeclared && diagnosticRecap" :diagnostic="diagnosticRecap" :canteen-id="canteenInformations.id" />
+    <AppDropdownMenu
+      v-if="isTeledeclared"
+      label="Modifier ma télédéclaration"
+      icon="fr-icon-edit-line"
+      :links="editLinks"
+      @click="showEditApproModal = true"
+    />
   </GestionnaireSidebarTitle>
 
   <div class="fr-mb-5w fr-grid-row fr-grid-row--gutters fr-grid-row--top">
@@ -101,8 +116,11 @@ const showCancelModal = ref(false)
         </p>
       </div>
     </div>
-    <div v-if="!isTeledeclared" class="fr-col-12 fr-col-md-5">
-      <AppHelpCard title="Documents utiles pour vous aider à faire votre télédéclaration">
+    <div class="fr-col-12 fr-col-md-5">
+      <AppHelpCard v-if="isTeledeclared && diagnosticRecap" title="Les documents essentiels" icon="fr-icon-information-fill">
+        <DiagnosticPdf :diagnostic="diagnosticRecap" :canteen-id="canteenInformations.id" />
+      </AppHelpCard>
+      <AppHelpCard v-else-if="!isTeledeclared" title="Documents utiles pour vous aider à faire votre télédéclaration">
         <ul class="ma-cantine--unstyled-list fr-mb-0">
           <li class="fr-mb-1w">
             <a :href="documentation.teledeclarationMatrice" target="_blank">La matrice de télédéclaration</a>
@@ -137,5 +155,6 @@ const showCancelModal = ref(false)
       En annulant votre télédéclaration, vos données resteront saisies<span v-if="!canteenInformations.isGroupe"> et toujours visibles sur la page trouver une cantine votre page publique</span>.
     </p>
   </AppDeleteCard>
+  <DiagnosticModalEditApprovisionnements :opened="showEditApproModal" @close="showEditApproModal = false" />
   <DiagnosticModalCancel :opened="showCancelModal" @close="showCancelModal = false" />
 </template>
