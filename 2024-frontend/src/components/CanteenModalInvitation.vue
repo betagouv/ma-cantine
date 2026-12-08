@@ -48,7 +48,7 @@ const declineInvitation = () => {
     .declineInvitation(props.invitation.id)
     .then((response) => {
       if (response?.status === "error" || response instanceof Error) displayError(response)
-      else displaySuccess("Invitation déclinée", `La cantine « ${invitedCanteenName.value} » reste indépendante du groupe « ${creationCanteenName.value} ».`)
+      else displaySuccess("Invitation déclinée", `La cantine « ${invitedCanteenName.value} » n'a pas rejoint le groupe « ${creationCanteenName.value} ».`)
     })
 }
 
