@@ -43,7 +43,7 @@ const nav = computed(() => {
       { to: { name: "GestionnaireTunnelApproEgalim" }, title: "EGalim" },
       { to: { name: "GestionnaireTunnelApproOrigine" }, title: "Origine France et Europe" },
       { to: { name: "GestionnaireTunnelApproLocalCircuitCourt" }, title: "« Local » et circuit court" },
-      { to: { name: "GestionnaireTunnelApproRecapitulatif" }, title: "Récapitulatif", icon: "fr-icon-flag-fill" },
+      { to: { name: "GestionnaireTunnelApproRecapitulatif" }, title: "Faire ma télédéclaration", icon: "fr-icon-send-plane-fill" },
     ],
     thematiques: [
       { to: { name: "GestionnaireTunnelConvives" }, title: "Information convives" },
