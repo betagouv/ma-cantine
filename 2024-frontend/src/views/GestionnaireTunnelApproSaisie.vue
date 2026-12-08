@@ -1,15 +1,22 @@
 <script setup>
 import { ref, computed, onMounted } from "vue"
-import { useRoute } from "vue-router"
+import { storeToRefs } from "pinia"
+import { useRoute, useRouter } from "vue-router"
+import { useStorePurchaseSummary } from "@/stores/purchaseSummary.js"
 import { useStoreTeledeclaration } from "@/stores/teledeclaration.js"
+import { useRootStore } from "@/stores/root.js"
 import tunnelTeledeclarationService from "@/services/tunnelTeledeclaration.js"
 import documentation from "@/data/documentation.json"
 import AppHelpCard from "@/components/AppHelpCard.vue"
 import AppLinkRouter from "@/components/AppLinkRouter.vue"
+import DiagnosticPurchasesLinked from "@/components/DiagnosticPurchasesLinked.vue"
 
 /* Stores */
 const storeTeledeclaration = useStoreTeledeclaration()
+const storePurchaseSummary = useStorePurchaseSummary()
+const rootStore = useRootStore()
 const route = useRoute()
+const router = useRouter()
 
 /* Select */
 const select = ref()
@@ -30,6 +37,23 @@ onMounted(prefillSelect)
 /* Change */
 const selectRadio = () => {
   storeTeledeclaration.setValue(diagnosticTypeFieldName, select.value)
+}
+
+/* OSA */
+const { hasPurchaseTotal, hasPurchaseLocal } = storeToRefs(storePurchaseSummary)
+
+/* Autofill */
+const autofill = async () => {
+  storeTeledeclaration.autofillDiagnostic()
+  storeTeledeclaration.markPageAsVisited(route.meta)
+  const response = await storeTeledeclaration.saveDiagnostic(route.meta.volet)
+  if (response.status === "error") {
+    rootStore.notifyServerError(response)
+    return
+  }
+  await storeTeledeclaration.checkDiagnosticSteps()
+  // the « définition de local » field can't be filled from the purchases
+  router.push({ name: hasPurchaseLocal.value ? "GestionnaireTunnelApproLocalCircuitCourt" : "GestionnaireTunnelApproRecapitulatif" })
 }
 </script>
 <template>
@@ -52,4 +76,14 @@ const selectRadio = () => {
     @change="selectRadio"
     :error-message="errorMessage"
   />
+  <DiagnosticPurchasesLinked class="fr-mt-4w">
+    <DsfrButton
+      v-if="hasPurchaseTotal"
+      primary
+      label="Remplir automatiquement"
+      icon="fr-icon-arrow-right-line"
+      :icon-right="true"
+      @click="autofill"
+    />
+  </DiagnosticPurchasesLinked>
 </template>
