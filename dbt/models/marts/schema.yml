@@ -217,6 +217,16 @@ models:
         description: >
           Enseignes de l'établissement selon l'INSEE, séparées par des virgules (comme
           pat_liste), par exemple MAIRIE. Souvent vide ou générique.
+      - name: etablissement_uai
+        description: >
+          Codes UAI de l'établissement selon l'INSEE (identifiants des écoles et établissements
+          scolaires de l'Éducation nationale), séparés par des virgules. Souvent vide. Utile pour
+          vérifier le secteur scolaire déclaré par la cantine.
+      - name: etablissement_finess
+        description: >
+          Codes FINESS de l'établissement selon l'INSEE (identifiants des établissements sanitaires,
+          sociaux & médico-sociaux : hôpital, EHPAD...), séparés par des virgules. Souvent vide.
+          Utile pour vérifier le secteur santé / médico-social déclaré par la cantine.
       - name: etablissement_adresse
         description: >
           Adresse de l'établissement selon l'INSEE. Vide pour une cantine qui n'a qu'un SIREN
@@ -292,6 +302,10 @@ models:
         description: Nom commercial du siège selon l'INSEE. Souvent vide.
       - name: siege_enseignes
         description: Enseignes du siège selon l'INSEE, séparées par des virgules. Souvent vide.
+      - name: siege_uai
+        description: Codes UAI du siège (voir etablissement_uai). Pas ceux de la cantine.
+      - name: siege_finess
+        description: Codes FINESS du siège (voir etablissement_finess). Pas ceux de la cantine.
 
   - name: mart_teledeclarations
     description: >
