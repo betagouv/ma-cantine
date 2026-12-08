@@ -30,10 +30,10 @@ const isVoletTeledeclared = (volet) => {
 
 /* Badge */
 const getBadge = (volet) => {
-  if (isVoletTeledeclared(volet)) return { label: "Volet télédéclaré", type: "success" }
-  if (volet.hasErrors && volet.isAppro) return { label: "Volet avec erreurs", type: "error" }
+  if (isVoletTeledeclared(volet)) return { label: volet.isAppro ? "Télédéclaré" : "Volet télédéclaré", type: "success" }
+  if (volet.hasErrors && volet.isAppro) return { label: "Erreurs", type: "error" }
   if (volet.hasErrors) return { label: "Volet non finalisé", type: "error" }
-  return { label: "Volet non télédéclaré", type: "neutral" }
+  return { label: volet.isAppro ? "Non télédéclaré" : "Volet non télédéclaré", type: "neutral" }
 }
 </script>
 <template>
