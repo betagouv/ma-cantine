@@ -105,12 +105,14 @@ renamed as (
         end                                                     as unite_legale_date_fermeture,
         re -> 'unite_legale' ->> 'nature_juridique'             as unite_legale_nature_juridique,
         re -> 'unite_legale' ->> 'activite_principale'          as unite_legale_activite_principale,
+        re -> 'unite_legale' ->> 'activite_principale_naf25'    as unite_legale_activite_principale_naf25,
         re -> 'etablissement' ->> 'etat_administratif'          as etablissement_etat_administratif,
         case
             when re -> 'etablissement' ->> 'date_fermeture' ~ '^\d{4}-\d{2}-\d{2}$'
             then (re -> 'etablissement' ->> 'date_fermeture')::date
         end                                                     as etablissement_date_fermeture,
         re -> 'etablissement' ->> 'activite_principale'         as etablissement_activite_principale,
+        re -> 'etablissement' ->> 'activite_principale_naf25'   as etablissement_activite_principale_naf25,
         case
             when re -> 'etablissement' ->> 'adresse' !~ '^\[.*\]$'
             then re -> 'etablissement' ->> 'adresse'
@@ -128,6 +130,8 @@ renamed as (
         -- pas la cantine (sauf même SIRET), mais une localisation approximative de l'organisme.
         re -> 'siege' ->> 'siret'                               as siege_siret,
         re -> 'siege' ->> 'etat_administratif'                  as siege_etat_administratif,
+        re -> 'siege' ->> 'activite_principale'                 as siege_activite_principale,
+        re -> 'siege' ->> 'activite_principale_naf25'           as siege_activite_principale_naf25,
         case
             when re -> 'siege' ->> 'adresse' !~ '^\[.*\]$'
             then re -> 'siege' ->> 'adresse'
