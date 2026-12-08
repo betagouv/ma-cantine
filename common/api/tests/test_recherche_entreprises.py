@@ -182,6 +182,7 @@ class TestFetchRechercheEntreprisesData(unittest.TestCase):
                 "date_fermeture": None,
                 "nature_juridique": "7210",
                 "activite_principale": "84.11Z",
+                "activite_principale_naf25": "84.11Y",
             },
         )
         self.assertEqual(
@@ -190,6 +191,7 @@ class TestFetchRechercheEntreprisesData(unittest.TestCase):
                 "etat_administratif": "F",
                 "date_fermeture": "2000-05-01",
                 "activite_principale": "36.00Z",
+                "activite_principale_naf25": "36.00Y",
                 "adresse": "11 BD JEAN PAIN 38000 GRENOBLE",
                 "latitude": "45.186775",
                 "longitude": "5.736387",
@@ -203,6 +205,7 @@ class TestFetchRechercheEntreprisesData(unittest.TestCase):
                 "etat_administratif": "A",
                 "date_fermeture": None,
                 "activite_principale": "84.11Z",
+                "activite_principale_naf25": "84.11Y",
                 "adresse": "11 BD JEAN PAIN 38000 GRENOBLE",
                 "latitude": "45.186775",
                 "longitude": "5.736387",
@@ -266,6 +269,19 @@ class TestFetchRechercheEntreprisesData(unittest.TestCase):
         data = fetch_recherche_entreprises_data(siren="213401722")
         self.assertEqual(data["status"], "ok")
         self.assertIsNone(data["siege"])
+
+    def test_naf25_missing(self, mock):
+        # optional field (recent in the API): None if missing, doesn't fail the fetch
+        results = json.loads(json.dumps(MOCK_SIREN_213401722_RESULTS))
+        del results[0]["activite_principale_naf25"]
+        mock.get(
+            f"{RECHERCHE_ENTREPRISES_API_URL}?{DEFAULT_PARAMS}&q=213401722",
+            text=json.dumps({"results": results, "total_results": 1}),
+        )
+        data = fetch_recherche_entreprises_data(siren="213401722")
+        self.assertEqual(data["status"], "ok")
+        self.assertEqual(data["unite_legale"]["activite_principale"], "84.11Z")
+        self.assertIsNone(data["unite_legale"]["activite_principale_naf25"])
 
     def test_siren_not_found(self, mock):
         mock_fetch_geo_data_from_siren(mock, siren="000000000", success=True)
