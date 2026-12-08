@@ -30,7 +30,7 @@ const header = [
   {
     key: "type",
     label: "Type",
-    headerAttrs: { class: "fr-col-2" },
+    headerAttrs: { class: "fr-col-3" },
   },
   {
     key: "siret",
@@ -45,7 +45,7 @@ const header = [
   {
     key: "diagnostic",
     label: `Bilan ${lastYear}`,
-    headerAttrs: { class: "fr-col-2" },
+    headerAttrs: { class: "fr-col-1" },
   },
   {
     key: "actions",
@@ -107,7 +107,7 @@ const getDropdownLinks = (canteen) => {
   <DsfrDataTable
     title="Vos cantines"
     no-caption
-    class="ma-cantine--table-wrap"
+    class="ma-cantine--table-wrap canteens-table-managed-by-user"
     :headers-row="header"
     :rows="rows"
     :pagination="showPagination"
@@ -169,3 +169,13 @@ const getDropdownLinks = (canteen) => {
     </template>
   </DsfrDataTable>
 </template>
+
+<style lang="scss">
+.canteens-table-managed-by-user {
+  // Bilan : to avoid button or badge on 2 lines
+  th:nth-child(5),
+  td:nth-child(5) {
+    padding-right: 0 !important;
+  }
+}
+</style>
