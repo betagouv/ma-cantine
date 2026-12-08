@@ -60,7 +60,7 @@ const autofill = async () => {
   <div class="fr-grid-row fr-grid-row--gutters fr-grid-row--top fr-mb-4w">
     <div class="fr-col-12 fr-col-md-7">
       <p>Deux modes de saisie existent pour renseigner les données d’approvisionnements : le mode de saisie simplifiée et le mode de saisie détaillée.</p>
-      <p>Si vous avez utilisé <AppLinkRouter :to="{ name: 'PurchasesHome' }" title="l'Outil de Suivi des Achats" />  (ou que vos fournisseurs utilisent l’API ma cantine), alors vous pouvez opter pour la saisie automatique.</p>
+      <p>Si vous avez utilisé <AppLinkRouter :to="{ name: 'PurchasesHome' }" title="l'Outil de Suivi des Achats" />  (ou que vos fournisseurs utilisent l’API ma cantine), alors vous pouvez remplir automatiquement votre télédéclaration à partir de vos achats.</p>
     </div>
     <div class="fr-col-12 fr-col-md-5">
       <AppHelpCard title="Télédéclaration simplifiée ou détaillée : laquelle choisir ?">
