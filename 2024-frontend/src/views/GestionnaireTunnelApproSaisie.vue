@@ -9,6 +9,7 @@ import tunnelTeledeclarationService from "@/services/tunnelTeledeclaration.js"
 import documentation from "@/data/documentation.json"
 import AppHelpCard from "@/components/AppHelpCard.vue"
 import AppLinkRouter from "@/components/AppLinkRouter.vue"
+import AppLoader from "@/components/AppLoader.vue"
 import DiagnosticPurchasesLinked from "@/components/DiagnosticPurchasesLinked.vue"
 import DiagnosticModalPrefillComplete from "@/components/DiagnosticModalPrefillComplete.vue"
 
@@ -42,15 +43,19 @@ const selectRadio = () => {
 /* OSA */
 const { hasPurchaseTotal } = storeToRefs(storePurchaseSummary)
 const prefillModalOpened = ref(false)
+const autofillLoading = ref(false)
 const autofill = async () => {
+  autofillLoading.value = true
   storeTeledeclaration.autofillDiagnostic()
   storeTeledeclaration.markPageAsVisited(route.meta)
   const response = await storeTeledeclaration.saveDiagnostic(route.meta.volet)
   if (response.status === "error") {
+    autofillLoading.value = false
     rootStore.notifyServerError(response)
     return
   }
   await storeTeledeclaration.checkDiagnosticSteps()
+  autofillLoading.value = false
   prefillModalOpened.value = true
 }
 </script>
@@ -79,13 +84,17 @@ const autofill = async () => {
       <p>
         Si vous le souhaitez, vous pouvez opter pour la saisie automatique de tous les formulaires suivants (Achats EGalim, Origine France et UE, “Local” et circuit court) et visualiser directement votre récapitulatif.
       </p>
-      <DsfrButton
-        primary
-        label="Remplir automatiquement"
-        icon="fr-icon-arrow-right-line"
-        :icon-right="true"
-        @click="autofill"
-      />
+      <div class="ma-cantine--flex-start ma-cantine--flex-gap-1">
+        <DsfrButton
+          primary
+          label="Remplir automatiquement"
+          icon="fr-icon-arrow-right-line"
+          :icon-right="true"
+          :disabled="autofillLoading"
+          @click="autofill"
+        />
+        <AppLoader v-if="autofillLoading" />
+      </div>
     </template>
   </DiagnosticPurchasesLinked>
   <DiagnosticModalPrefillComplete :opened="prefillModalOpened" @close="prefillModalOpened = false" />
