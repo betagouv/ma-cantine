@@ -7,6 +7,7 @@ import canteensTableService from "@/services/canteensTable.js"
 import AppRawHTML from "@/components/AppRawHTML.vue"
 import AppDropdownMenu from "@/components/AppDropdownMenu.vue"
 import AppBadgeDiagnostic from "@/components/AppBadgeDiagnostic.vue"
+import AppBadgeCanteen from "@/components/AppBadgeCanteen.vue"
 
 /* Settings */
 const props = defineProps(["canteens"])
@@ -27,6 +28,11 @@ const header = [
     headerAttrs: { class: "fr-col-3" },
   },
   {
+    key: "type",
+    label: "Type",
+    headerAttrs: { class: "fr-col-2" },
+  },
+  {
     key: "siret",
     label: "SIRET / SIREN",
     headerAttrs: { class: "fr-col-1" },
@@ -34,11 +40,6 @@ const header = [
   {
     key: "city",
     label: "Commune </br> (code postal)",
-    headerAttrs: { class: "fr-col-2" },
-  },
-  {
-    key: "productionType",
-    label: "Type",
     headerAttrs: { class: "fr-col-2" },
   },
   {
@@ -59,15 +60,15 @@ const rows = computed(() => {
     const name = canteensTableService.getNameInfos(canteen)
     const siret = canteensTableService.getSiretOrSirenInfos(canteen)
     const city = canteen.productionType !== "groupe" ? canteensTableService.getCityInfos(canteen) : ""
-    const productionType = canteensTableService.getProductionTypeInfos(canteen) || "Non renseigné"
+    const type = { isGroupe: canteen.productionType === "groupe", groupe: canteen.groupe }
     const diagnostic = canteensTableService.getDiagnosticInfos(canteen)
     const actions = getDropdownLinks(canteen)
 
     rows.push({
       name,
+      type,
       siret,
       city,
-      productionType,
       diagnostic,
       actions,
     })
@@ -133,6 +134,9 @@ const getDropdownLinks = (canteen) => {
             {{ cell.satellitesCountSentence }}
           </router-link>
         </p>
+      </template>
+      <template v-else-if="colKey === 'type'">
+        <AppBadgeCanteen :canteen="cell" />
       </template>
       <template v-else-if="colKey === 'diagnostic'">
         <router-link
