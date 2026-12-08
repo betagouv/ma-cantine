@@ -86,7 +86,7 @@ Pour les cantines avec SIRET mais sans `city_insee_code` (ex : erreur de l'API R
 
 Lancer la commande `python manage.py canteen_update_recherche_entreprises_data_using_siret_or_siren` ("apply") : 1 appel API par Siret (ou Siren pour les cantines sans Siret) distinct.
 
-* Siret : données de l'unité légale & de l'établissement (`etat_administratif`, `date_fermeture`, `activite_principale` (NAF rév. 2) & `activite_principale_naf25` (NAF 2025, la référence INSEE à partir du 1er janvier 2027), + `nature_juridique` pour l'unité légale, + `adresse`, `latitude` & `longitude` pour l'établissement)
+* Siret : données de l'unité légale & de l'établissement (`etat_administratif`, `date_fermeture`, `activite_principale` (NAF rév. 2) & `activite_principale_naf25` (NAF 2025, la référence INSEE à partir du 1er janvier 2027), + `nature_juridique` & `nom_complet` (nom officiel) pour l'unité légale, + `adresse`, `latitude`, `longitude`, `nom_commercial` & `liste_enseignes` (souvent vides) pour l'établissement)
 * Siren : données de l'unité légale uniquement (son siège n'est pas la cantine)
 * Siret & Siren : données du siège de l'unité légale, à part (`siege` : `siret`, `adresse`, `latitude`, `longitude`, `commune`...). Ce n'est pas la cantine (sauf si même Siret), mais donne une localisation approximative pour les cantines sans Siret. Pour le remplir sur les données déjà récupérées : relancer sans `--only-missing`
 * `status` : `ok` ou `not_found` (Siret / Siren inconnu). En cas d'erreur API, la cantine n'est pas modifiée : relancer avec `--only-missing` (ne traite que les cantines jamais récupérées, ou dont le Siret / Siren a changé)

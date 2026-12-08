@@ -183,6 +183,7 @@ class TestFetchRechercheEntreprisesData(unittest.TestCase):
                 "nature_juridique": "7210",
                 "activite_principale": "84.11Z",
                 "activite_principale_naf25": "84.11Y",
+                "nom_complet": "SCE DES EAUX",
             },
         )
         self.assertEqual(
@@ -195,6 +196,8 @@ class TestFetchRechercheEntreprisesData(unittest.TestCase):
                 "adresse": "11 BD JEAN PAIN 38000 GRENOBLE",
                 "latitude": "45.186775",
                 "longitude": "5.736387",
+                "nom_commercial": None,  # missing in the API response
+                "liste_enseignes": ["SCE DES EAUX"],
             },
         )
         # the siege of the unite_legale: another SIRET than the canteen
@@ -210,6 +213,8 @@ class TestFetchRechercheEntreprisesData(unittest.TestCase):
                 "latitude": "45.186775",
                 "longitude": "5.736387",
                 "commune": "38185",
+                "nom_commercial": None,
+                "liste_enseignes": ["MAIRIE"],
             },
         )
 
