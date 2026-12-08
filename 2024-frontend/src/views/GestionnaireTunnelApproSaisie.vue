@@ -41,8 +41,6 @@ const selectRadio = () => {
 
 /* OSA */
 const { hasPurchaseTotal, hasPurchaseLocal } = storeToRefs(storePurchaseSummary)
-
-/* Autofill */
 const autofill = async () => {
   storeTeledeclaration.autofillDiagnostic()
   storeTeledeclaration.markPageAsVisited(route.meta)
