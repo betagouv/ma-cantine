@@ -3,14 +3,13 @@ import { computed } from "vue"
 import { storeToRefs } from "pinia"
 import { useRouter } from "vue-router"
 import { useStorePurchaseSummary } from "@/stores/purchaseSummary.js"
-import tunnelTeledeclarationService from "@/services/tunnelTeledeclaration.js"
+import TunnelTeledeclarationErrorsList from "@/components/TunnelTeledeclarationErrorsList.vue"
 
 defineProps(["opened"])
 const emit = defineEmits(["close"])
 
 const router = useRouter()
 const { hasPurchaseLocal } = storeToRefs(useStorePurchaseSummary())
-const definitionLocalLabel = tunnelTeledeclarationService.getField("definitionLocal").shortName
 
 /* Next step */
 const nextStep = computed(() => {
@@ -23,16 +22,20 @@ const nextStep = computed(() => {
   <DsfrModal
     :opened="opened"
     title="Le remplissage automatique a été effectué"
+    icon="fr-icon-check-line"
     @close="emit('close')"
   >
     <p>
       Toutes les données que vous avez renseignées dans votre Outil Suivi des Achats ont été intégrées à votre télédéclaration.
-      Vous pouvez retrouver le détail des informations renseignées dans l'étape récapitulatif.
-      Il est possible de modifier une des valeurs avant de télédéclarer.
     </p>
-    <p v-if="hasPurchaseLocal" class="fr-text--bold">
-      Attention : comme vous avez indiqué des achats dans la catégorie « Local », il vous reste à remplir manuellement le champ « {{ definitionLocalLabel }} ».
+    <p>
+      Vous pouvez retrouver le détail des informations renseignées dans l'étape récapitulatif,
+      <span class="fr-text--bold"> il est possible de modifier une des valeurs avant de télédéclarer.</span>
     </p>
+    <template v-if="hasPurchaseLocal">
+      <p>Vous avez des achats dans la catégorie « Local », vous devez renseigner manuellement le champ :</p>
+      <TunnelTeledeclarationErrorsList :errors="['definitionLocal']" />
+    </template>
     <div class="ma-cantine--flex-end">
       <DsfrButton
         primary
