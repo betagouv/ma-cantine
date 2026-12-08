@@ -133,6 +133,7 @@ const igpImage = `${logosFolder}/IGP.png`
 const stgImage = `${logosFolder}/STG.png`
 const hveImage = `${logosFolder}/hve.png`
 const rupImage = `${logosFolder}/rup.png`
+const commerceEquitableImage = `${logosFolder}/commerce-equitable.png`
 </script>
 <template>
   <div class="fr-mb-9w">
@@ -225,6 +226,8 @@ const rupImage = `${logosFolder}/rup.png`
   <div class="fr-mb-9w">
     <TunnelTeledeclarationGroupTitle
       title="Commerce équitable non bio, par famille de produits"
+      :logo="commerceEquitableImage"
+      logo-alt="Label Commerce équitable"
       :documentation="documentation.commerceEquitable"
     />
     <div class="fr-grid-row fr-grid-row--gutters">
