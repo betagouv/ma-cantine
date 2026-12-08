@@ -120,9 +120,6 @@ export default {
             message: `Votre message a bien été envoyé à ${this.canteen.name}. Merci de vôtre intérêt.`,
           })
 
-          if (this.$matomo) {
-            this.$matomo.trackEvent("message", "send", "canteen-email-contact")
-          }
           window.scrollTo(0, 0)
         })
         .catch((e) => this.$store.dispatch("notifyServerError", e))

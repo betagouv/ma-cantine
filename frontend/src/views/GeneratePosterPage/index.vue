@@ -372,10 +372,6 @@ export default {
       // this fixes an issue where the beginning of the pdf is blank depending on the scroll position
       window.scrollTo({ top: 0 })
 
-      if (this.$matomo) {
-        this.$matomo.trackEvent("form", "submit", "poster-generator")
-      }
-
       const htmlPoster = document.getElementById("canteen-poster")
       const canteenName = this.selectedCanteen.name || this.form.canteen.name
       const pdfOptions = {
