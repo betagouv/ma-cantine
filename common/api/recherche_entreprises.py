@@ -20,16 +20,20 @@ SIRET_RESPONSE_STATUS_API_ERROR = "api_error"
 # Canteen.recherche_entreprises_data: subset of the API response (add fields as the need comes)
 RECHERCHE_ENTREPRISES_DATA_STATUS_OK = "ok"
 RECHERCHE_ENTREPRISES_DATA_STATUS_NOT_FOUND = "not_found"
+# recent fields in the API response: None if missing (instead of failing the whole fetch)
+RECHERCHE_ENTREPRISES_DATA_OPTIONAL_FIELDS = ["activite_principale_naf25"]
 RECHERCHE_ENTREPRISES_DATA_UNITE_LEGALE_FIELDS = [
     "etat_administratif",  # "A" (active), "C" (cessée)
     "date_fermeture",  # e.g. "2025-05-18" (null if active)
     "nature_juridique",  # INSEE catégorie juridique, e.g. "7210" (commune)
-    "activite_principale",  # NAF code, e.g. "84.11Z" (administration publique générale)
+    "activite_principale",  # NAF rév. 2 code, e.g. "84.11Z" (administration publique générale)
+    "activite_principale_naf25",  # NAF 2025 code (INSEE reference from 2027-01-01), e.g. "84.11Y"
 ]
 RECHERCHE_ENTREPRISES_DATA_ETABLISSEMENT_FIELDS = [
     "etat_administratif",  # "A" (active), "F" (fermé)
     "date_fermeture",  # e.g. "2025-05-18" (null if active)
-    "activite_principale",  # NAF code, e.g. "56.29B" (autres services de restauration)
+    "activite_principale",  # NAF rév. 2 code, e.g. "56.29B" (autres services de restauration)
+    "activite_principale_naf25",  # NAF 2025 code
     "adresse",  # e.g. "3 RUE DU CHEMIN DE FER 59100 ROUBAIX"
     "latitude",  # string, e.g. "50.693979573878"
     "longitude",  # string, e.g. "3.16664533133567"
@@ -44,6 +48,7 @@ RECHERCHE_ENTREPRISES_DATA_SIEGE_FIELDS = [
     "etat_administratif",  # "A" (active), "F" (fermé)
     "date_fermeture",
     "activite_principale",
+    "activite_principale_naf25",
     "adresse",
     "latitude",
     "longitude",
@@ -227,6 +232,16 @@ def _find_matching_result(source, query, results):
     return None, None
 
 
+def _get_field(result, field):
+    """
+    Required fields: KeyError if missing (unexpected format, see fetch_recherche_entreprises_data)
+    Optional fields (RECHERCHE_ENTREPRISES_DATA_OPTIONAL_FIELDS): None if missing
+    """
+    if field in RECHERCHE_ENTREPRISES_DATA_OPTIONAL_FIELDS:
+        return result.get(field)
+    return result[field]
+
+
 def fetch_recherche_entreprises_data(siret=None, siren=None):
     """
     Fetch the data stored in Canteen.recherche_entreprises_data (using the SIRET, else the SIREN)
@@ -261,11 +276,12 @@ def fetch_recherche_entreprises_data(siret=None, siren=None):
         if unite_legale:
             data["status"] = RECHERCHE_ENTREPRISES_DATA_STATUS_OK
             data["unite_legale"] = {
-                field: unite_legale[field] for field in RECHERCHE_ENTREPRISES_DATA_UNITE_LEGALE_FIELDS
+                field: _get_field(unite_legale, field) for field in RECHERCHE_ENTREPRISES_DATA_UNITE_LEGALE_FIELDS
             }
             if etablissement:
                 data["etablissement"] = {
-                    field: etablissement[field] for field in RECHERCHE_ENTREPRISES_DATA_ETABLISSEMENT_FIELDS
+                    field: _get_field(etablissement, field)
+                    for field in RECHERCHE_ENTREPRISES_DATA_ETABLISSEMENT_FIELDS
                 }
             # .get(): the siege is extra info, a missing field must not fail the whole fetch
             siege = unite_legale.get("siege")
@@ -288,8 +304,10 @@ MOCK_SIREN_923412845_RESULTS = [
         "date_fermeture": None,
         "nature_juridique": "9220",
         "activite_principale": "94.99Z",
+        "activite_principale_naf25": "94.99Y",
         "siege": {
             "activite_principale": "94.99Z",
+            "activite_principale_naf25": "94.99Y",
             "adresse": "3 RUE DU CHEMIN DE FER 59100 ROUBAIX",
             "latitude": "50.693979573878",
             "longitude": "3.16664533133567",
@@ -314,8 +332,10 @@ MOCK_SIREN_213401722_RESULTS = [
         "date_fermeture": None,
         "nature_juridique": "7210",
         "activite_principale": "84.11Z",
+        "activite_principale_naf25": "84.11Y",
         "siege": {
             "activite_principale": "84.11Z",
+            "activite_principale_naf25": "84.11Y",
             "adresse": "1 PL GEORGES FRECHE 34070 MONTPELLIER",
             "latitude": "43.599168",
             "longitude": "3.896652",
@@ -360,8 +380,10 @@ MOCK_SIRET_92341284500011_RESULTS = [
         "date_fermeture": None,
         "nature_juridique": "9220",
         "activite_principale": "94.99Z",
+        "activite_principale_naf25": "94.99Y",
         "siege": {
             "activite_principale": "94.99Z",
+            "activite_principale_naf25": "94.99Y",
             "adresse": "3 RUE DU CHEMIN DE FER 59100 ROUBAIX",
             "latitude": "50.693979573878",
             "longitude": "3.16664533133567",
@@ -387,6 +409,7 @@ MOCK_SIRET_92341284500011_RESULTS = [
                 "liste_enseignes": None,
                 "region": "32",
                 "activite_principale": "94.99Z",
+                "activite_principale_naf25": "94.99Y",
                 "adresse": "3 RUE DU CHEMIN DE FER 59100 ROUBAIX",
                 "latitude": "50.693979573878",
                 "longitude": "3.16664533133567",
@@ -403,8 +426,10 @@ MOCK_SIRET_21340172201787_RESULTS = [
         "date_fermeture": None,
         "nature_juridique": "7210",
         "activite_principale": "84.11Z",
+        "activite_principale_naf25": "84.11Y",
         "siege": {
             "activite_principale": "84.11Z",
+            "activite_principale_naf25": "84.11Y",
             "adresse": "1 PL GEORGES FRECHE 34070 MONTPELLIER",
             "latitude": "43.599168",
             "longitude": "3.896652",
@@ -430,6 +455,7 @@ MOCK_SIRET_21340172201787_RESULTS = [
                 "liste_enseignes": ["MAIRIE"],
                 "region": "76",
                 "activite_principale": "84.11Z",
+                "activite_principale_naf25": "84.11Y",
                 "adresse": "1 PL GEORGES FRECHE 34070 MONTPELLIER",
                 "latitude": "43.599168",
                 "longitude": "3.896652",
@@ -446,8 +472,10 @@ MOCK_SIRET_21380185500072_RESULTS = [
         "date_fermeture": None,
         "nature_juridique": "7210",
         "activite_principale": "84.11Z",
+        "activite_principale_naf25": "84.11Y",
         "siege": {
             "activite_principale": "84.11Z",
+            "activite_principale_naf25": "84.11Y",
             "adresse": "11 BD JEAN PAIN 38000 GRENOBLE",
             "latitude": "45.186775",
             "longitude": "5.736387",
@@ -473,6 +501,7 @@ MOCK_SIRET_21380185500072_RESULTS = [
                 "liste_enseignes": ["SCE DES EAUX"],
                 "region": "84",
                 "activite_principale": "36.00Z",
+                "activite_principale_naf25": "36.00Y",
                 "adresse": "11 BD JEAN PAIN 38000 GRENOBLE",
                 "latitude": "45.186775",
                 "longitude": "5.736387",
