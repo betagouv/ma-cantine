@@ -209,6 +209,14 @@ models:
           Code NAF 2025 de l'établissement, la nomenclature de référence de l'INSEE à partir du
           1er janvier 2027 (remplace la NAF rév. 2). La correspondance avec etablissement_naf
           n'est pas toujours un pour un. Vide si la donnée a été récupérée avant son ajout.
+      - name: etablissement_nom_commercial
+        description: >
+          Nom commercial de l'établissement selon l'INSEE. Souvent vide. Pas le nom de la cantine
+          saisi sur ma cantine (voir nom).
+      - name: etablissement_enseigne
+        description: >
+          1re enseigne de l'établissement selon l'INSEE (il peut en avoir plusieurs), par exemple
+          MAIRIE. Souvent vide ou générique.
       - name: etablissement_adresse
         description: >
           Adresse de l'établissement selon l'INSEE. Vide pour une cantine qui n'a qu'un SIREN
@@ -243,6 +251,12 @@ models:
         description: >
           Code NAF 2025 de l'unité légale, par exemple 84.11Y (administration publique générale).
           Vide si la donnée a été récupérée avant son ajout.
+      - name: organisme_nom
+        description: >
+          Nom officiel de l'unité légale (raison sociale, + sigle entre parenthèses), par exemple
+          SODEXO SANTE MEDICO SOCIAL (SFS). Pour retrouver les cantines d'une société : seulement
+          celles dont le SIRET appartient à la société (pas les cantines concédées déclarées avec
+          le SIRET du client). Vide si la donnée a été récupérée avant son ajout.
       - name: siege_siret
         description: >
           SIRET du siège de l'unité légale (INSEE). Renseigné pour les cantines avec SIRET comme
@@ -274,6 +288,10 @@ models:
         description: >
           Code NAF 2025 du siège de l'unité légale (voir etablissement_naf25). Vide si la donnée a
           été récupérée avant son ajout.
+      - name: siege_nom_commercial
+        description: Nom commercial du siège selon l'INSEE. Souvent vide.
+      - name: siege_enseigne
+        description: 1re enseigne du siège selon l'INSEE. Souvent vide.
 
   - name: mart_teledeclarations
     description: >

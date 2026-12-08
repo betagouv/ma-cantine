@@ -106,6 +106,10 @@ renamed as (
         re -> 'unite_legale' ->> 'nature_juridique'             as unite_legale_nature_juridique,
         re -> 'unite_legale' ->> 'activite_principale'          as unite_legale_activite_principale,
         re -> 'unite_legale' ->> 'activite_principale_naf25'    as unite_legale_activite_principale_naf25,
+        case
+            when re -> 'unite_legale' ->> 'nom_complet' !~ '^\[.*\]$'
+            then re -> 'unite_legale' ->> 'nom_complet'
+        end                                                     as unite_legale_nom_complet,
         re -> 'etablissement' ->> 'etat_administratif'          as etablissement_etat_administratif,
         case
             when re -> 'etablissement' ->> 'date_fermeture' ~ '^\d{4}-\d{2}-\d{2}$'
@@ -113,6 +117,15 @@ renamed as (
         end                                                     as etablissement_date_fermeture,
         re -> 'etablissement' ->> 'activite_principale'         as etablissement_activite_principale,
         re -> 'etablissement' ->> 'activite_principale_naf25'   as etablissement_activite_principale_naf25,
+        case
+            when re -> 'etablissement' ->> 'nom_commercial' !~ '^\[.*\]$'
+            then re -> 'etablissement' ->> 'nom_commercial'
+        end                                                     as etablissement_nom_commercial,
+        -- 1re enseigne seulement (liste, souvent vide)
+        case
+            when re -> 'etablissement' -> 'liste_enseignes' ->> 0 !~ '^\[.*\]$'
+            then re -> 'etablissement' -> 'liste_enseignes' ->> 0
+        end                                                     as etablissement_enseigne,
         case
             when re -> 'etablissement' ->> 'adresse' !~ '^\[.*\]$'
             then re -> 'etablissement' ->> 'adresse'
@@ -132,6 +145,14 @@ renamed as (
         re -> 'siege' ->> 'etat_administratif'                  as siege_etat_administratif,
         re -> 'siege' ->> 'activite_principale'                 as siege_activite_principale,
         re -> 'siege' ->> 'activite_principale_naf25'           as siege_activite_principale_naf25,
+        case
+            when re -> 'siege' ->> 'nom_commercial' !~ '^\[.*\]$'
+            then re -> 'siege' ->> 'nom_commercial'
+        end                                                     as siege_nom_commercial,
+        case
+            when re -> 'siege' -> 'liste_enseignes' ->> 0 !~ '^\[.*\]$'
+            then re -> 'siege' -> 'liste_enseignes' ->> 0
+        end                                                     as siege_enseigne,
         case
             when re -> 'siege' ->> 'adresse' !~ '^\[.*\]$'
             then re -> 'siege' ->> 'adresse'
