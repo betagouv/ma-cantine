@@ -421,6 +421,8 @@ class CanteenActionsLightSerializer(ReadOnlySerializerMixin, serializers.ModelSe
             "postal_code",
             "production_type",
             "groupe",
+            "is_groupe",  # property
+            "is_petite_structure",
             "satellites_count",  # property
             "satellites_missing_data_count",  # property
             "action",  # annotate
