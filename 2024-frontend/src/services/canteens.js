@@ -90,19 +90,6 @@ const unlinkSatellite = (canteenId, satelliteId) => {
     .catch((e) => e)
 }
 
-const linkSatellite = (canteenId, satelliteId) => {
-  return fetch(`/api/v1/canteens/${canteenId}/satellites/${satelliteId}/link/`, {
-    method: "POST",
-    headers: {
-      "X-CSRFToken": window.CSRF_TOKEN || "",
-      "Content-Type": "application/json",
-    },
-  })
-    .then(verifyResponse)
-    .then((response) => response)
-    .catch((e) => e)
-}
-
 const fetchCanteensActions = (year) => {
   return fetch(`/api/v1/canteenActions/${year}`, {
     method: "GET",
@@ -239,7 +226,6 @@ export default {
   checkCanteen,
   deleteCanteen,
   fetchSatellites,
-  linkSatellite,
   unlinkSatellite,
   fetchCanteensActions,
   fetchCanteenLogo,
