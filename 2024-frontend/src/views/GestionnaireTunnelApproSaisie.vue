@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, onMounted } from "vue"
 import { storeToRefs } from "pinia"
-import { useRoute, useRouter } from "vue-router"
+import { useRoute } from "vue-router"
 import { useStorePurchaseSummary } from "@/stores/purchaseSummary.js"
 import { useStoreTeledeclaration } from "@/stores/teledeclaration.js"
 import { useRootStore } from "@/stores/root.js"
@@ -10,13 +10,13 @@ import documentation from "@/data/documentation.json"
 import AppHelpCard from "@/components/AppHelpCard.vue"
 import AppLinkRouter from "@/components/AppLinkRouter.vue"
 import DiagnosticPurchasesLinked from "@/components/DiagnosticPurchasesLinked.vue"
+import DiagnosticModalPrefillComplete from "@/components/DiagnosticModalPrefillComplete.vue"
 
 /* Stores */
 const storeTeledeclaration = useStoreTeledeclaration()
 const storePurchaseSummary = useStorePurchaseSummary()
 const rootStore = useRootStore()
 const route = useRoute()
-const router = useRouter()
 
 /* Select */
 const select = ref()
@@ -40,7 +40,8 @@ const selectRadio = () => {
 }
 
 /* OSA */
-const { hasPurchaseTotal, hasPurchaseLocal } = storeToRefs(storePurchaseSummary)
+const { hasPurchaseTotal } = storeToRefs(storePurchaseSummary)
+const prefillModalOpened = ref(false)
 const autofill = async () => {
   storeTeledeclaration.autofillDiagnostic()
   storeTeledeclaration.markPageAsVisited(route.meta)
@@ -50,7 +51,7 @@ const autofill = async () => {
     return
   }
   await storeTeledeclaration.checkDiagnosticSteps()
-  router.push({ name: hasPurchaseLocal.value ? "GestionnaireTunnelApproLocalCircuitCourt" : "GestionnaireTunnelApproRecapitulatif" })
+  prefillModalOpened.value = true
 }
 </script>
 <template>
@@ -87,4 +88,5 @@ const autofill = async () => {
       />
     </template>
   </DiagnosticPurchasesLinked>
+  <DiagnosticModalPrefillComplete :opened="prefillModalOpened" @close="prefillModalOpened = false" />
 </template>
