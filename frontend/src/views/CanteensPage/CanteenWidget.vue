@@ -159,14 +159,6 @@ export default {
         this.$router.push({ name: "NotFound" })
       })
   },
-  mounted() {
-    if (this.$matomo) {
-      const eventCategory = "iframe"
-      const eventAction = "view"
-      const eventName = "iframe-published-canteen"
-      this.$matomo.trackEvent(eventCategory, eventAction, eventName)
-    }
-  },
   watch: {
     orderedBadges(badges) {
       this.selectedBadgeKey = badges[0].key
