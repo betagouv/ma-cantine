@@ -266,6 +266,14 @@ models:
         description: Longitude du siège selon l'INSEE (mêmes cas de vide que l'adresse).
       - name: siege_commune
         description: Code INSEE de la commune du siège.
+      - name: siege_naf
+        description: >
+          Code NAF (rév. 2) du siège de l'unité légale : pas celui de la cantine (sauf
+          siege_est_cantine), souvent le même que organisme_naf.
+      - name: siege_naf25
+        description: >
+          Code NAF 2025 du siège de l'unité légale (voir etablissement_naf25). Vide si la donnée a
+          été récupérée avant son ajout.
 
   - name: mart_teledeclarations
     description: >

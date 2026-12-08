@@ -130,6 +130,8 @@ renamed as (
         -- pas la cantine (sauf même SIRET), mais une localisation approximative de l'organisme.
         re -> 'siege' ->> 'siret'                               as siege_siret,
         re -> 'siege' ->> 'etat_administratif'                  as siege_etat_administratif,
+        re -> 'siege' ->> 'activite_principale'                 as siege_activite_principale,
+        re -> 'siege' ->> 'activite_principale_naf25'           as siege_activite_principale_naf25,
         case
             when re -> 'siege' ->> 'adresse' !~ '^\[.*\]$'
             then re -> 'siege' ->> 'adresse'
