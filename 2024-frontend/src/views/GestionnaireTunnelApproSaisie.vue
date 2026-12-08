@@ -14,7 +14,6 @@ const route = useRoute()
 /* Select */
 const select = ref()
 const diagnosticTypeFieldName = "diagnosticType"
-const generatedFromPurchasesFieldName = "generatedFromPurchases"
 const field = computed(() => tunnelTeledeclarationService.getField(diagnosticTypeFieldName))
 const isRequired = computed(() => field.value.required)
 const label = computed(() => field.value.shortName)
@@ -32,7 +31,6 @@ onMounted(prefillSelect)
 /* Change */
 const selectRadio = () => {
   storeTeledeclaration.setValue(diagnosticTypeFieldName, select.value)
-  storeTeledeclaration.setValue(generatedFromPurchasesFieldName, false)
 }
 </script>
 <template>
