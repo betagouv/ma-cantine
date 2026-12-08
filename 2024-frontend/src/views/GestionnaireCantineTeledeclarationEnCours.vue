@@ -7,7 +7,6 @@ import { useStoreTeledeclaration } from "@/stores/teledeclaration.js"
 import { useRootStore } from "@/stores/root.js"
 import diagnosticService from "@/services/diagnostics.js"
 import diagnosticsMacaron from "@/services/diagnosticsMacaron.js"
-import urlService from "@/services/urls.js"
 import documentation from "@/data/documentation.json"
 import GestionnaireSidebarTitle from "@/components/GestionnaireSidebarTitle.vue"
 import AppDropdownMenu from "@/components/AppDropdownMenu.vue"
@@ -19,6 +18,7 @@ import DiagnosticPdf from "@/components/DiagnosticPdf.vue"
 import DiagnosticModalCancel from "@/components/DiagnosticModalCancel.vue"
 import DiagnosticModalEditApprovisionnements from "@/components/DiagnosticModalEditApprovisionnements.vue"
 import AppDeleteCard from "@/components/AppDeleteCard.vue"
+import CanteenCardPublicPage from "@/components/CanteenCardPublicPage.vue"
 import IconMacaronApprovisionnement from "@/components/IconMacaronApprovisionnement.vue"
 import IconMacaronInformation from "@/components/IconMacaronInformation.vue"
 import IconMacaronGaspillage from "@/components/IconMacaronGaspillage.vue"
@@ -132,10 +132,6 @@ const editLinks = [
   { label: "Modifier mes volets thématiques", to: { name: "GestionnaireTunnelConvives" } },
 ]
 
-/* Public page */
-const publicPageImg = "/static/images/doodles-dsfr/primary/SittingChef.png"
-const publicPageLink = computed(() => ({ name: "CanteenPage", params: { canteenUrlComponent: urlService.getCanteenUrl(canteenInformations.value) } }))
-
 /* Cancel teledeclaration */
 const showCancelModal = ref(false)
 </script>
@@ -220,16 +216,7 @@ const showCancelModal = ref(false)
       <DsfrButton label="Aller sur l'Outil Suivi des Achats" @click="router.push({ name: 'PurchasesHome' })" secondary />
     </DiagnosticPurchasesLinked>
   </div>
-  <div v-if="isTeledeclared && !canteenInformations.isGroupe" class="fr-mb-5w">
-    <DsfrCard
-      :horizontal="true"
-      title="Consulter la page publique de ma cantine"
-      description="Partagez les résultats de votre progression EGalim via votre page publique dédiée."
-      :link="publicPageLink"
-      :img-src="publicPageImg"
-      alt-img=""
-    />
-  </div>
+  <CanteenCardPublicPage v-if="isTeledeclared" :canteen="canteenInformations" class="fr-mb-5w" />
   <AppDeleteCard
     v-if="isTeledeclared"
     id="annuler-teledeclaration"

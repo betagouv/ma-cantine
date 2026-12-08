@@ -1,0 +1,22 @@
+<script setup>
+import { computed } from "vue"
+import urlService from "@/services/urls.js"
+
+const props = defineProps(["canteen"])
+
+const img = "/static/images/doodles-dsfr/primary/SittingChef.png"
+const link = computed(() => ({ name: "CanteenPage", params: { canteenUrlComponent: urlService.getCanteenUrl(props.canteen) } }))
+</script>
+
+<template>
+  <div v-if="!canteen.isGroupe">
+    <DsfrCard
+      :horizontal="true"
+      title="Consulter la page publique de ma cantine"
+      description="Partagez les résultats de votre progression EGalim via votre page publique dédiée."
+      :link="link"
+      :img-src="img"
+      alt-img=""
+    />
+  </div>
+</template>
