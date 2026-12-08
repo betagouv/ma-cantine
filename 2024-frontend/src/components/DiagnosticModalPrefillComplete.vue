@@ -40,6 +40,8 @@ const nextStep = computed(() => {
       <DsfrButton
         primary
         :label="nextStep.label"
+        icon="fr-icon-arrow-right-line"
+        :icon-right="true"
         @click="router.push({ name: nextStep.name })"
       />
     </div>
