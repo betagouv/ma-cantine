@@ -3,12 +3,10 @@ import { computed, ref } from "vue"
 import { storeToRefs } from "pinia"
 import { useStorePurchaseSummary } from "@/stores/purchaseSummary.js"
 import { formatNumber } from "@/utils.js"
-import { useRouter } from "vue-router"
 import documentation from "@/data/documentation.json"
 import AppModalIframe from "@/components/AppModalIframe.vue"
 
 /* Store */
-const router = useRouter()
 const purchaseSummaryStore = useStorePurchaseSummary()
 const { purchaseSummary, hasPurchaseTotal } = storeToRefs(purchaseSummaryStore)
 const purchaseAmount = computed(() => `${formatNumber(purchaseSummary.value?.valeurTotale)} €`)
@@ -17,11 +15,6 @@ const iconLink = "/static/images/logo-osa-bleu.svg"
 /* Modal */
 const modalTitle = "En savoir plus sur l’Outil Suivi des Achats"
 const opened = ref(false)
-
-/* Actions */
-const goToPurchases = () => {
-  router.push({ name: 'PurchasesHome' })
-}
 </script>
 
 <template>
@@ -37,10 +30,7 @@ const goToPurchases = () => {
     <p v-else class="fr-mb-1w">
       Vous n’avez pas d’achats détectés dans votre suivi des achats.
     </p>
-    <p>
-      Si vous utilisez l’Outil de Suivi des Achats, pour pré-remplir votre télédéclaration, assurez-vous d’avoir complété l’ensemble de vos achats de l’année précédente.
-    </p>
-    <DsfrButton label="Aller sur l'Outil Suivi des Achats" @click="goToPurchases" secondary />
+    <slot />
     <AppModalIframe :opened="opened" :title="modalTitle" :src="documentation.mesAchats" @close="opened = false" />
   </div>
 </template>
