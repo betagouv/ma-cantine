@@ -35,6 +35,10 @@ const openInvitationModal = (invitation) => {
   showInvitationModal.value = true
 }
 
+const updateCanteenGroupe = (invitation) => {
+  canteenStore.setValue("groupe", invitation.creationCanteen)
+}
+
 /* Reload the teledeclaration data when coming back to the canteen pages */
 onBeforeRouteLeave(() => teledeclarationStore.refreshStore())
 
@@ -133,6 +137,7 @@ const menuItems = computed(() =>  {
       :invitation="invitationSelected"
       :canteen-action="canteenAction"
       @close="showInvitationModal = false"
+      @accept="updateCanteenGroupe"
     />
   </div>
 </template>
