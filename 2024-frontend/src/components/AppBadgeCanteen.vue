@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from "vue"
 
-const props = defineProps(["canteen"])
+const props = defineProps(["canteen", "noBadge"])
 
 const badge = computed(() => {
   const isGroupe = props.canteen?.isGroupe
@@ -13,5 +13,6 @@ const badge = computed(() => {
 </script>
 
 <template>
-  <DsfrBadge :label="badge.label" :type="badge.type" :noIcon="true" />
+  <p v-if="noBadge" class="fr-text--xs fr-mb-0 ma-cantine--text-uppercase">{{ badge.label }}</p>
+  <DsfrBadge v-else :label="badge.label" :type="badge.type" :noIcon="true" />
 </template>

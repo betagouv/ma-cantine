@@ -136,7 +136,7 @@ const getDropdownLinks = (canteen) => {
         </p>
       </template>
       <template v-else-if="colKey === 'type'">
-        <AppBadgeCanteen :canteen="cell" />
+        <AppBadgeCanteen :canteen="cell" :no-badge="true" />
       </template>
       <template v-else-if="colKey === 'diagnostic'">
         <router-link
