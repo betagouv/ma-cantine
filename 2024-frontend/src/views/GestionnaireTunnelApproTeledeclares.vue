@@ -4,6 +4,7 @@ import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
 import { useStoreCanteen } from '@/stores/canteen'
 import AppLinkRouter from '@/components/AppLinkRouter.vue'
+import CanteenCardPublicPage from '@/components/CanteenCardPublicPage.vue'
 
 /* Router */
 const router = useRouter()
@@ -62,5 +63,5 @@ const topButtons = computed(() => {
       <span class="ma-cantine--bold">Contribuer de manière anonyme à l’Observatoire EGalim</span> en restauration collective et au bilan statistique annuel, transmis chaque année au Parlement.
     </li>
   </ul>
-  <DsfrButton v-if="!isGroupe" secondary label="Voir ma page publique" icon="ri-global-line" @click="router.push({ name: 'CanteenPage' })" />
+  <CanteenCardPublicPage :canteen="canteenInformations" class="fr-mb-4w" />
 </template>
