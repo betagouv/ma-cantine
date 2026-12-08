@@ -24,10 +24,10 @@ const opened = ref(false)
       <p class="diagnostic-purchases-linked__title fr-text--bold fr-mb-0">Souhaitez-vous pré-remplir votre bilan à partir des données de votre suivi des achats ?</p>
       <DsfrButton label="En savoir +" icon="ri-information-line" secondary class="diagnostic-purchases-linked__button" size="sm" @click="opened = true" />
     </div>
-    <p v-if="hasPurchaseTotal" class="fr-mb-1w">
+    <p v-if="hasPurchaseTotal">
       Vous avez <span class="fr-text--bold">{{ purchaseAmount }}</span> d’achats détectés dans votre suivi des achats.
     </p>
-    <p v-else class="fr-mb-1w">
+    <p v-else>
       Vous n’avez pas d’achats détectés dans votre suivi des achats.
     </p>
     <slot />
