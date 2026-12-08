@@ -52,7 +52,6 @@ const autofill = async () => {
     return
   }
   await storeTeledeclaration.checkDiagnosticSteps()
-  // the « définition de local » field can't be filled from the purchases
   router.push({ name: hasPurchaseLocal.value ? "GestionnaireTunnelApproLocalCircuitCourt" : "GestionnaireTunnelApproRecapitulatif" })
 }
 </script>
