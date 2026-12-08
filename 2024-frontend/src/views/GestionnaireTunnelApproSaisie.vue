@@ -15,7 +15,6 @@ const route = useRoute()
 const select = ref()
 const diagnosticTypeFieldName = "diagnosticType"
 const field = computed(() => tunnelTeledeclarationService.getField(diagnosticTypeFieldName))
-const isRequired = computed(() => field.value.required)
 const label = computed(() => field.value.shortName)
 const errorMessage = computed(() => {
   const errors = tunnelTeledeclarationService.getFieldError(diagnosticTypeFieldName, storeTeledeclaration.getDisplayedErrors(route.meta))
@@ -48,7 +47,6 @@ const selectRadio = () => {
   <DsfrRadioButtonSet
     v-model="select"
     :small="true"
-    :required="isRequired"
     :legend="label"
     :options="field.options"
     @change="selectRadio"
