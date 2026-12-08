@@ -118,4 +118,4 @@ Le jeu de données est mis à jour 2 fois par an. Voir [common/api/datagouv/pat.
 * mettre à jour le fichier source : `PAT_DATAGOUV_DATE`, `PAT_DATAGOUV_RESOURCE_ID` & `PAT_DATAGOUV_CSV_URL` (prendre le CSV ISO-8859-1)
 * frontend : regénérer `2024-frontend/src/data/pats.json` avec `python manage.py generate_geo_data_to_json --scope pat` (`pat.json` → `pats.json`)
 * reset le cache (`cache.clear()`)
-* lancer la commande de mise à jour des cantines : `python manage.py canteen_update_geo_data_using_city_insee_code --fields pat_list pat_lib_list --overwrite` ("apply")
+* lancer la commande de mise à jour des cantines : `python manage.py canteen_update_geo_data_using_city_insee_code --fields pat_list pat_lib_list --overwrite` ("apply"). Ajouter `--skip-history` pour ne pas créer d'entrée d'historique (1 par cantine modifiée sinon)

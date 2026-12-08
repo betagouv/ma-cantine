@@ -34,6 +34,7 @@ class Command(MaCantineBaseCommand):
     - loops over all the canteens with a city_insee_code (including deleted ones), and only saves the updated ones
     - saves in batches with bulk_update_with_history (only the updated geo fields): much faster than 1 save() per canteen
         - the history is kept (with the change_reason & the COMMAND source), modification_date is not updated
+        - --skip-history: no history entries (plain bulk_update), e.g. for a mass update of the PAT labels
         - Canteen.save() & the post_save signals are skipped: fine here, as none of their logic depends on these geo fields
           (and the city_insee_code is never changed)
 
@@ -47,6 +48,7 @@ class Command(MaCantineBaseCommand):
     - python manage.py canteen_update_geo_data_using_city_insee_code
     - python manage.py canteen_update_geo_data_using_city_insee_code --apply
     - python manage.py canteen_update_geo_data_using_city_insee_code --fields pat_list pat_lib_list --overwrite --apply
+    - python manage.py canteen_update_geo_data_using_city_insee_code --fields pat_list pat_lib_list --overwrite --skip-history --apply
     """
 
     help = "Update the geo fields of canteens using their city_insee_code (fill the missing ones, or overwrite)"
@@ -66,6 +68,12 @@ class Command(MaCantineBaseCommand):
             default=False,
         )
         parser.add_argument(
+            "--skip-history",
+            action="store_true",
+            help="Don't create history entries for the updated canteens (USE WITH CAUTION: no trace of the change).",
+            default=False,
+        )
+        parser.add_argument(
             "--apply",
             action="store_true",
             help="To apply changes, otherwise just show what would be done (dry run).",
@@ -77,6 +85,7 @@ class Command(MaCantineBaseCommand):
         fields = options["fields"]
         overwrite = options["overwrite"]
         apply = options["apply"]
+        self.skip_history = options["skip_history"]
 
         if overwrite and (not fields or not set(fields).issubset(GEO_FIELDS_OVERWRITABLE)):
             raise CommandError(f"--overwrite requires --fields, among: {', '.join(GEO_FIELDS_OVERWRITABLE)}")
@@ -87,6 +96,8 @@ class Command(MaCantineBaseCommand):
         logger.info(f"Mode: {'overwrite' if overwrite else 'fill missing'} ({', '.join(fields)})")
         if not apply:
             logger.info("Dry run mode, no changes will be applied.")
+        if self.skip_history:
+            logger.info("Skip history mode, no history entries will be created.")
 
         pat_mapping = map_pat_list_to_communes_insee_code()
         if overwrite:
@@ -136,10 +147,13 @@ class Command(MaCantineBaseCommand):
 
     def save_batch(self, canteen_batch, canteen_batch_fields, change_reason):
         """
-        Save a batch of canteens (only the updated geo fields), with their history
+        Save a batch of canteens (only the updated geo fields), with their history (unless --skip-history)
         - fields: all the fields updated in the batch (a canteen may not have updated all of them: same value rewritten)
         - manager: all_objects, to also update the deleted canteens (the default manager excludes them)
         """
+        if self.skip_history:
+            Canteen.all_objects.bulk_update(canteen_batch, fields=sorted(canteen_batch_fields))
+            return
         bulk_update_with_history(
             canteen_batch,
             Canteen,
