@@ -26,6 +26,8 @@ RECHERCHE_ENTREPRISES_DATA_OPTIONAL_FIELDS = [
     "nom_complet",
     "nom_commercial",
     "liste_enseignes",
+    "liste_uai",
+    "liste_finess",
 ]
 RECHERCHE_ENTREPRISES_DATA_UNITE_LEGALE_FIELDS = [
     "etat_administratif",  # "A" (active), "C" (cessée)
@@ -45,6 +47,8 @@ RECHERCHE_ENTREPRISES_DATA_ETABLISSEMENT_FIELDS = [
     "longitude",  # string, e.g. "3.16664533133567"
     "nom_commercial",  # string, often null
     "liste_enseignes",  # list of strings, often null, e.g. ["MAIRIE"]
+    "liste_uai",  # UAI codes (schools, Éducation nationale), list of strings, often null, e.g. ["0341234A"]
+    "liste_finess",  # FINESS codes (health & social-care establishments), list of strings, often null
     # also in the API response, but not stored:
     # "coordonnees",  # "latitude,longitude": duplicate of latitude & longitude, e.g. "50.693979573878,3.16664533133567"
     # "geo_adresse",  # address normalized with the BAN (mixed case): always empty (null) in the API responses
@@ -63,6 +67,8 @@ RECHERCHE_ENTREPRISES_DATA_SIEGE_FIELDS = [
     "commune",  # INSEE code, e.g. "34172"
     "nom_commercial",
     "liste_enseignes",
+    "liste_uai",
+    "liste_finess",
 ]
 
 
@@ -509,6 +515,8 @@ MOCK_SIRET_21380185500072_RESULTS = [
                 "etat_administratif": "F",  # closed
                 "libelle_commune": "GRENOBLE",
                 "liste_enseignes": ["SCE DES EAUX"],
+                "liste_uai": ["0380000A"],  # fictitious
+                "liste_finess": None,
                 "region": "84",
                 "activite_principale": "36.00Z",
                 "activite_principale_naf25": "36.00Y",

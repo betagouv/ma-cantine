@@ -198,6 +198,8 @@ class TestFetchRechercheEntreprisesData(unittest.TestCase):
                 "longitude": "5.736387",
                 "nom_commercial": None,  # missing in the API response
                 "liste_enseignes": ["SCE DES EAUX"],
+                "liste_uai": ["0380000A"],
+                "liste_finess": None,
             },
         )
         # the siege of the unite_legale: another SIRET than the canteen
@@ -215,6 +217,8 @@ class TestFetchRechercheEntreprisesData(unittest.TestCase):
                 "commune": "38185",
                 "nom_commercial": None,
                 "liste_enseignes": ["MAIRIE"],
+                "liste_uai": None,  # missing in the API response
+                "liste_finess": None,
             },
         )
 
