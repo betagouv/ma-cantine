@@ -213,10 +213,10 @@ models:
         description: >
           Nom commercial de l'établissement selon l'INSEE. Souvent vide. Pas le nom de la cantine
           saisi sur ma cantine (voir nom).
-      - name: etablissement_enseigne
+      - name: etablissement_enseignes
         description: >
-          1re enseigne de l'établissement selon l'INSEE (il peut en avoir plusieurs), par exemple
-          MAIRIE. Souvent vide ou générique.
+          Enseignes de l'établissement selon l'INSEE, séparées par des virgules (comme
+          pat_liste), par exemple MAIRIE. Souvent vide ou générique.
       - name: etablissement_adresse
         description: >
           Adresse de l'établissement selon l'INSEE. Vide pour une cantine qui n'a qu'un SIREN
@@ -290,8 +290,8 @@ models:
           été récupérée avant son ajout.
       - name: siege_nom_commercial
         description: Nom commercial du siège selon l'INSEE. Souvent vide.
-      - name: siege_enseigne
-        description: 1re enseigne du siège selon l'INSEE. Souvent vide.
+      - name: siege_enseignes
+        description: Enseignes du siège selon l'INSEE, séparées par des virgules. Souvent vide.
 
   - name: mart_teledeclarations
     description: >

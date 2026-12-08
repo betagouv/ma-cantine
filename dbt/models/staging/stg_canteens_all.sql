@@ -121,11 +121,8 @@ renamed as (
             when re -> 'etablissement' ->> 'nom_commercial' !~ '^\[.*\]$'
             then re -> 'etablissement' ->> 'nom_commercial'
         end                                                     as etablissement_nom_commercial,
-        -- 1re enseigne seulement (liste, souvent vide)
-        case
-            when re -> 'etablissement' -> 'liste_enseignes' ->> 0 !~ '^\[.*\]$'
-            then re -> 'etablissement' -> 'liste_enseignes' ->> 0
-        end                                                     as etablissement_enseigne,
+        -- liste JSON brute (souvent vide) : aplatie dans mart_cantines
+        re -> 'etablissement' -> 'liste_enseignes'              as etablissement_liste_enseignes,
         case
             when re -> 'etablissement' ->> 'adresse' !~ '^\[.*\]$'
             then re -> 'etablissement' ->> 'adresse'
@@ -149,10 +146,7 @@ renamed as (
             when re -> 'siege' ->> 'nom_commercial' !~ '^\[.*\]$'
             then re -> 'siege' ->> 'nom_commercial'
         end                                                     as siege_nom_commercial,
-        case
-            when re -> 'siege' -> 'liste_enseignes' ->> 0 !~ '^\[.*\]$'
-            then re -> 'siege' -> 'liste_enseignes' ->> 0
-        end                                                     as siege_enseigne,
+        re -> 'siege' -> 'liste_enseignes'                      as siege_liste_enseignes,
         case
             when re -> 'siege' ->> 'adresse' !~ '^\[.*\]$'
             then re -> 'siege' ->> 'adresse'
