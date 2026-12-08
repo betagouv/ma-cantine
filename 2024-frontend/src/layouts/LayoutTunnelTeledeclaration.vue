@@ -5,7 +5,6 @@ import { onBeforeRouteLeave, useRoute, useRouter } from "vue-router"
 import { useRootStore } from "@/stores/root.js"
 import { useStoreCanteen } from "@/stores/canteen.js"
 import { useStoreTeledeclaration } from "@/stores/teledeclaration.js"
-import { useStorePurchaseSummary } from "@/stores/purchaseSummary.js"
 import TunnelTeledeclarationNavApprovisionnements from "@/components/TunnelTeledeclarationNavApprovisionnements.vue"
 import TunnelTeledeclarationNavThematiques from "@/components/TunnelTeledeclarationNavThematiques.vue"
 import TunnelTeledeclarationNavSidebar from "@/components/TunnelTeledeclarationNavSidebar.vue"
@@ -32,7 +31,6 @@ const canteenStore = useStoreCanteen()
 const { canteenInformations } = storeToRefs(canteenStore)
 const teledeclarationStore = useStoreTeledeclaration()
 const { isTeledeclared, forceRenderRefresh } = storeToRefs(teledeclarationStore)
-const purchaseSummaryStore = useStorePurchaseSummary()
 
 /* Navigation */
 const nav = computed(() => {
@@ -56,17 +54,6 @@ const nav = computed(() => {
   }
 })
 
-/* Saisie automatique */
-const checkRedirect = (page) => {
-  const isSaisie = currentRoute.value === "GestionnaireTunnelApproSaisie"
-  const hasSelectAutofill = teledeclarationStore.hasSelectAutofill
-  const isNotGeneratedFromPurchasesYet = !teledeclarationStore.diagnostic?.generatedFromPurchases
-  const goToNextPage = page === route.meta.next
-  const autofillRedirect = isSaisie && hasSelectAutofill && isNotGeneratedFromPurchasesYet && goToNextPage
-  if (!autofillRedirect) return page
-  return purchaseSummaryStore.hasPurchaseLocal ? "GestionnaireTunnelApproLocalCircuitCourt" : "GestionnaireTunnelApproRecapitulatif"
-}
-
 /* Save */
 const save = ({ page, checkErrors }) => {
   if (checkErrors) saveWithErrorCheck(page)
@@ -74,10 +61,9 @@ const save = ({ page, checkErrors }) => {
 }
 
 const saveWithErrorCheck = async (page) => {
-  const pageToGo = checkRedirect(page)
   teledeclarationStore.markPageAsVisited(route.meta)
   const response = await teledeclarationStore.saveDiagnostic(route.meta.volet)
-  if (response.status === "error") displayErrors(pageToGo)
+  if (response.status === "error") displayErrors(page)
   else {
     await teledeclarationStore.checkDiagnosticSteps()
     displayErrors(page)
