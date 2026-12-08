@@ -22,7 +22,6 @@ const errorMessage = computed(() => {
   const errors = tunnelTeledeclarationService.getFieldError(diagnosticTypeFieldName, storeTeledeclaration.getDisplayedErrors(route.meta))
   return errors ? errors.join('. ') : ''
 })
-const options = computed(() => field.value.options || [])
 
 /* Prefill */
 const prefillSelect = () => {
@@ -53,7 +52,7 @@ const selectRadio = () => {
     :small="true"
     :required="isRequired"
     :legend="label"
-    :options="options"
+    :options="field.options"
     @change="selectRadio"
     :error-message="errorMessage"
   />
