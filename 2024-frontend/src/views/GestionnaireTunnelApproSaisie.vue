@@ -77,13 +77,17 @@ const autofill = async () => {
     :error-message="errorMessage"
   />
   <DiagnosticPurchasesLinked class="fr-mt-4w">
-    <DsfrButton
-      v-if="hasPurchaseTotal"
-      primary
-      label="Remplir automatiquement"
-      icon="fr-icon-arrow-right-line"
-      :icon-right="true"
-      @click="autofill"
-    />
+    <template v-if="hasPurchaseTotal">
+      <p>
+        Si vous le souhaitez, vous pouvez opter pour la saisie automatique de tous les formulaires suivants (Achats EGalim, Origine France et UE, “Local” et circuit court) et visualiser directement votre récapitulatif.
+      </p>
+      <DsfrButton
+        primary
+        label="Remplir automatiquement"
+        icon="fr-icon-arrow-right-line"
+        :icon-right="true"
+        @click="autofill"
+      />
+    </template>
   </DiagnosticPurchasesLinked>
 </template>
