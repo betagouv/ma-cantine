@@ -56,6 +56,7 @@ cantines as (
         etablissement_etat_administratif,
         etablissement_date_fermeture,
         etablissement_activite_principale,
+        etablissement_activite_principale_naf25,
         etablissement_adresse,
         etablissement_latitude,
         etablissement_longitude,
@@ -63,6 +64,7 @@ cantines as (
         unite_legale_date_fermeture,
         unite_legale_nature_juridique,
         unite_legale_activite_principale,
+        unite_legale_activite_principale_naf25,
         siege_siret,
         siege_etat_administratif,
         siege_adresse,
@@ -152,6 +154,7 @@ select
     etablissement_etat_administratif = 'F'              as etablissement_ferme,
     etablissement_date_fermeture,
     etablissement_activite_principale                   as etablissement_naf,
+    etablissement_activite_principale_naf25             as etablissement_naf25,
     etablissement_adresse,
     etablissement_latitude,
     etablissement_longitude,
@@ -162,6 +165,7 @@ select
     -- commercial) et 7 (personne morale et organisme soumis au droit administratif)
     left(unite_legale_nature_juridique, 1) in ('4', '7') as organisme_public,
     unite_legale_activite_principale                    as organisme_naf,
+    unite_legale_activite_principale_naf25              as organisme_naf25,
     -- siege_* = le siège de l'organisme (SIREN), pour les cantines avec SIRET comme avec SIREN :
     -- ce n'est pas la cantine (sauf siege_est_cantine), seulement une localisation approximative.
     siege_siret,

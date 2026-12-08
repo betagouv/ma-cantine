@@ -203,7 +203,12 @@ models:
         description: >
           Code NAF (rév. 2) de l'établissement, par exemple 56.29B (autres services de
           restauration) ou 85.20Z (enseignement primaire). Plus précis que organisme_naf.
-          Code seulement, libellés dans la nomenclature INSEE.
+          Code seulement, libellés dans la nomenclature INSEE. Voir aussi etablissement_naf25.
+      - name: etablissement_naf25
+        description: >
+          Code NAF 2025 de l'établissement, la nomenclature de référence de l'INSEE à partir du
+          1er janvier 2027 (remplace la NAF rév. 2). La correspondance avec etablissement_naf
+          n'est pas toujours un pour un. Vide si la donnée a été récupérée avant son ajout.
       - name: etablissement_adresse
         description: >
           Adresse de l'établissement selon l'INSEE. Vide pour une cantine qui n'a qu'un SIREN
@@ -234,6 +239,10 @@ models:
         description: >
           Code NAF (rév. 2) de l'unité légale, souvent 84.11Z (administration publique générale)
           pour une commune : moins parlant que etablissement_naf.
+      - name: organisme_naf25
+        description: >
+          Code NAF 2025 de l'unité légale, par exemple 84.11Y (administration publique générale).
+          Vide si la donnée a été récupérée avant son ajout.
       - name: siege_siret
         description: >
           SIRET du siège de l'unité légale (INSEE). Renseigné pour les cantines avec SIRET comme
