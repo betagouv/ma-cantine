@@ -76,7 +76,7 @@ const autofill = async () => {
     @change="selectRadio"
     :error-message="errorMessage"
   />
-  <DiagnosticPurchasesLinked class="fr-mt-4w">
+  <DiagnosticPurchasesLinked class="fr-mt-4w fr-mb-6w">
     <template v-if="hasPurchaseTotal">
       <p>
         Si vous le souhaitez, vous pouvez opter pour la saisie automatique de tous les formulaires suivants (Achats EGalim, Origine France et UE, “Local” et circuit court) et visualiser directement votre récapitulatif.
