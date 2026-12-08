@@ -7,10 +7,12 @@ import { useStoreTeledeclaration } from "@/stores/teledeclaration.js"
 import { useRootStore } from "@/stores/root.js"
 import diagnosticService from "@/services/diagnostics.js"
 import diagnosticsMacaron from "@/services/diagnosticsMacaron.js"
+import urlService from "@/services/urls.js"
 import documentation from "@/data/documentation.json"
 import GestionnaireSidebarTitle from "@/components/GestionnaireSidebarTitle.vue"
 import AppDropdownMenu from "@/components/AppDropdownMenu.vue"
 import AppHelpCard from "@/components/AppHelpCard.vue"
+import AppLinkRouter from "@/components/AppLinkRouter.vue"
 import DiagnosticSatellitesLinked from "@/components/DiagnosticSatellitesLinked.vue"
 import DiagnosticPurchasesLinked from "@/components/DiagnosticPurchasesLinked.vue"
 import DiagnosticSummaryAccordions from "@/components/DiagnosticSummaryAccordions.vue"
@@ -31,6 +33,7 @@ const router = useRouter()
 const currentYear = new Date().getFullYear()
 const { canteenInformations } = storeToRefs(canteenStore)
 const isConceded = computed(() => canteenInformations.value.managementType === "conceded")
+const publicPageLink = computed(() => ({ name: "CanteenPage", params: { canteenUrlComponent: urlService.getCanteenUrl(canteenInformations.value) } }))
 
 /* Teledeclaration */
 const teledeclarationStore = useStoreTeledeclaration()
@@ -158,7 +161,7 @@ const showCancelModal = ref(false)
     <div v-if="isTeledeclared" class="fr-col-12 fr-col-md-7">
       <h3 class="fr-h5 fr-mb-4w">Valorisez et partagez vos résultats.</h3>
       <p>
-        Retrouvez et partagez vos résultats sur votre page publique pour valoriser vos initiatives auprès de votre collectivité, de vos convives et de l'ensemble des acteurs de votre territoire.
+        Retrouvez et partagez vos résultats sur <AppLinkRouter title="votre page publique" :to="publicPageLink" /> pour valoriser vos initiatives auprès de votre collectivité, de vos convives et de l'ensemble des acteurs de votre territoire.
       </p>
     </div>
     <div v-else class="fr-col-12 fr-col-md-7">
