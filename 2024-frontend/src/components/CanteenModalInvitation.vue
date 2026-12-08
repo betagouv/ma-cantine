@@ -7,7 +7,7 @@ import urlService from "@/services/urls.js"
 import AppLinkRouter from "@/components/AppLinkRouter.vue"
 
 const props = defineProps(["opened", "invitation", "canteenAction"])
-const emit = defineEmits(["close"])
+const emit = defineEmits(["close", "accept"])
 const rootStore = useRootStore()
 const invitationsStore = useStoreInvitations()
 const loading = ref(false)
@@ -38,7 +38,13 @@ const acceptInvitation = () => {
     .acceptInvitation(props.invitation.id)
     .then((response) => {
       if (response?.status === "error" || response instanceof Error) displayError(response)
-      else displaySuccess("Invitation acceptée", `La cantine « ${invitedCanteenName.value} » a rejoint le groupe « ${creationCanteenName.value} ».`)
+      else {
+        displaySuccess("Invitation acceptée", `La cantine « ${invitedCanteenName.value} » a rejoint le groupe « ${creationCanteenName.value} ».`)
+        emit("accept", props.invitation)
+      }
+    })
+    .finally(() => {
+      loading.value = false
     })
 }
 
@@ -48,18 +54,19 @@ const declineInvitation = () => {
     .declineInvitation(props.invitation.id)
     .then((response) => {
       if (response?.status === "error" || response instanceof Error) displayError(response)
-      else displaySuccess("Invitation déclinée", `La cantine « ${invitedCanteenName.value} » reste indépendante du groupe « ${creationCanteenName.value} ».`)
+      else displaySuccess("Invitation déclinée", `La cantine « ${invitedCanteenName.value} » n'a pas rejoint le groupe « ${creationCanteenName.value} ».`)
+    })
+    .finally(() => {
+      loading.value = false
     })
 }
 
 const displaySuccess = (title, message) => {
-  loading.value = false
   rootStore.notify({ status: "success", title, message })
   close()
 }
 
 const displayError = (error) => {
-  loading.value = false
   errorMessage.value = error?.message || getDefaultErrorMessage()
 }
 </script>

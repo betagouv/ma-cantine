@@ -17,6 +17,12 @@ const useStoreCanteen = defineStore("canteen", () => {
     canteenSavedId.value = canteenId
   }
 
+  /* Set one value */
+  function setValue(name, value) {
+    if (!canteenInformations.value) return
+    canteenInformations.value[name] = value
+  }
+
   /* Empty store */
   function deleteStore() {
     canteenInformations.value = null
@@ -31,6 +37,7 @@ const useStoreCanteen = defineStore("canteen", () => {
   return {
     canteenInformations,
     initStore,
+    setValue,
     deleteStore,
     refreshStore,
   }

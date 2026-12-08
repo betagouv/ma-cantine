@@ -7,6 +7,7 @@ import canteensTableService from "@/services/canteensTable.js"
 import AppRawHTML from "@/components/AppRawHTML.vue"
 import AppDropdownMenu from "@/components/AppDropdownMenu.vue"
 import AppBadgeDiagnostic from "@/components/AppBadgeDiagnostic.vue"
+import AppBadgeCanteen from "@/components/AppBadgeCanteen.vue"
 
 /* Settings */
 const props = defineProps(["canteens"])
@@ -27,6 +28,11 @@ const header = [
     headerAttrs: { class: "fr-col-3" },
   },
   {
+    key: "type",
+    label: "Type",
+    headerAttrs: { class: "fr-col-3" },
+  },
+  {
     key: "siret",
     label: "SIRET / SIREN",
     headerAttrs: { class: "fr-col-1" },
@@ -37,14 +43,9 @@ const header = [
     headerAttrs: { class: "fr-col-2" },
   },
   {
-    key: "productionType",
-    label: "Type",
-    headerAttrs: { class: "fr-col-2" },
-  },
-  {
     key: "diagnostic",
     label: `Bilan ${lastYear}`,
-    headerAttrs: { class: "fr-col-2" },
+    headerAttrs: { class: "fr-col-1" },
   },
   {
     key: "actions",
@@ -59,15 +60,15 @@ const rows = computed(() => {
     const name = canteensTableService.getNameInfos(canteen)
     const siret = canteensTableService.getSiretOrSirenInfos(canteen)
     const city = canteen.productionType !== "groupe" ? canteensTableService.getCityInfos(canteen) : ""
-    const productionType = canteensTableService.getProductionTypeInfos(canteen) || "Non renseigné"
+    const type = canteen
     const diagnostic = canteensTableService.getDiagnosticInfos(canteen)
     const actions = getDropdownLinks(canteen)
 
     rows.push({
       name,
+      type,
       siret,
       city,
-      productionType,
       diagnostic,
       actions,
     })
@@ -106,7 +107,7 @@ const getDropdownLinks = (canteen) => {
   <DsfrDataTable
     title="Vos cantines"
     no-caption
-    class="ma-cantine--table-wrap"
+    class="ma-cantine--table-wrap canteens-table-managed-by-user"
     :headers-row="header"
     :rows="rows"
     :pagination="showPagination"
@@ -133,6 +134,9 @@ const getDropdownLinks = (canteen) => {
             {{ cell.satellitesCountSentence }}
           </router-link>
         </p>
+      </template>
+      <template v-else-if="colKey === 'type'">
+        <AppBadgeCanteen :canteen="cell" :no-badge="true" />
       </template>
       <template v-else-if="colKey === 'diagnostic'">
         <router-link
@@ -165,3 +169,13 @@ const getDropdownLinks = (canteen) => {
     </template>
   </DsfrDataTable>
 </template>
+
+<style lang="scss">
+.canteens-table-managed-by-user {
+  // Bilan : to avoid button or badge on 2 lines
+  th:nth-child(5),
+  td:nth-child(5) {
+    padding-right: 0 !important;
+  }
+}
+</style>

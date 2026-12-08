@@ -22,6 +22,7 @@ import FilterByBase from "@/components/FilterByBase.vue"
 const store = useRootStore()
 const lastYear = window.TELEDECLARATION_YEAR
 const isLoading = ref(true)
+const forceRenderCanteens = ref(0)
 
 /* BUTTON */
 const links = [
@@ -69,6 +70,7 @@ const filterTeledeclaration = ref('')
 
 /* CANTEENS */
 const allCanteens = computedAsync(async () => {
+  forceRenderCanteens.value // force update of the canteens list
   const allCanteens = await canteenService.fetchCanteensActions(lastYear)
   const canteensGroup = allCanteens.filter((canteen) => canteen.productionType === "groupe").map((canteen) => canteen.id)
   const canteensSatFiltered = allCanteens.filter((canteen) => {
@@ -191,6 +193,7 @@ const tableIsEmpty = computed(() => {
     :invitation="invitationSelected"
     :canteen-action="invitedCanteenAction"
     @close="showInvitationModal = false"
+    @accept="forceRenderCanteens++"
   />
   <CanteenModalExport :opened="modalExportOpened" @close="modalExportOpened = false" />
 </template>

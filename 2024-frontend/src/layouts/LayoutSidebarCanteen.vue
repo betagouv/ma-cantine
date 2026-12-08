@@ -35,6 +35,10 @@ const openInvitationModal = (invitation) => {
   showInvitationModal.value = true
 }
 
+const updateCanteenGroupe = (invitation) => {
+  canteenStore.setValue("groupe", invitation.creationCanteen)
+}
+
 /* Reload the teledeclaration data when coming back to the canteen pages */
 onBeforeRouteLeave(() => teledeclarationStore.refreshStore())
 
@@ -100,7 +104,6 @@ const menuItems = computed(() =>  {
     <h1>{{ canteenInformations.name }}</h1>
     <div class="ma-cantine--flex-start ma-cantine--flex-gap-1 fr-mb-4w">
       <AppBadgeCanteen :canteen="canteenInformations" />
-      <DsfrBadge v-if="canteenInformations.isPetiteStructure" label="Petite structure éligible" type="info" :noIcon="true" />
       <DsfrBadge :label="`ID : ${canteenInformations.id}`" type="neutral" />
       <AppBadgeSiretSiren :canteen="canteenInformations" />
     </div>
@@ -133,6 +136,7 @@ const menuItems = computed(() =>  {
       :invitation="invitationSelected"
       :canteen-action="canteenAction"
       @close="showInvitationModal = false"
+      @accept="updateCanteenGroupe"
     />
   </div>
 </template>
