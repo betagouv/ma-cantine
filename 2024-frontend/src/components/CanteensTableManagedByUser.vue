@@ -60,7 +60,7 @@ const rows = computed(() => {
     const name = canteensTableService.getNameInfos(canteen)
     const siret = canteensTableService.getSiretOrSirenInfos(canteen)
     const city = canteen.productionType !== "groupe" ? canteensTableService.getCityInfos(canteen) : ""
-    const type = { isGroupe: canteen.productionType === "groupe", groupe: canteen.groupe }
+    const type = canteen
     const diagnostic = canteensTableService.getDiagnosticInfos(canteen)
     const actions = getDropdownLinks(canteen)
 
