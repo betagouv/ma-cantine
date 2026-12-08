@@ -22,7 +22,6 @@ const useStoreTeledeclaration = defineStore("teledeclaration", () => {
   const hasLocalValue = computed(() => tunnelTeledeclaration.getLocalValueFields().some((field) => Number(diagnostic.value?.[field]) > 0))
   const isSaved = ref(true)
   const forceRenderRefresh = ref(0)
-  const hasSelectAutofill = ref(false)
   const isTeledeclared = computed(() => diagnostic.value?.isTeledeclared)
   const canBeTeledeclared = computed(() => canteenAction.value === "40_teledeclare")
   const hasSatellitesErrors = computed(() => canteenAction.value === "36_fill_satellite_canteen_data")
@@ -144,7 +143,6 @@ const useStoreTeledeclaration = defineStore("teledeclaration", () => {
   /* Save the fields of a volet */
   async function saveVolet(canteenId, volet) {
     const isApprovisionnement = volet === "approvisionnement"
-    if (isApprovisionnement && hasSelectAutofill.value && !diagnostic.value.generatedFromPurchases) autofillDiagnostic()
     const extraFields = isApprovisionnement ? ["generatedFromPurchases"] : []
     const fields = [...tunnelTeledeclaration.getFieldsListFromGroup(volet), voletTunnelProgressionFields[volet], ...extraFields]
     const voletValues = Object.fromEntries(fields.map((field) => [field, diagnostic.value[field]]))
@@ -171,11 +169,6 @@ const useStoreTeledeclaration = defineStore("teledeclaration", () => {
     for (const field of fields) setValue(field, purchaseSummary[field])
     setValue("generatedFromPurchases", true)
     autofillSteps.forEach((slug) => markPageAsVisited({ slug, volet: "approvisionnement" }))
-  }
-
-  /* Set if the diagnostic must be filled from purchases on next save */
-  function setSelectAutofill(value) {
-    hasSelectAutofill.value = value
   }
 
   /* Save the visit of the page : the page slug in the list of the visited pages for the appro, "complet" for the other volets */
@@ -263,7 +256,6 @@ const useStoreTeledeclaration = defineStore("teledeclaration", () => {
     diagnostic.value = null
     canteenAction.value = null
     isSaved.value = true
-    hasSelectAutofill.value = false
     diagnoticCheck.value = {}
     diagnosticRecap.value = null
     groupeCanteensMealCount.value = []
@@ -370,7 +362,6 @@ const useStoreTeledeclaration = defineStore("teledeclaration", () => {
     hasLocalValue,
     isSaved,
     forceRenderRefresh,
-    hasSelectAutofill,
     isTeledeclared,
     canBeTeledeclared,
     initStore,
@@ -387,7 +378,6 @@ const useStoreTeledeclaration = defineStore("teledeclaration", () => {
     saveMealCost,
     updateGroupCanteenMealCount,
     autofillDiagnostic,
-    setSelectAutofill,
     markPageAsVisited,
     isPageVisited,
     isVoletClean,
