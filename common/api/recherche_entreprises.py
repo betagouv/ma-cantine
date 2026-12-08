@@ -20,14 +20,20 @@ SIRET_RESPONSE_STATUS_API_ERROR = "api_error"
 # Canteen.recherche_entreprises_data: subset of the API response (add fields as the need comes)
 RECHERCHE_ENTREPRISES_DATA_STATUS_OK = "ok"
 RECHERCHE_ENTREPRISES_DATA_STATUS_NOT_FOUND = "not_found"
-# recent fields in the API response: None if missing (instead of failing the whole fetch)
-RECHERCHE_ENTREPRISES_DATA_OPTIONAL_FIELDS = ["activite_principale_naf25"]
+# recent or optional fields in the API response: None if missing (instead of failing the whole fetch)
+RECHERCHE_ENTREPRISES_DATA_OPTIONAL_FIELDS = [
+    "activite_principale_naf25",
+    "nom_complet",
+    "nom_commercial",
+    "liste_enseignes",
+]
 RECHERCHE_ENTREPRISES_DATA_UNITE_LEGALE_FIELDS = [
     "etat_administratif",  # "A" (active), "C" (cessée)
     "date_fermeture",  # e.g. "2025-05-18" (null if active)
     "nature_juridique",  # INSEE catégorie juridique, e.g. "7210" (commune)
     "activite_principale",  # NAF rév. 2 code, e.g. "84.11Z" (administration publique générale)
     "activite_principale_naf25",  # NAF 2025 code (INSEE reference from 2027-01-01), e.g. "84.11Y"
+    "nom_complet",  # official name (+ sigle), e.g. "SODEXO SANTE MEDICO SOCIAL (SFS)"
 ]
 RECHERCHE_ENTREPRISES_DATA_ETABLISSEMENT_FIELDS = [
     "etat_administratif",  # "A" (active), "F" (fermé)
@@ -37,6 +43,8 @@ RECHERCHE_ENTREPRISES_DATA_ETABLISSEMENT_FIELDS = [
     "adresse",  # e.g. "3 RUE DU CHEMIN DE FER 59100 ROUBAIX"
     "latitude",  # string, e.g. "50.693979573878"
     "longitude",  # string, e.g. "3.16664533133567"
+    "nom_commercial",  # string, often null
+    "liste_enseignes",  # list of strings, often null, e.g. ["MAIRIE"]
     # also in the API response, but not stored:
     # "coordonnees",  # "latitude,longitude": duplicate of latitude & longitude, e.g. "50.693979573878,3.16664533133567"
     # "geo_adresse",  # address normalized with the BAN (mixed case): always empty (null) in the API responses
@@ -53,6 +61,8 @@ RECHERCHE_ENTREPRISES_DATA_SIEGE_FIELDS = [
     "latitude",
     "longitude",
     "commune",  # INSEE code, e.g. "34172"
+    "nom_commercial",
+    "liste_enseignes",
 ]
 
 
