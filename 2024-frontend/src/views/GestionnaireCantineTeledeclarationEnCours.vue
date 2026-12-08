@@ -208,7 +208,12 @@ const showCancelModal = ref(false)
   <div v-else>
     <h3 class="fr-h5 fr-mb-4w">Avant de débuter :</h3>
     <DiagnosticSatellitesLinked class="fr-mt-4w" :canteen-informations="canteenInformations" />
-    <DiagnosticPurchasesLinked class="fr-mt-4w" />
+    <DiagnosticPurchasesLinked class="fr-mt-4w">
+      <p>
+        Si vous utilisez l’Outil de Suivi des Achats, pour pré-remplir votre télédéclaration, assurez-vous d’avoir complété l’ensemble de vos achats de l’année précédente.
+      </p>
+      <DsfrButton label="Aller sur l'Outil Suivi des Achats" @click="router.push({ name: 'PurchasesHome' })" secondary />
+    </DiagnosticPurchasesLinked>
   </div>
   <AppDeleteCard
     v-if="isTeledeclared"
