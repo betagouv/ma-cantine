@@ -1,5 +1,6 @@
 <script setup>
 import { ref, computed, useId } from "vue"
+import AppFieldInputGroup from "@/components/AppFieldInputGroup.vue"
 
 const props = defineProps(["src", "alt", "disabled", "canEditAlt"])
 const emit = defineEmits(["delete", "saveFile", "saveAlt"])
@@ -44,12 +45,14 @@ const deleteImage = () => {
     <div v-if="src" class="fr-card fr-p-1w">
       <img class="app-form-image__image fr-background-alt--grey" :src="src" :alt="alt" />
       <div v-if="canEditAlt" class="fr-mt-2w">
-        <DsfrInput
+        <AppFieldInputGroup
           v-model="altInput"
           :isTextarea="true"
           label="Description de l'image"
           label-visible
-          hint="Optionnel - Cette description permet de fournir aux personnes malvoyantes une alternative textuelle à l'image. Si cette dernière contient du texte, pensez à le répéter ici."
+          hint="Cette description permet de fournir aux personnes malvoyantes une alternative textuelle à l'image. Si cette dernière contient du texte, pensez à le répéter ici."
+          :optional="true"
+          :optional-no-margin="true"
         />
         <DsfrButton
           v-if="altChanged"
