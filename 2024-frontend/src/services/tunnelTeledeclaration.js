@@ -1,81 +1,63 @@
-import {
-    APPROVISIONNEMENT as configFields,
-    DIVERSIFICATION as configDiversificationFields,
-    GASPILLAGE as configGaspillageFields,
-    INFORMATION as configInformationFields,
-    PLASTIQUE as configPlastiqueFields
-} from "../../../teledeclaration/2026/champs.json"
-import tunnelTeledeclaration from "@/data/tunnelTeledeclaration.json"
+import configBackend from "../../../teledeclaration/2026/champs.json"
+import tunnelFields from "@/data/tunnelTeledeclarationFields.json"
+import tunnelStructure from "@/data/tunnelTeledeclarationStructure.json"
 import { toCamelCase } from "@/utils.js"
 
 /* Fields */
-const tunnelApproCustomisation = tunnelTeledeclaration.approvisionnement.fields
-
-const getRequiredApproProps = (customisation, { SIMPLE, COMPLETE }) => {
+const getRequiredProps = (customisation, config) => {
   if (customisation.forceRequired) return { required: true }
+  // Thematic volets: required is the same for every diagnostic type
+  if (!config.diagnostic_type) return { required: config.is_required, isRequiredDependsOnCanteen: config.is_required_depends_on_canteen }
+  // Approvisionnement: required can depend on the diagnostic type
+  const { SIMPLE, COMPLETE } = config.diagnostic_type
   const isSameRequired = SIMPLE.is_required === COMPLETE.is_required
   if (isSameRequired) return { required: SIMPLE.is_required }
   return { requiredByType: { SIMPLE: SIMPLE.is_required, COMPLETE: COMPLETE.is_required } }
 }
 
-const getHintApproProps = (customisation, config) => {
-  if (customisation.hint) return customisation.hint
-  return config.index_metier || undefined
-}
-
-const generateApproFields = () => {
-  const fields = { diagnosticType: { apiKey: "diagnosticType", ...tunnelApproCustomisation.diagnosticType } }
-  for (const [name, config] of Object.entries(configFields)) {
-    const apiKey = toCamelCase(name)
-    const customisation = tunnelApproCustomisation[apiKey] ?? {}
-    const requiredProps = getRequiredApproProps(customisation, config.diagnostic_type)
-    fields[apiKey] = {
-      apiKey,
-      shortName: customisation.shortName ?? config.verbose_name,
-      labelRecap: config.verbose_name,
-      hint: getHintApproProps(customisation, config),
-      tooltip: customisation.tooltip,
-      isRelatedField: customisation.isRelatedField,
-      type: customisation.type ?? "number",
-      options: customisation.options,
-      autofill: name.startsWith("valeur_"),
-      ...requiredProps,
-    }
+const generateField = (name, config) => {
+  const apiKey = toCamelCase(name)
+  const customisation = tunnelFields[apiKey] ?? {}
+  return {
+    apiKey,
+    shortName: customisation.shortName ?? config.verbose_name,
+    labelRecap: config.verbose_name,
+    hint: customisation.hint ?? (config.index_metier || undefined),
+    tooltip: customisation.tooltip,
+    isRelatedField: customisation.isRelatedField,
+    inline: customisation.inline,
+    type: customisation.type ?? "number",
+    options: customisation.options,
+    autofill: name.startsWith("valeur_"),
+    ...getRequiredProps(customisation, config),
   }
-  return fields
 }
 
-const generateVoletFields = (voletConfig, voletCustomisation) => {
+const generateBackendFields = () => {
   const fields = {}
-  for (const [name, config] of Object.entries(voletConfig)) {
-    const apiKey = toCamelCase(name)
-    fields[apiKey] = {
-        apiKey,
-        shortName: config.verbose_name,
-        labelRecap: config.verbose_name,
-        required: config.is_required,
-        isRequiredDependsOnCanteen: config.is_required_depends_on_canteen,
-        ...voletCustomisation[apiKey]
+  for (const voletFields of Object.values(configBackend)) {
+    for (const [name, config] of Object.entries(voletFields)) {
+      const field = generateField(name, config)
+      fields[field.apiKey] = field
     }
   }
   return fields
+}
+
+const generateAdditionalsFields = () => {
+  const additionalsFields = ["diagnosticType"]
+  const fields = {}
+  for (const apiKey of additionalsFields) fields[apiKey] = { apiKey, ...tunnelFields[apiKey] }
+  return fields
+}
+
+const generateFields = () => {
+  return { ...generateAdditionalsFields(), ...generateBackendFields() }
 }
 
 /* Data */
-const groups = {
-  ...tunnelTeledeclaration.approvisionnement.groups,
-  ...tunnelTeledeclaration.diversification.groups,
-  ...tunnelTeledeclaration.gaspillage.groups,
-  ...tunnelTeledeclaration.information.groups,
-  ...tunnelTeledeclaration.plastique.groups,
-}
-const fields = {
-  ...generateApproFields(),
-  ...generateVoletFields(configDiversificationFields, tunnelTeledeclaration.diversification.fields),
-  ...generateVoletFields(configGaspillageFields, tunnelTeledeclaration.gaspillage.fields),
-  ...generateVoletFields(configInformationFields, tunnelTeledeclaration.information.fields),
-  ...generateVoletFields(configPlastiqueFields, tunnelTeledeclaration.plastique.fields),
-}
+const groups = tunnelStructure.groups
+const fields = generateFields()
 
 /* Pages */
 const pagesFieldsGroups = {

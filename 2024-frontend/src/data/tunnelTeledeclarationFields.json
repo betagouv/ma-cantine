@@ -1,0 +1,589 @@
+{
+  "diagnosticType": {
+    "shortName": "Quel mode de saisie souhaitez-vous utiliser ?",
+    "labelRecap": "Quel mode de saisie souhaitez-vous utiliser ?",
+    "required": true,
+    "type": "radioRiche",
+    "options": [
+      {"label": "Saisie simplifiée : vous ne distinguez pas vos achats par famille de produits (sauf Viandes et volailles et Poissons et produits de la mer) et vous suivez la qualité de vos achats par groupes de catégories EGalim (Bio, SIQO, Autres, Critères d’achat)", "valueDisplay": "Saisie simplifiée", "value": "SIMPLE", "img": "/static/images/picto-dsfr/teledeclaration-saisie-simplifiee.svg", "hint": "11 champs dont 6 obligatoires"},
+      {"label": "Saisie détaillée : vous distinguez tous vos achats par famille de produits en segmentant précisément les labels au sein de chaque catégorie EGalim (Bio, Label Rouge, IGP, Commerce équitable, etc.)", "valueDisplay": "Saisie détaillée", "value": "COMPLETE", "img": "/static/images/picto-dsfr/teledeclaration-saisie-detaillee.svg", "hint": "100 champs, dont 75 obligatoires"}
+    ]
+  },
+  "definitionLocal": {
+    "forceRequired": true,
+    "hint": "17bis : Veuillez renseigner le périmètre qui représente le mieux vos achats « locaux » : soit le périmètre majoritaire, soit la distance maximale",
+    "type": "select",
+    "options": [
+      {"text": "--", "value": ""},
+      {"text": "Issu du Projet Alimentaire Territorial (PAT)", "valueDisplay": "Issu du Projet Alimentaire Territorial (PAT)", "value": "PAT"},
+      {"text": "Commune et/ou intercommunalité", "valueDisplay": "Commune et/ou intercommunalité", "value": "COMMUNE"},
+      {"text": "Département", "valueDisplay": "Département", "value": "DEPARTEMENT"},
+      {"text": "Région", "valueDisplay": "Région", "value": "REGION"},
+      {"text": "Distance (en km)", "valueDisplay": "Distance (en km)", "value": "KM"}
+    ]
+  },
+  "definitionLocalKm": {"forceRequired": true, "isRelatedField": "horizontal", "hint": "17ter : Veuillez renseigner la distance qui représente le mieux vos achats « locaux » : soit la distance majoritaire, soit la distance maximale"},
+  "satellitesNombreRepasAnSum": {"hint": "À partir des données couverts de chaque restaurant"},
+  "valeurAutres": {"shortName": "Autres produits frais, surgelés et d'épicerie"},
+  "valeurAutresAocaop": {"shortName": "Autres produits frais, surgelés et d'épicerie"},
+  "valeurAutresBio": {"shortName": "Autres produits frais, surgelés et d'épicerie"},
+  "valeurAutresBioDontCommerceEquitable": {"shortName": "dont bio issu du commerce équitable", "tooltip": "Achats à comptabiliser également dans le champ obligatoire ci-dessus", "isRelatedField": "vertical"},
+  "valeurAutresCircuitCourt": {"shortName": "Autres produits frais, surgelés et d'épicerie"},
+  "valeurAutresCommerceEquitable": {"shortName": "Autres produits frais, surgelés et d'épicerie"},
+  "valeurAutresEurope": {"shortName": "Autres produits frais, surgelés et d'épicerie"},
+  "valeurAutresExternalites": {"shortName": "Autres produits frais, surgelés et d'épicerie"},
+  "valeurAutresFermier": {"shortName": "Autres produits frais, surgelés et d'épicerie"},
+  "valeurAutresFrance": {"shortName": "Autres produits frais, surgelés et d'épicerie"},
+  "valeurAutresHve": {"shortName": "Autres produits frais, surgelés et d'épicerie"},
+  "valeurAutresIgp": {"shortName": "Autres produits frais, surgelés et d'épicerie"},
+  "valeurAutresLabelRouge": {"shortName": "Autres produits frais, surgelés et d'épicerie"},
+  "valeurAutresLocal": {"shortName": "Autres produits frais, surgelés et d'épicerie"},
+  "valeurAutresPerformance": {"shortName": "Autres produits frais, surgelés et d'épicerie"},
+  "valeurAutresRup": {"shortName": "Autres produits frais, surgelés et d'épicerie"},
+  "valeurAutresStg": {"shortName": "Autres produits frais, surgelés et d'épicerie"},
+  "valeurBioDontCommerceEquitable": {"shortName": "Dont achats bio issus du commerce équitable", "tooltip": "Achats à comptabiliser également dans le champ « Total des achats bio ou avec mention en conversion vers l'agriculture biologique ». Ex : vous avez acheté 50€ de tomates bio et 50€ de café bio et équitable, vous devez renseigner 100€ dans le total des achats bio et 50€ dans le champ « Dont achats bio issus du commerce équitable ».", "isRelatedField": "horizontal"},
+  "valeurBoissons": {"shortName": "Boissons"},
+  "valeurBoissonsAocaop": {"shortName": "Boissons"},
+  "valeurBoissonsBio": {"shortName": "Boissons"},
+  "valeurBoissonsBioDontCommerceEquitable": {"shortName": "dont bio issu du commerce équitable", "tooltip": "Achats à comptabiliser également dans le champ obligatoire ci-dessus", "isRelatedField": "vertical"},
+  "valeurBoissonsCircuitCourt": {"shortName": "Boissons"},
+  "valeurBoissonsCommerceEquitable": {"shortName": "Boissons"},
+  "valeurBoissonsEurope": {"shortName": "Boissons"},
+  "valeurBoissonsExternalites": {"shortName": "Boissons"},
+  "valeurBoissonsFermier": {"shortName": "Boissons"},
+  "valeurBoissonsFrance": {"shortName": "Boissons"},
+  "valeurBoissonsHve": {"shortName": "Boissons"},
+  "valeurBoissonsIgp": {"shortName": "Boissons"},
+  "valeurBoissonsLocal": {"shortName": "Boissons"},
+  "valeurBoissonsPerformance": {"shortName": "Boissons"},
+  "valeurBoissonsRup": {"shortName": "Boissons"},
+  "valeurBoissonsStg": {"shortName": "Boissons"},
+  "valeurBoulangerie": {"shortName": "Boulangerie/Pâtisseries fraîches"},
+  "valeurBoulangerieAocaop": {"shortName": "Boulangerie/Pâtisseries fraîches"},
+  "valeurBoulangerieBio": {"shortName": "Boulangerie/Pâtisseries fraîches"},
+  "valeurBoulangerieBioDontCommerceEquitable": {"shortName": "dont bio issu du commerce équitable", "tooltip": "Achats à comptabiliser également dans le champ obligatoire ci-dessus", "isRelatedField": "vertical"},
+  "valeurBoulangerieCircuitCourt": {"shortName": "Boulangerie/Pâtisseries fraîches"},
+  "valeurBoulangerieCommerceEquitable": {"shortName": "Boulangerie/Pâtisseries fraîches"},
+  "valeurBoulangerieEurope": {"shortName": "Boulangerie/Pâtisseries fraîches"},
+  "valeurBoulangerieExternalites": {"shortName": "Boulangerie/Pâtisseries fraîches"},
+  "valeurBoulangerieFermier": {"shortName": "Boulangerie/Pâtisseries fraîches"},
+  "valeurBoulangerieFrance": {"shortName": "Boulangerie/Pâtisseries fraîches"},
+  "valeurBoulangerieHve": {"shortName": "Boulangerie/Pâtisseries fraîches"},
+  "valeurBoulangerieIgp": {"shortName": "Boulangerie/Pâtisseries fraîches"},
+  "valeurBoulangerieLabelRouge": {"shortName": "Boulangerie/Pâtisseries fraîches"},
+  "valeurBoulangerieLocal": {"shortName": "Boulangerie/Pâtisseries fraîches"},
+  "valeurBoulangeriePerformance": {"shortName": "Boulangerie/Pâtisseries fraîches"},
+  "valeurBoulangerieRup": {"shortName": "Boulangerie/Pâtisseries fraîches"},
+  "valeurBoulangerieStg": {"shortName": "Boulangerie/Pâtisseries fraîches"},
+  "valeurCharcuterie": {"shortName": "Charcuteries"},
+  "valeurCharcuterieAocaop": {"shortName": "Charcuteries"},
+  "valeurCharcuterieBio": {"shortName": "Charcuteries"},
+  "valeurCharcuterieBioDontCommerceEquitable": {"shortName": "dont bio issu du commerce équitable", "tooltip": "Achats à comptabiliser également dans le champ obligatoire ci-dessus", "isRelatedField": "vertical"},
+  "valeurCharcuterieCircuitCourt": {"shortName": "Charcuteries"},
+  "valeurCharcuterieCommerceEquitable": {"shortName": "Charcuteries"},
+  "valeurCharcuterieEurope": {"shortName": "Charcuteries"},
+  "valeurCharcuterieExternalites": {"shortName": "Charcuteries"},
+  "valeurCharcuterieFermier": {"shortName": "Charcuteries"},
+  "valeurCharcuterieFrance": {"shortName": "Charcuteries"},
+  "valeurCharcuterieHve": {"shortName": "Charcuteries"},
+  "valeurCharcuterieIgp": {"shortName": "Charcuteries"},
+  "valeurCharcuterieLabelRouge": {"shortName": "Charcuteries"},
+  "valeurCharcuterieLocal": {"shortName": "Charcuteries"},
+  "valeurCharcuteriePerformance": {"shortName": "Charcuteries"},
+  "valeurCharcuterieRup": {"shortName": "Charcuteries"},
+  "valeurCharcuterieStg": {"shortName": "Charcuteries"},
+  "valeurCircuitCourt": {"shortName": "Total des achats toutes familles de produits confondues"},
+  "valeurEgalimAutresDontCommerceEquitable": {"tooltip": "Achats à comptabiliser également dans le champ « Total des autres achats EGalim ». Indiquez ici uniquement le montant de la part « commerce équitable » de vos achats compatibles EGalim non bio et non SIQO (hors bio). Ex : vous avez acheté 50€ de poissons Écolabel pêche durable, 25€ de haricots verts RUP et 25€ de sucre du commerce équitable, vous devez renseigner 100€ dans le total des autres achats EGalim et 25€ dans « Dont total des achats non bio non SIQO (hors bio) issus du commerce équitable ».", "isRelatedField": "horizontal"},
+  "valeurEurope": {"shortName": "Total des achats toutes familles de produits confondues"},
+  "valeurExternalitesPerformance": {"shortName": "Achats prenant en compte les externalités environnementales"},
+  "valeurFrance": {"shortName": "Total des achats toutes familles de produits confondues"},
+  "valeurFruitsEtLegumes": {"shortName": "Fruits et légumes frais et surgelés"},
+  "valeurFruitsEtLegumesAocaop": {"shortName": "Fruits et légumes frais et surgelés"},
+  "valeurFruitsEtLegumesBio": {"shortName": "Fruits et légumes frais et surgelés"},
+  "valeurFruitsEtLegumesBioDontCommerceEquitable": {"shortName": "dont bio issu du commerce équitable", "tooltip": "Achats à comptabiliser également dans le champ obligatoire ci-dessus", "isRelatedField": "vertical"},
+  "valeurFruitsEtLegumesCircuitCourt": {"shortName": "Fruits et légumes frais et surgelés"},
+  "valeurFruitsEtLegumesCommerceEquitable": {"shortName": "Fruits et légumes frais et surgelés"},
+  "valeurFruitsEtLegumesEurope": {"shortName": "Fruits et légumes frais et surgelés"},
+  "valeurFruitsEtLegumesExternalites": {"shortName": "Fruits et légumes frais et surgelés"},
+  "valeurFruitsEtLegumesFermier": {"shortName": "Fruits et légumes frais et surgelés"},
+  "valeurFruitsEtLegumesFrance": {"shortName": "Fruits et légumes frais et surgelés"},
+  "valeurFruitsEtLegumesHve": {"shortName": "Fruits et légumes frais et surgelés"},
+  "valeurFruitsEtLegumesIgp": {"shortName": "Fruits et légumes frais et surgelés"},
+  "valeurFruitsEtLegumesLabelRouge": {"shortName": "Fruits et légumes frais et surgelés"},
+  "valeurFruitsEtLegumesLocal": {"shortName": "Fruits et légumes frais et surgelés"},
+  "valeurFruitsEtLegumesPerformance": {"shortName": "Fruits et légumes frais et surgelés"},
+  "valeurFruitsEtLegumesRup": {"shortName": "Fruits et légumes frais et surgelés"},
+  "valeurFruitsEtLegumesStg": {"shortName": "Fruits et légumes frais et surgelés"},
+  "valeurLocal": {"shortName": "Total des achats toutes familles de produits confondues"},
+  "valeurProduitsDeLaMer": {"shortName": "Total des achats en poissons, produits de la mer et de l'aquaculture frais et surgelés"},
+  "valeurProduitsDeLaMerAocaop": {"shortName": "Poissons, produits de la mer et de l'aquaculture frais et surgelés"},
+  "valeurProduitsDeLaMerBio": {"shortName": "Poissons, produits de la mer et de l'aquaculture frais et surgelés"},
+  "valeurProduitsDeLaMerBioDontCommerceEquitable": {"shortName": "dont bio issu du commerce équitable", "tooltip": "Achats à comptabiliser également dans le champ obligatoire ci-dessus", "isRelatedField": "vertical"},
+  "valeurProduitsDeLaMerCircuitCourt": {"shortName": "Poissons, produits de la mer et de l'aquaculture frais et surgelés"},
+  "valeurProduitsDeLaMerCommerceEquitable": {"shortName": "Poissons, produits de la mer et de l'aquaculture frais et surgelés"},
+  "valeurProduitsDeLaMerEgalim": {"shortName": "Achats EGalim en poissons, produits de la mer et de l'aquaculture frais et surgelés"},
+  "valeurProduitsDeLaMerEurope": {"shortName": "Poissons, produits de la mer et de l'aquaculture frais et surgelés"},
+  "valeurProduitsDeLaMerExternalites": {"shortName": "Poissons, produits de la mer et de l'aquaculture frais et surgelés"},
+  "valeurProduitsDeLaMerFermier": {"shortName": "Poissons, produits de la mer et de l'aquaculture frais et surgelés"},
+  "valeurProduitsDeLaMerFrance": {"shortName": "Poissons, produits de la mer et de l'aquaculture frais et surgelés"},
+  "valeurProduitsDeLaMerHve": {"shortName": "Poissons, produits de la mer et de l'aquaculture frais et surgelés"},
+  "valeurProduitsDeLaMerIgp": {"shortName": "Poissons, produits de la mer et de l'aquaculture frais et surgelés"},
+  "valeurProduitsDeLaMerLabelRouge": {"shortName": "Poissons, produits de la mer et de l'aquaculture frais et surgelés"},
+  "valeurProduitsDeLaMerLocal": {"shortName": "Poissons, produits de la mer et de l'aquaculture frais et surgelés"},
+  "valeurProduitsDeLaMerPecheDurable": {"shortName": "Poissons, produits de la mer et de l'aquaculture frais et surgelés"},
+  "valeurProduitsDeLaMerPerformance": {"shortName": "Poissons, produits de la mer et de l'aquaculture frais et surgelés"},
+  "valeurProduitsDeLaMerRup": {"shortName": "Poissons, produits de la mer et de l'aquaculture frais et surgelés"},
+  "valeurProduitsDeLaMerStg": {"shortName": "Poissons, produits de la mer et de l'aquaculture frais et surgelés"},
+  "valeurProduitsLaitiers": {"shortName": "BOF (Produits laitiers, beurre et œufs)"},
+  "valeurProduitsLaitiersAocaop": {"shortName": "BOF (Produits laitiers, beurre et œufs)"},
+  "valeurProduitsLaitiersBio": {"shortName": "BOF (Produits laitiers, beurre et œufs)"},
+  "valeurProduitsLaitiersBioDontCommerceEquitable": {"shortName": "dont bio issu du commerce équitable", "tooltip": "Achats à comptabiliser également dans le champ obligatoire ci-dessus", "isRelatedField": "vertical"},
+  "valeurProduitsLaitiersCircuitCourt": {"shortName": "BOF (Produits laitiers, beurre et œufs)"},
+  "valeurProduitsLaitiersCommerceEquitable": {"shortName": "BOF (Produits laitiers, beurre et œufs)"},
+  "valeurProduitsLaitiersEurope": {"shortName": "BOF (Produits laitiers, beurre et œufs)"},
+  "valeurProduitsLaitiersExternalites": {"shortName": "BOF (Produits laitiers, beurre et œufs)"},
+  "valeurProduitsLaitiersFermier": {"shortName": "BOF (Produits laitiers, beurre et œufs)"},
+  "valeurProduitsLaitiersFrance": {"shortName": "BOF (Produits laitiers, beurre et œufs)"},
+  "valeurProduitsLaitiersHve": {"shortName": "BOF (Produits laitiers, beurre et œufs)"},
+  "valeurProduitsLaitiersIgp": {"shortName": "BOF (Produits laitiers, beurre et œufs)"},
+  "valeurProduitsLaitiersLabelRouge": {"shortName": "BOF (Produits laitiers, beurre et œufs)"},
+  "valeurProduitsLaitiersLocal": {"shortName": "BOF (Produits laitiers, beurre et œufs)"},
+  "valeurProduitsLaitiersPerformance": {"shortName": "BOF (Produits laitiers, beurre et œufs)"},
+  "valeurProduitsLaitiersRup": {"shortName": "BOF (Produits laitiers, beurre et œufs)"},
+  "valeurProduitsLaitiersStg": {"shortName": "BOF (Produits laitiers, beurre et œufs)"},
+  "valeurViandesVolailles": {"shortName": "Total des achats en viandes et volailles fraîches et surgelées"},
+  "valeurViandesVolaillesAocaop": {"shortName": "Viandes et volailles fraîches et surgelées"},
+  "valeurViandesVolaillesBio": {"shortName": "Viandes et volailles fraîches et surgelées"},
+  "valeurViandesVolaillesBioDontCommerceEquitable": {"shortName": "dont bio issu du commerce équitable", "tooltip": "Achats à comptabiliser également dans le champ obligatoire ci-dessus", "isRelatedField": "vertical"},
+  "valeurViandesVolaillesCircuitCourt": {"shortName": "Viandes et volailles fraîches et surgelées"},
+  "valeurViandesVolaillesCommerceEquitable": {"shortName": "Viandes et volailles fraîches et surgelées non bio"},
+  "valeurViandesVolaillesEgalim": {"shortName": "Achats EGalim en viandes et volailles fraîches et surgelées"},
+  "valeurViandesVolaillesEurope": {"shortName": "Viandes et volailles fraîches et surgelées"},
+  "valeurViandesVolaillesExternalites": {"shortName": "Viandes et volailles fraîches et surgelées"},
+  "valeurViandesVolaillesFermier": {"shortName": "Viandes et volailles fraîches et surgelées"},
+  "valeurViandesVolaillesFrance": {"shortName": "Viandes et volailles fraîches et surgelées"},
+  "valeurViandesVolaillesHve": {"shortName": "Viandes et volailles fraîches et surgelées"},
+  "valeurViandesVolaillesIgp": {"shortName": "Viandes et volailles fraîches et surgelées"},
+  "valeurViandesVolaillesLabelRouge": {"shortName": "Viandes et volailles fraîches et surgelées"},
+  "valeurViandesVolaillesLocal": {"shortName": "Viandes et volailles fraîches et surgelées"},
+  "valeurViandesVolaillesPerformance": {"shortName": "Viandes et volailles fraîches et surgelées"},
+  "valeurViandesVolaillesRup": {"shortName": "Viandes et volailles fraîches et surgelées"},
+  "valeurViandesVolaillesStg": {"shortName": "Viandes et volailles fraîches et surgelées"},
+  "menuVegetarienBases": {
+    "type": "checkboxes",
+    "options": [
+      {
+        "label": "De céréales et/ou les légumes secs (hors soja)",
+        "valueDisplay": "De céréales et/ou les légumes secs (hors soja)",
+        "value": "CEREALES_LEGUMINEUSES"
+      },
+      {
+        "label": "De soja",
+        "valueDisplay": "De soja",
+        "value": "SOJA"
+      },
+      {
+        "label": "De fromage",
+        "valueDisplay": "De fromage",
+        "value": "FROMAGE"
+      },
+      {
+        "label": "D’œufs",
+        "valueDisplay": "D’œufs",
+        "value": "OEUFS"
+      },
+      {
+        "label": "De plats transformés prêts à l'emploi",
+        "valueDisplay": "De plats transformés prêts à l'emploi",
+        "value": "PLATS_PRETS_A_L_EMPLOI"
+      }
+    ]
+  },
+  "menuVegetarienFrequence": {
+    "type": "radio",
+    "options": [
+      {
+        "label": "De façon quotidienne",
+        "valueDisplay": "De façon quotidienne",
+        "value": "QUOTIDIEN"
+      },
+      {
+        "label": "Plus d'une fois par semaine",
+        "valueDisplay": "Plus d'une fois par semaine",
+        "value": "PLUS_HEBDO"
+      },
+      {
+        "label": "Une fois par semaine",
+        "valueDisplay": "Une fois par semaine",
+        "value": "HEBDO"
+      },
+      {
+        "label": "Moins d'une fois par semaine",
+        "valueDisplay": "Moins d'une fois par semaine",
+        "value": "MOINS_HEBDO"
+      },
+      {
+        "label": "Je ne propose pas de menu végétarien",
+        "valueDisplay": "Je ne propose pas de menu végétarien",
+        "value": "JAMAIS"
+      }
+    ]
+  },
+  "planDiversificationActions": {
+    "type": "checkboxes",
+    "options": [
+      {
+        "label": "Agir sur les plats et les produits (diversification, gestion des quantités, recette traditionnelle, gout...)",
+        "valueDisplay": "Agir sur les plats et les produits (diversification, gestion des quantités, recette traditionnelle, gout...)",
+        "value": "PLATS_PRODUITS"
+      },
+      {
+        "label": "Agir sur la manière dont les aliments sont présentés aux convives (visuellement attrayants)",
+        "valueDisplay": "Agir sur la manière dont les aliments sont présentés aux convives (visuellement attrayants)",
+        "value": "PRESENTATION"
+      },
+      {
+        "label": "Agir sur la manière dont les menus sont conçus en soulignant les attributs positifs des plats",
+        "valueDisplay": "Agir sur la manière dont les menus sont conçus en soulignant les attributs positifs des plats",
+        "value": "MENU"
+      },
+      {
+        "label": "Agir sur la mise en avant des produits (plats recommandés, dégustation, mode de production...)",
+        "valueDisplay": "Agir sur la mise en avant des produits (plats recommandés, dégustation, mode de production...)",
+        "value": "PROMOTION"
+      },
+      {
+        "label": "Agir sur la formation du personnel, la sensibilisation des convives, l’investissement dans de nouveaux équipements de cuisine...",
+        "valueDisplay": "Agir sur la formation du personnel, la sensibilisation des convives, l’investissement dans de nouveaux équipements de cuisine...",
+        "value": "FORMATION"
+      }
+    ]
+  },
+  "planDiversificationEnPlace": {
+    "type": "radio",
+    "inline": true,
+    "options": [
+      {
+        "label": "Oui",
+        "valueDisplay": "Oui",
+        "value": true
+      },
+      {
+        "label": "Non",
+        "valueDisplay": "Non",
+        "value": false
+      }
+    ]
+  },
+  "serviceType": {
+    "type": "radio",
+    "options": [
+      {
+        "label": "Menu unique",
+        "valueDisplay": "Menu unique",
+        "value": "MENU_UNIQUE"
+      },
+      {
+        "label": "Choix multiple en libre-service",
+        "valueDisplay": "Choix multiple en libre-service",
+        "value": "CHOIX_MULTIPLE_LIBRE_SERVICE"
+      },
+      {
+        "label": "Choix multiple avec réservation à l’avance au jour le jour",
+        "valueDisplay": "Choix multiple avec réservation à l’avance au jour le jour",
+        "value": "CHOIX_MULTIPLE_RESERVATION"
+      }
+    ]
+  },
+  "actionsGaspillageAutre": {
+    "shortName": "Si vous avez réalisé d'autres actions vous pouvez les renseigner ici",
+    "type": "textarea"
+  },
+  "actionsGaspillageRealisees": {
+    "type": "checkboxes",
+    "options": [
+      {
+        "label": "Pré-inscription des convives obligatoire",
+        "valueDisplay": "Pré-inscription des convives obligatoire",
+        "value": "INSCRIPTION"
+      },
+      {
+        "label": "Sensibilisation par affichage ou autre média",
+        "valueDisplay": "Sensibilisation par affichage ou autre média",
+        "value": "SENSIBILISATION"
+      },
+      {
+        "label": "Formation / information du personnel de restauration",
+        "valueDisplay": "Formation / information du personnel de restauration",
+        "value": "FORMATION"
+      },
+      {
+        "label": "Réorganisation de la distribution des composantes du repas",
+        "valueDisplay": "Réorganisation de la distribution des composantes du repas",
+        "value": "DISTRIBUTION"
+      },
+      {
+        "label": "Choix des portions (grande faim, petite faim)",
+        "valueDisplay": "Choix des portions (grande faim, petite faim)",
+        "value": "PORTIONS"
+      },
+      {
+        "label": "Réutilisation des restes de préparation / surplus",
+        "valueDisplay": "Réutilisation des restes de préparation / surplus",
+        "value": "REUTILISATION"
+      }
+    ]
+  },
+  "diagnosticGaspillageRealise": {
+    "type": "radio",
+    "inline": true,
+    "options": [
+      {
+        "label": "Oui",
+        "valueDisplay": "Oui",
+        "value": true
+      },
+      {
+        "label": "Non",
+        "valueDisplay": "Non",
+        "value": false
+      }
+    ]
+  },
+  "donsConvention": {
+    "type": "radio",
+    "inline": true,
+    "options": [
+      {
+        "label": "Oui",
+        "valueDisplay": "Oui",
+        "value": true
+      },
+      {
+        "label": "Non",
+        "valueDisplay": "Non",
+        "value": false
+      }
+    ]
+  },
+  "donsFrequence": {
+    "hint": "En dons/an",
+    "type": "number"
+  },
+  "donsQuantite": {
+    "hint": "En kg/an",
+    "type": "number"
+  },
+  "donsTypeDenrees": {
+    "type": "textarea"
+  },
+  "planGaspillageEnPlace": {
+    "type": "radio",
+    "inline": true,
+    "options": [
+      {
+        "label": "Oui",
+        "valueDisplay": "Oui",
+        "value": true
+      },
+      {
+        "label": "Non",
+        "valueDisplay": "Non",
+        "value": false
+      }
+    ]
+  },
+  "informationAffichagePermanent": {
+    "type": "radio",
+    "inline": true,
+    "options": [
+      {
+        "label": "Oui",
+        "valueDisplay": "Oui",
+        "value": true
+      },
+      {
+        "label": "Non",
+        "valueDisplay": "Non",
+        "value": false
+      }
+    ]
+  },
+  "informationConsultationQualite": {
+    "type": "radio",
+    "inline": true,
+    "options": [
+      {
+        "label": "Oui",
+        "valueDisplay": "Oui",
+        "value": true
+      },
+      {
+        "label": "Non",
+        "valueDisplay": "Non",
+        "value": false
+      }
+    ]
+  },
+  "informationElectroniqueAnnuelle": {
+    "type": "radio",
+    "inline": true,
+    "options": [
+      {
+        "label": "Oui",
+        "valueDisplay": "Oui",
+        "value": true
+      },
+      {
+        "label": "Non",
+        "valueDisplay": "Non",
+        "value": false
+      }
+    ]
+  },
+  "informationPartEgalim": {
+    "type": "radio",
+    "inline": true,
+    "options": [
+      {
+        "label": "Oui",
+        "valueDisplay": "Oui",
+        "value": true
+      },
+      {
+        "label": "Non",
+        "valueDisplay": "Non",
+        "value": false
+      }
+    ]
+  },
+  "informationPartPat": {
+    "type": "radio",
+    "inline": true,
+    "tooltip": "Si votre territoire n’est pas couvert par un PAT ou qu’aucune démarche d’approvisionnement de proximité n’est proposées dans le cadre du PAT, veuillez sélectionner “non concerné”. Pour en savoir plus sur le (ou les) PAT de votre territoire, retrouvez le lien vers la carte des PAT en haut de la page.",
+    "options": [
+      {
+        "label": "Oui",
+        "valueDisplay": "Oui",
+        "value": true
+      },
+      {
+        "label": "Non",
+        "valueDisplay": "Non",
+        "value": false
+      }
+    ]
+  },
+  "plastiqueBouteilleBoissonRemplace": {
+    "type": "radio",
+    "inline": true,
+    "options": [
+      {
+        "label": "Oui",
+        "valueDisplay": "Oui",
+        "value": true
+      },
+      {
+        "label": "Non",
+        "valueDisplay": "Non",
+        "value": false
+      }
+    ]
+  },
+  "plastiqueBouteilleRemplace": {
+    "type": "radio",
+    "inline": true,
+    "options": [
+      {
+        "label": "Oui",
+        "valueDisplay": "Oui",
+        "value": true
+      },
+      {
+        "label": "Non",
+        "valueDisplay": "Non",
+        "value": false
+      }
+    ]
+  },
+  "plastiqueContenantEmporterRemplace": {
+    "type": "radio",
+    "inline": true,
+    "options": [
+      {
+        "label": "Oui",
+        "valueDisplay": "Oui",
+        "value": true
+      },
+      {
+        "label": "Non",
+        "valueDisplay": "Non",
+        "value": false
+      }
+    ]
+  },
+  "plastiqueContenantRemplace": {
+    "type": "radio",
+    "inline": true,
+    "options": [
+      {
+        "label": "Oui",
+        "valueDisplay": "Oui",
+        "value": true
+      },
+      {
+        "label": "Non",
+        "valueDisplay": "Non",
+        "value": false
+      }
+    ]
+  },
+  "plastiqueUstensileRemplace": {
+    "type": "radio",
+    "inline": true,
+    "options": [
+      {
+        "label": "Oui",
+        "valueDisplay": "Oui",
+        "value": true
+      },
+      {
+        "label": "Non",
+        "valueDisplay": "Non",
+        "value": false
+      }
+    ]
+  },
+  "plastiqueVaisselleJetableRemplace": {
+    "type": "radio",
+    "inline": true,
+    "options": [
+      {
+        "label": "Oui",
+        "valueDisplay": "Oui",
+        "value": true
+      },
+      {
+        "label": "Non",
+        "valueDisplay": "Non",
+        "value": false
+      }
+    ]
+  },
+  "venteEmporter": {
+    "type": "radio",
+    "inline": true,
+    "options": [
+      {
+        "label": "Oui",
+        "valueDisplay": "Oui",
+        "value": true
+      },
+      {
+        "label": "Non",
+        "valueDisplay": "Non",
+        "value": false
+      }
+    ]
+  }
+}
