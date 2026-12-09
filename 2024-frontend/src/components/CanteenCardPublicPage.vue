@@ -4,7 +4,7 @@ import urlService from "@/services/urls.js"
 
 const props = defineProps(["canteen"])
 
-const img = "/static/images/doodles-dsfr/primary/SittingChef.png"
+const img = "/static/images/illustration-page-publique.png"
 const link = computed(() => ({ name: "CanteenPage", params: { canteenUrlComponent: urlService.getCanteenUrl(props.canteen) } }))
 </script>
 
@@ -17,7 +17,7 @@ const link = computed(() => ({ name: "CanteenPage", params: { canteenUrlComponen
       description="Partagez les résultats de votre progression EGalim via votre page publique dédiée."
       :link="link"
       :img-src="img"
-      alt-img=""
+      alt-img="Image illustrative d'un chef de cuisine avec son ordinateur et une médaille dorée"
     />
   </div>
 </template>
