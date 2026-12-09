@@ -1,12 +1,16 @@
 <script setup>
 import documentation from "@/data/documentation.json"
+import tunnelTeledeclarationService from "@/services/tunnelTeledeclaration.js"
 import TunnelTeledeclarationField from "@/components/TunnelTeledeclarationField.vue"
 import TunnelTeledeclarationGroupTitle from "@/components/TunnelTeledeclarationGroupTitle.vue"
 
-const bioFields = ["valeurBio", "valeurBioDontCommerceEquitable"]
-const autresEgalimFields = ["valeurEgalimAutres", "valeurEgalimAutresDontCommerceEquitable"]
-const viandeFamilleFields = ["valeurViandesVolailles", "valeurViandesVolaillesEgalim"]
-const poissonFamilleFields = ["valeurProduitsDeLaMer", "valeurProduitsDeLaMerEgalim"]
+/* Fields */
+const bioFields = tunnelTeledeclarationService.getFieldsFromGroup("egalimSimpleBio")
+const siqoFields = tunnelTeledeclarationService.getFieldsFromGroup("egalimSimpleSiqo")
+const viandeFamilleFields = tunnelTeledeclarationService.getFieldsFromGroup("egalimSimpleViandes")
+const poissonFamilleFields = tunnelTeledeclarationService.getFieldsFromGroup("egalimSimplePoissons")
+const autresEgalimFields = tunnelTeledeclarationService.getFieldsFromGroup("egalimSimpleAutres")
+const externalitesFields = tunnelTeledeclarationService.getFieldsFromGroup("egalimSimpleExternalites")
 
 /* Liens */
 const bioImage = "/static/images/quality-labels/egalim-bio.jpg"
@@ -37,8 +41,8 @@ const autresEgalimDocumentation = `${documentation.qualiteDurabiliteProduits}#3-
       :documentation="siqoDocumentation"
     />
     <div class="fr-grid-row fr-grid-row--gutters">
-      <div class="fr-col-12 fr-col-md-6">
-        <TunnelTeledeclarationField name="valeurSiqo" />
+      <div v-for="field in siqoFields" :key="field" class="fr-col-12 fr-col-md-6">
+        <TunnelTeledeclarationField :name="field" />
       </div>
     </div>
   </div>
@@ -76,8 +80,8 @@ const autresEgalimDocumentation = `${documentation.qualiteDurabiliteProduits}#3-
       :documentation="documentation.criteresSelection"
     />
     <div class="fr-grid-row fr-grid-row--gutters">
-      <div class="fr-col-12 fr-col-md-6">
-        <TunnelTeledeclarationField name="valeurExternalitesPerformance" />
+      <div v-for="field in externalitesFields" :key="field" class="fr-col-12 fr-col-md-6">
+        <TunnelTeledeclarationField :name="field" />
       </div>
     </div>
   </div>
