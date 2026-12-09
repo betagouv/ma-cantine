@@ -19,7 +19,7 @@ const useStoreTeledeclaration = defineStore("teledeclaration", () => {
   const hasErrors = computed(() => diagnosticErrors.value.length > 0)
   const isSimple = computed(() => diagnostic.value?.diagnosticType === "SIMPLE")
   const isComplete = computed(() => diagnostic.value?.diagnosticType === "COMPLETE")
-  const hasLocalValue = computed(() => tunnelTeledeclaration.getLocalValueFields().some((field) => Number(diagnostic.value?.[field]) > 0))
+  const hasLocalValue = computed(() => tunnelTeledeclaration.getFieldsLocal().some((field) => Number(diagnostic.value?.[field]) > 0))
   const isSaved = ref(true)
   const forceRenderRefresh = ref(0)
   const isTeledeclared = computed(() => diagnostic.value?.isTeledeclared)
