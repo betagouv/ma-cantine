@@ -3,39 +3,14 @@ import { storeToRefs } from 'pinia'
 import { useStoreTeledeclaration } from '@/stores/teledeclaration'
 import AppHelpCard from '@/components/AppHelpCard.vue'
 import documentation from '@/data/documentation.json'
+import tunnelTeledeclarationService from '@/services/tunnelTeledeclaration.js'
 import TunnelTeledeclarationField from '@/components/TunnelTeledeclarationField.vue'
 import TunnelTeledeclarationGroupTitle from '@/components/TunnelTeledeclarationGroupTitle.vue'
 
-const totalAchatsFields = [
-  "valeurViandesVolailles",
-  "valeurProduitsDeLaMer",
-  "valeurCharcuterie",
-  "valeurFruitsEtLegumes",
-  "valeurProduitsLaitiers",
-  "valeurBoulangerie",
-  "valeurAutres",
-  "valeurBoissons",
-]
-const franceFields = [
-  "valeurViandesVolaillesFrance",
-  "valeurProduitsDeLaMerFrance",
-  "valeurCharcuterieFrance",
-  "valeurFruitsEtLegumesFrance",
-  "valeurProduitsLaitiersFrance",
-  "valeurBoulangerieFrance",
-  "valeurAutresFrance",
-  "valeurBoissonsFrance",
-]
-const europeFields = [
-  "valeurViandesVolaillesEurope",
-  "valeurProduitsDeLaMerEurope",
-  "valeurCharcuterieEurope",
-  "valeurFruitsEtLegumesEurope",
-  "valeurProduitsLaitiersEurope",
-  "valeurBoulangerieEurope",
-  "valeurAutresEurope",
-  "valeurBoissonsEurope",
-]
+/* Fields : the first field of a group is its total */
+const [franceTotalField, ...franceFields] = tunnelTeledeclarationService.getFieldsFromGroup("origineFrance")
+const [europeTotalField, ...europeFields] = tunnelTeledeclarationService.getFieldsFromGroup("origineEurope")
+const totalAchatsFields = tunnelTeledeclarationService.getFieldsFromGroup("egalimCompleteTotalFamilles")
 
 const storeTeledeclaration = useStoreTeledeclaration()
 const { isComplete } = storeToRefs(storeTeledeclaration)
@@ -64,7 +39,7 @@ const { isComplete } = storeToRefs(storeTeledeclaration)
     <TunnelTeledeclarationGroupTitle title="Achats origine France" />
     <div class="fr-grid-row fr-grid-row--gutters">
       <div class="fr-col-12">
-        <TunnelTeledeclarationField name="valeurFrance" />
+        <TunnelTeledeclarationField :name="franceTotalField" />
       </div>
       <div v-for="field in franceFields" :key="field" class="fr-col-12 fr-col-md-6">
         <TunnelTeledeclarationField :name="field" />
@@ -81,7 +56,7 @@ const { isComplete } = storeToRefs(storeTeledeclaration)
     </DsfrHighlight>
     <div class="fr-grid-row fr-grid-row--gutters">
       <div class="fr-col-12">
-        <TunnelTeledeclarationField name="valeurEurope" />
+        <TunnelTeledeclarationField :name="europeTotalField" />
       </div>
       <div v-for="field in europeFields" :key="field" class="fr-col-12 fr-col-md-6">
         <TunnelTeledeclarationField :name="field" />

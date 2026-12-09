@@ -5,40 +5,15 @@ import { useStoreTeledeclaration } from '@/stores/teledeclaration'
 import { useStoreCanteen } from '@/stores/canteen'
 import urlService from '@/services/urls.js'
 import documentation from '@/data/documentation.json'
+import tunnelTeledeclarationService from '@/services/tunnelTeledeclaration.js'
 import AppLinkRouter from '@/components/AppLinkRouter.vue'
 import TunnelTeledeclarationField from '@/components/TunnelTeledeclarationField.vue'
 import TunnelTeledeclarationGroupTitle from '@/components/TunnelTeledeclarationGroupTitle.vue'
 
-const totalAchatsFields = [
-  "valeurViandesVolailles",
-  "valeurProduitsDeLaMer",
-  "valeurCharcuterie",
-  "valeurFruitsEtLegumes",
-  "valeurProduitsLaitiers",
-  "valeurBoulangerie",
-  "valeurAutres",
-  "valeurBoissons",
-]
-const circuitCourtFields = [
-  "valeurViandesVolaillesCircuitCourt",
-  "valeurProduitsDeLaMerCircuitCourt",
-  "valeurCharcuterieCircuitCourt",
-  "valeurFruitsEtLegumesCircuitCourt",
-  "valeurProduitsLaitiersCircuitCourt",
-  "valeurBoulangerieCircuitCourt",
-  "valeurAutresCircuitCourt",
-  "valeurBoissonsCircuitCourt",
-]
-const localFields = [
-  "valeurViandesVolaillesLocal",
-  "valeurProduitsDeLaMerLocal",
-  "valeurCharcuterieLocal",
-  "valeurFruitsEtLegumesLocal",
-  "valeurProduitsLaitiersLocal",
-  "valeurBoulangerieLocal",
-  "valeurAutresLocal",
-  "valeurBoissonsLocal",
-]
+/* Fields : the first field of a group is its total */
+const [circuitCourtTotalField, ...circuitCourtFields] = tunnelTeledeclarationService.getFieldsFromGroup("circuitCourt")
+const [localTotalField, ...localFields] = tunnelTeledeclarationService.getFieldsFromGroup("local")
+const totalAchatsFields = tunnelTeledeclarationService.getFieldsFromGroup("egalimCompleteTotalFamilles")
 
 /* Groupe */
 const canteenStore = useStoreCanteen()
@@ -80,7 +55,7 @@ const updateLocalValue = () => {
     <TunnelTeledeclarationGroupTitle title="Achats en circuit court" :documentation="documentation.circuitCourt" />
     <div class="fr-grid-row fr-grid-row--gutters">
       <div class="fr-col-12">
-        <TunnelTeledeclarationField name="valeurCircuitCourt" />
+        <TunnelTeledeclarationField :name="circuitCourtTotalField" />
       </div>
       <div v-for="field in circuitCourtFields" :key="field" class="fr-col-12 fr-col-md-6">
         <TunnelTeledeclarationField :name="field" />
@@ -91,7 +66,7 @@ const updateLocalValue = () => {
     <TunnelTeledeclarationGroupTitle title="Achats en produits « locaux »" :documentation="documentation.produitsLocaux" />
     <div class="fr-grid-row fr-grid-row--gutters">
       <div class="fr-col-12">
-        <TunnelTeledeclarationField name="valeurLocal" @change="updateLocalValue" />
+        <TunnelTeledeclarationField :name="localTotalField" @change="updateLocalValue" />
       </div>
       <div v-for="field in localFields" :key="field" class="fr-col-12 fr-col-md-6">
         <TunnelTeledeclarationField :name="field" @change="updateLocalValue" />
