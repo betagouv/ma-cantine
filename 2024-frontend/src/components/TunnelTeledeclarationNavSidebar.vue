@@ -9,23 +9,21 @@ import AppSeparator from "@/components/AppSeparator.vue"
 import AppHelpCard from "@/components/AppHelpCard.vue"
 import TunnelTeledeclarationIconCheck from "@/components/TunnelTeledeclarationIconCheck.vue"
 import documentation from "@/data/documentation.json"
+import tunnelTeledeclaration from "@/data/tunnelTeledeclaration.json"
 
 const props = defineProps(["canteen", "nav", "active", "displayTeledeclaredBadge"])
 const router = useRouter()
 const route = useRoute()
 const emit = defineEmits(["save"])
 const storeTeledeclaration = useStoreTeledeclaration()
-const { diagnostic, isSimple, isComplete } = storeToRefs(storeTeledeclaration)
+const { diagnostic } = storeToRefs(storeTeledeclaration)
 
 /* Badge */
 const diagnosticTypeLabel = computed(() => {
   const isSaisieVisited = storeTeledeclaration.isPageVisited({ slug: "saisie", volet: "approvisionnement" })
   if (!diagnostic.value?.diagnosticType || !isSaisieVisited) return null
-  let label = "saisie "
-  if (isSimple.value) label += "simplifiée"
-  if (isComplete.value) label += "détaillée"
-  if (diagnostic.value.generatedFromPurchases) label += " : osa"
-  return label
+  const options = tunnelTeledeclaration.approvisionnement.fields.diagnosticType.options
+  return options.find((option) => option.value === diagnostic.value.diagnosticType)?.valueDisplay
 })
 
 /* Navigation */
