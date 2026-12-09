@@ -30,10 +30,17 @@
     "circuitCourt": ["valeurCircuitCourt", "valeurViandesVolaillesCircuitCourt", "valeurProduitsDeLaMerCircuitCourt", "valeurCharcuterieCircuitCourt", "valeurFruitsEtLegumesCircuitCourt", "valeurProduitsLaitiersCircuitCourt", "valeurBoulangerieCircuitCourt", "valeurAutresCircuitCourt", "valeurBoissonsCircuitCourt"],
     "local": ["valeurLocal", "valeurViandesVolaillesLocal", "valeurProduitsDeLaMerLocal", "valeurCharcuterieLocal", "valeurFruitsEtLegumesLocal", "valeurProduitsLaitiersLocal", "valeurBoulangerieLocal", "valeurAutresLocal", "valeurBoissonsLocal"],
     "localDefinition": ["definitionLocal", "definitionLocalKm"],
-    "information": ["informationAffichagePermanent", "informationElectroniqueAnnuelle", "informationPartEgalim", "informationPartPat", "informationConsultationQualite"],
-    "plastique": ["plastiqueBouteilleBoissonRemplace", "plastiqueBouteilleRemplace", "plastiqueUstensileRemplace", "plastiqueVaisselleJetableRemplace", "plastiqueContenantRemplace", "venteEmporter", "plastiqueContenantEmporterRemplace"],
-    "gaspillage": ["diagnosticGaspillageRealise", "planGaspillageEnPlace", "actionsGaspillageRealisees", "actionsGaspillageAutre", "donsConvention", "donsFrequence", "donsQuantite", "donsTypeDenrees"],
-    "diversification": ["planDiversificationEnPlace", "planDiversificationActions", "serviceType", "menuVegetarienFrequence", "menuVegetarienBases"]
+    "informationUsagers": ["informationAffichagePermanent", "informationElectroniqueAnnuelle", "informationPartEgalim", "informationPartPat"],
+    "informationNutritionnelle": ["informationConsultationQualite"],
+    "plastiqueBouteilles": ["plastiqueBouteilleBoissonRemplace", "plastiqueBouteilleRemplace"],
+    "plastiqueUstensiles": ["plastiqueUstensileRemplace"],
+    "plastiqueVaisselle": ["plastiqueVaisselleJetableRemplace"],
+    "plastiqueContenants": ["plastiqueContenantRemplace"],
+    "plastiqueEmporter": ["venteEmporter", "plastiqueContenantEmporterRemplace"],
+    "gaspillageDiagnostic": ["diagnosticGaspillageRealise", "planGaspillageEnPlace", "actionsGaspillageRealisees", "actionsGaspillageAutre"],
+    "gaspillageDons": ["donsConvention", "donsFrequence", "donsQuantite", "donsTypeDenrees"],
+    "diversificationPlan": ["planDiversificationEnPlace", "planDiversificationActions"],
+    "diversificationMenuVegetarien": ["serviceType", "menuVegetarienFrequence", "menuVegetarienBases"]
   },
   "pages": {
     "GestionnaireTunnelApproInformations": {
@@ -55,10 +62,10 @@
       "simple": ["circuitCourt", "local", "localDefinition", "egalimCompleteTotalFamilles"],
       "complete": ["circuitCourt", "local", "localDefinition"]
     },
-    "GestionnaireTunnelConvives": ["information"],
-    "GestionnaireTunnelGaspillage": ["gaspillage"],
-    "GestionnaireTunnelVegetarien": ["diversification"],
-    "GestionnaireTunnelPlastique": ["plastique"]
+    "GestionnaireTunnelConvives": ["informationUsagers", "informationNutritionnelle"],
+    "GestionnaireTunnelGaspillage": ["gaspillageDiagnostic", "gaspillageDons"],
+    "GestionnaireTunnelVegetarien": ["diversificationPlan", "diversificationMenuVegetarien"],
+    "GestionnaireTunnelPlastique": ["plastiqueBouteilles", "plastiqueUstensiles", "plastiqueVaisselle", "plastiqueContenants", "plastiqueEmporter"]
   },
   "volets": {
     "approvisionnement": ["GestionnaireTunnelApproInformations", "GestionnaireTunnelApproCouverts", "GestionnaireTunnelApproCouvertsGroupe", "GestionnaireTunnelApproSaisie", "GestionnaireTunnelApproEgalim", "GestionnaireTunnelApproOrigine", "GestionnaireTunnelApproLocalCircuitCourt"],
