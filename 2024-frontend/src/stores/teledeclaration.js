@@ -318,12 +318,6 @@ const useStoreTeledeclaration = defineStore("teledeclaration", () => {
     return diagnosticErrors.value.filter((error) => fieldsList.includes(error.field))
   }
 
-  /* Keep only the errors related to the fields displayed on the given page */
-  function getErrorsGroup(fieldsGroupName) {
-    const fieldsList = tunnelTeledeclaration.getFieldsListFromGroup(fieldsGroupName)
-    return diagnosticErrors.value.filter((error) => fieldsList.includes(error.field))
-  }
-
   /* Has errors on field */
   function isFieldError(field) {
     return diagnosticErrors.value.some((error) => error.field === field)
@@ -385,7 +379,6 @@ const useStoreTeledeclaration = defineStore("teledeclaration", () => {
     clearErrors,
     clearError,
     getErrorsPage,
-    getErrorsGroup,
     isFieldError,
     getErrorMessage,
     hasVoletErrors,

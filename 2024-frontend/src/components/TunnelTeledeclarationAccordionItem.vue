@@ -19,10 +19,10 @@ const router = useRouter()
 const canteenStore = useStoreCanteen()
 const teledeclarationStore = useStoreTeledeclaration()
 const { canteenInformations } = storeToRefs(canteenStore)
-const { diagnostic, diagnosticErrors, groupeCanteensMealCount } = storeToRefs(teledeclarationStore)
+const { diagnostic, diagnosticErrors, groupeCanteensMealCount, isSimple } = storeToRefs(teledeclarationStore)
 
 /* Errors */
-const errors = computed(() => teledeclarationStore.getErrorsGroup(props.accordion.fieldsGroupName))
+const errors = computed(() => teledeclarationStore.getErrorsPage(props.accordion.pageName, canteenInformations.value.isGroupe))
 const hasErrors = computed(() => errors.value && errors.value?.length > 0)
 const errorBadge = computed(() => {
   if (!hasErrors.value) return ""
@@ -36,7 +36,7 @@ const header = [
   { key: "name", label: "Champ" },
   { key: "value", label: "Valeur", headerAttrs: { class: "fr-col-2" } },
 ]
-const isGroupeMealCountField = (field) => props.accordion.fieldsGroupName === "couvertsGroupe" && field === "nombreRepasAn"
+const isGroupeMealCountField = (field) => props.accordion.pageName === "GestionnaireTunnelApproCouvertsGroupe" && field === "nombreRepasAn"
 
 const getPrettyDiagnosticValue = (field) => {
   const fieldData = tunnelTeledeclarationService.getField(field)
@@ -82,7 +82,8 @@ const getGroupeCanteenRow = (groupeCanteen) => {
 }
 
 const rows = computed(() => {
-  const fields = tunnelTeledeclarationService.getFieldsListFromGroup(props.accordion.fieldsGroupName)
+  const pageFilters = { isGroupe: canteenInformations.value.isGroupe, isSimple: isSimple.value }
+  const fields = tunnelTeledeclarationService.getFieldsFromPage(props.accordion.pageName, pageFilters)
   const fieldsRows = fields.filter(field => field !== "satellitesNombreRepasAnList").map(getFieldRow)
   const groupeCanteensRows = fields.includes("satellitesNombreRepasAnList") ? groupeCanteensMealCount.value.map(getGroupeCanteenRow) : []
   return fieldsRows.concat(groupeCanteensRows)
@@ -94,7 +95,7 @@ const goToStep = (page) => router.push(page)
 <template>
   <DsfrAccordion :id="id" :title="accordion.title">
     <template #title>
-      <TunnelTeledeclarationIconCheck type="group" :name="accordion.fieldsGroupName" class="fr-mr-1w" />
+      <TunnelTeledeclarationIconCheck type="page" :name="accordion.pageName" class="fr-mr-1w" />
       {{ accordion.title }}
       <DsfrBadge v-if="hasErrors" :label="errorBadge" type="error" class="fr-ml-2w" />
     </template>
@@ -123,7 +124,7 @@ const goToStep = (page) => router.push(page)
       </template>
     </DsfrDataTable>
     <div class="ma-cantine--flex-end fr-mt-2w">
-      <DsfrButton @click="goToStep(accordion.to)" secondary label="Modifier ces données" icon="ri-pencil-line" size="sm" />
+      <DsfrButton @click="goToStep({ name: accordion.pageName })" secondary label="Modifier ces données" icon="ri-pencil-line" size="sm" />
     </div>
   </DsfrAccordion>
 </template>
