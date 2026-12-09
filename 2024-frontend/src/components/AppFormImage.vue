@@ -1,5 +1,6 @@
 <script setup>
 import { ref, computed, useId } from "vue"
+import AppBadgeFieldOptional from "@/components/AppBadgeFieldOptional.vue"
 
 const props = defineProps(["src", "alt", "disabled", "canEditAlt"])
 const emit = defineEmits(["delete", "saveFile", "saveAlt"])
@@ -49,8 +50,10 @@ const deleteImage = () => {
           :isTextarea="true"
           label="Description de l'image"
           label-visible
-          hint="Optionnel - Cette description permet de fournir aux personnes malvoyantes une alternative textuelle à l'image. Si cette dernière contient du texte, pensez à le répéter ici."
-        />
+          hint="Cette description permet de fournir aux personnes malvoyantes une alternative textuelle à l'image. Si cette dernière contient du texte, pensez à le répéter ici."
+        >
+          <template #required-tip><AppBadgeFieldOptional :no-margin="true" /></template>
+        </DsfrInput>
         <DsfrButton
           v-if="altChanged"
           label="Enregistrer la description"

@@ -6,6 +6,7 @@ import { useValidators } from "@/validators.js"
 import { formatError } from "@/utils.js"
 import achats from "@/data/achats.json"
 import purchases from "@/services/purchases.js"
+import AppBadgeFieldOptional from "@/components/AppBadgeFieldOptional.vue"
 
 /* Props and emits */
 const props = defineProps(["purchaseData", "showCancelButton", "showDeleteButton", "errors", "isPetiteStructure"])
@@ -146,13 +147,20 @@ const formatPayload = (form) => {
 
     <div class="fr-grid-row fr-grid-row--gutters fr-mb-1w">
       <div class="fr-col-12 fr-col-md-8">
-        <DsfrInputGroup
-          v-model="form.fournisseur"
-          label="Fournisseur (optionnel)"
-          label-visible
-          list="providers"
-          :error-message="backendErrors.fournisseur"
-        />
+        <DsfrInputGroup :error-message="backendErrors.fournisseur">
+          <template #default="{ isInvalid, descriptionId }">
+            <DsfrInput
+              v-model="form.fournisseur"
+              label="Fournisseur"
+              label-visible
+              list="providers"
+              :is-invalid="isInvalid"
+              :description-id="descriptionId"
+            >
+              <template #required-tip><AppBadgeFieldOptional /></template>
+            </DsfrInput>
+          </template>
+        </DsfrInputGroup>
         <datalist id="providers">
           <option v-for="provider in autocompleteOptions.providers" :key="provider" :value="provider"></option>
         </datalist>
@@ -172,11 +180,13 @@ const formatPayload = (form) => {
     <DsfrRadioButtonSet
       class="purchase-form__inline-col fr-mb-4w"
       v-model="form.familleProduits"
-      :legend="props.isPetiteStructure ? 'Famille de produit (optionnel)' : 'Famille de produit'"
+      legend="Famille de produit"
       inline
       :options="familleProduitOptions"
       :error-message="formatError(v$.familleProduits) || backendErrors.familleProduits"
-    />
+    >
+      <template #required-tip><AppBadgeFieldOptional v-if="props.isPetiteStructure" /></template>
+    </DsfrRadioButtonSet>
     <DsfrButton
       v-if="props.isPetiteStructure && form.familleProduits"
       class="fr-mt-n2w fr-mb-4w"
@@ -189,21 +199,25 @@ const formatPayload = (form) => {
     <DsfrCheckboxSet
       class="purchase-form__inline-col fr-mb-2w"
       v-model="form.categoriesEgalim"
-      legend="Catégories EGalim (optionnel)"
+      legend="Catégories EGalim"
       :options="categoriesEgalimOptions"
       small
       inline
-    />
+    >
+      <template #required-tip><AppBadgeFieldOptional /></template>
+    </DsfrCheckboxSet>
 
     <div class="fr-grid-row fr-grid-row--gutters">
       <div class="fr-col-12 fr-col-md-4">
         <DsfrSelect
           v-model="form.origine"
-          label="Origine (optionnel)"
+          label="Origine"
           :options="[{ value: '', text: '--' }, ...categoriesOriginesOptions]"
           :error-message="backendErrors.origine"
           class="fr-mb-4w"
-        />
+        >
+          <template #required-tip><AppBadgeFieldOptional /></template>
+        </DsfrSelect>
       </div>
     </div>
 
@@ -211,12 +225,14 @@ const formatPayload = (form) => {
       <div class="fr-col-12 fr-col-md-12">
         <DsfrCheckboxSet
           v-model="form.estCircuitCourt"
-          legend="Circuit court (optionnel)"
+          legend="Circuit court"
           :options="estCircuitCourtOptions"
           :error-message="backendErrors.estCircuitCourt"
           small
           inline
-        />
+        >
+          <template #required-tip><AppBadgeFieldOptional /></template>
+        </DsfrCheckboxSet>
       </div>
     </div>
 
@@ -224,33 +240,43 @@ const formatPayload = (form) => {
       <div class="fr-col-12 fr-col-md-4">
         <DsfrCheckboxSet
           v-model="form.estLocal"
-          legend="« Local » (optionnel)"
+          legend="« Local »"
           :options="estLocalOptions"
           :error-message="backendErrors.estLocal"
           small
           inline
           @change="onLocalChange"
-        />
+        >
+          <template #required-tip><AppBadgeFieldOptional /></template>
+        </DsfrCheckboxSet>
       </div>
       <div class="fr-col-12 fr-col-md-4">
         <DsfrSelect
           v-if="showLocalDefinition"
           v-model="form.definitionLocal"
-          label="Précisez la provenance du produit (optionnel)"
+          label="Précisez la provenance du produit"
           labelVisible
           :options="[{ value: '', text: '--' }, ...definitionLocalOptions]"
           :error-message="backendErrors.definitionLocal"
           @change="onDefinitionLocalChange"
-        />
+        >
+          <template #required-tip><AppBadgeFieldOptional /></template>
+        </DsfrSelect>
       </div>
       <div class="fr-col-12 fr-col-md-4">
-        <DsfrInputGroup
-          v-if="showKMDefinition"
-          v-model.number="form.definitionLocalKm"
-          label="Distance (en km) (optionnel)"
-          label-visible
-          :error-message="backendErrors.definitionLocalKm"
-        />
+        <DsfrInputGroup v-if="showKMDefinition" :error-message="backendErrors.definitionLocalKm">
+          <template #default="{ isInvalid, descriptionId }">
+            <DsfrInput
+              v-model.number="form.definitionLocalKm"
+              label="Distance (en km)"
+              label-visible
+              :is-invalid="isInvalid"
+              :description-id="descriptionId"
+            >
+              <template #required-tip><AppBadgeFieldOptional /></template>
+            </DsfrInput>
+          </template>
+        </DsfrInputGroup>
       </div>
     </div>
 
