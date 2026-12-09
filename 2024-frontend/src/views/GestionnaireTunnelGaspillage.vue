@@ -5,12 +5,16 @@ import { useRoute } from "vue-router"
 import { useStoreCanteen } from "@/stores/canteen"
 import { useStoreTeledeclaration } from "@/stores/teledeclaration"
 import documentation from "@/data/documentation.json"
+import tunnelTeledeclarationService from "@/services/tunnelTeledeclaration.js"
 import AppHelpCard from "@/components/AppHelpCard.vue"
 import AppLinkRouter from "@/components/AppLinkRouter.vue"
 import TunnelTeledeclarationButtonReset from "@/components/TunnelTeledeclarationButtonReset.vue"
 import TunnelTeledeclarationVoletThematiqueBanner from "@/components/TunnelTeledeclarationVoletThematiqueBanner.vue"
 import TunnelTeledeclarationGroupTitle from "@/components/TunnelTeledeclarationGroupTitle.vue"
 import TunnelTeledeclarationField from "@/components/TunnelTeledeclarationField.vue"
+
+/* Fields */
+const diagnosticFields = tunnelTeledeclarationService.getFieldsFromGroup("gaspillageDiagnostic")
 
 const storeTeledeclaration = useStoreTeledeclaration()
 const { diagnostic } = storeToRefs(storeTeledeclaration)
@@ -51,10 +55,7 @@ const canteenEditLink = computed(() => ({
   </div>
   <div class="fr-mb-9w ma-cantine--fields-group">
     <TunnelTeledeclarationGroupTitle title="Diagnostic et plan d’actions" />
-    <TunnelTeledeclarationField name="diagnosticGaspillageRealise" />
-    <TunnelTeledeclarationField name="planGaspillageEnPlace" />
-    <TunnelTeledeclarationField name="actionsGaspillageRealisees" />
-    <TunnelTeledeclarationField name="actionsGaspillageAutre" />
+    <TunnelTeledeclarationField v-for="field in diagnosticFields" :key="field" :name="field" />
   </div>
   <div class="fr-mb-9w ma-cantine--fields-group">
     <TunnelTeledeclarationGroupTitle title="Dons alimentaires" />

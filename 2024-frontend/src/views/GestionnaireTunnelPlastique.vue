@@ -3,11 +3,18 @@ import { computed } from "vue"
 import { storeToRefs } from "pinia"
 import { useStoreTeledeclaration } from "@/stores/teledeclaration"
 import documentation from "@/data/documentation.json"
+import tunnelTeledeclarationService from "@/services/tunnelTeledeclaration.js"
 import AppHelpCard from "@/components/AppHelpCard.vue"
 import TunnelTeledeclarationButtonReset from "@/components/TunnelTeledeclarationButtonReset.vue"
 import TunnelTeledeclarationVoletThematiqueBanner from "@/components/TunnelTeledeclarationVoletThematiqueBanner.vue"
 import TunnelTeledeclarationGroupTitle from "@/components/TunnelTeledeclarationGroupTitle.vue"
 import TunnelTeledeclarationField from "@/components/TunnelTeledeclarationField.vue"
+
+/* Fields */
+const bouteillesFields = tunnelTeledeclarationService.getFieldsFromGroup("plastiqueBouteilles")
+const ustensilesFields = tunnelTeledeclarationService.getFieldsFromGroup("plastiqueUstensiles")
+const vaisselleFields = tunnelTeledeclarationService.getFieldsFromGroup("plastiqueVaisselle")
+const contenantsFields = tunnelTeledeclarationService.getFieldsFromGroup("plastiqueContenants")
 
 /* Documentation */
 const bouteillesDocumentation = `${documentation.interdictionPlastique}#3-1-interdiction-des-bouteilles-en-plastique-et-obligation-de-mise-a-disposition-de-fontaines-a-eau`
@@ -58,15 +65,14 @@ const updateVenteEmporter = (value) => {
         fin de l'utilisation des bouteilles d'eau plate en plastique.
       </p>
     </DsfrHighlight>
-    <TunnelTeledeclarationField name="plastiqueBouteilleBoissonRemplace" />
-    <TunnelTeledeclarationField name="plastiqueBouteilleRemplace" />
+    <TunnelTeledeclarationField v-for="field in bouteillesFields" :key="field" :name="field" />
   </div>
   <div class="fr-mb-9w ma-cantine--fields-group">
     <TunnelTeledeclarationGroupTitle
       title="Interdiction des ustensiles en plastique à usage unique"
       :documentation="ustensilesDocumentation"
     />
-    <TunnelTeledeclarationField name="plastiqueUstensileRemplace" />
+    <TunnelTeledeclarationField v-for="field in ustensilesFields" :key="field" :name="field" />
   </div>
   <div class="fr-mb-9w ma-cantine--fields-group">
     <TunnelTeledeclarationGroupTitle title="Obligation de vaisselle réemployable" :documentation="vaisselleDocumentation" />
@@ -76,7 +82,7 @@ const updateVenteEmporter = (value) => {
         toute cantine pouvant restaurer simultanément au moins 20 personnes.
       </p>
     </DsfrHighlight>
-    <TunnelTeledeclarationField name="plastiqueVaisselleJetableRemplace" />
+    <TunnelTeledeclarationField v-for="field in vaisselleFields" :key="field" :name="field" />
   </div>
   <div class="fr-mb-9w ma-cantine--fields-group">
     <TunnelTeledeclarationGroupTitle
@@ -90,7 +96,7 @@ const updateVenteEmporter = (value) => {
         maternité, centres périnataux de proximité, services de protection maternelle et infantile.
       </p>
     </DsfrHighlight>
-    <TunnelTeledeclarationField name="plastiqueContenantRemplace" />
+    <TunnelTeledeclarationField v-for="field in contenantsFields" :key="field" :name="field" />
   </div>
   <div class="fr-mb-9w ma-cantine--fields-group">
     <TunnelTeledeclarationGroupTitle title="Vente à emporter" :documentation="emporterDocumentation" />

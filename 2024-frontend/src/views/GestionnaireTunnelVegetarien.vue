@@ -1,10 +1,15 @@
 <script setup>
 import documentation from "@/data/documentation.json"
+import tunnelTeledeclarationService from "@/services/tunnelTeledeclaration.js"
 import AppHelpCard from "@/components/AppHelpCard.vue"
 import TunnelTeledeclarationButtonReset from "@/components/TunnelTeledeclarationButtonReset.vue"
 import TunnelTeledeclarationVoletThematiqueBanner from "@/components/TunnelTeledeclarationVoletThematiqueBanner.vue"
 import TunnelTeledeclarationGroupTitle from "@/components/TunnelTeledeclarationGroupTitle.vue"
 import TunnelTeledeclarationField from "@/components/TunnelTeledeclarationField.vue"
+
+/* Fields */
+const planFields = tunnelTeledeclarationService.getFieldsFromGroup("diversificationPlan")
+const menuFields = tunnelTeledeclarationService.getFieldsFromGroup("diversificationMenuVegetarien")
 
 /* Documentation */
 const diversificationDocumentation = `${documentation.diversificationSourcesProteines}#2-1-la-diversification-des-sources-de-proteines-une-obligation-pour-tous-des-200-couverts-par-jour`
@@ -51,8 +56,7 @@ const menuVegetarienDocumentation = `${documentation.diversificationSourcesProte
         (entreprises, prestataires…).
       </p>
     </DsfrHighlight>
-    <TunnelTeledeclarationField name="planDiversificationEnPlace" />
-    <TunnelTeledeclarationField name="planDiversificationActions" />
+    <TunnelTeledeclarationField v-for="field in planFields" :key="field" :name="field" />
   </div>
   <div class="fr-mb-9w ma-cantine--fields-group">
     <TunnelTeledeclarationGroupTitle title="Menu végétarien" :documentation="menuVegetarienDocumentation" />
@@ -66,8 +70,6 @@ const menuVegetarienDocumentation = `${documentation.diversificationSourcesProte
         une option végétarienne quotidienne en cas de choix multiple de menus.
       </p>
     </DsfrHighlight>
-    <TunnelTeledeclarationField name="serviceType" />
-    <TunnelTeledeclarationField name="menuVegetarienFrequence" />
-    <TunnelTeledeclarationField name="menuVegetarienBases" />
+    <TunnelTeledeclarationField v-for="field in menuFields" :key="field" :name="field" />
   </div>
 </template>

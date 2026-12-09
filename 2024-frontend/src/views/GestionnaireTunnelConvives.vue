@@ -1,10 +1,15 @@
 <script setup>
 import documentation from "@/data/documentation.json"
+import tunnelTeledeclarationService from "@/services/tunnelTeledeclaration.js"
 import AppHelpCard from "@/components/AppHelpCard.vue"
 import TunnelTeledeclarationButtonReset from "@/components/TunnelTeledeclarationButtonReset.vue"
 import TunnelTeledeclarationVoletThematiqueBanner from "@/components/TunnelTeledeclarationVoletThematiqueBanner.vue"
 import TunnelTeledeclarationGroupTitle from "@/components/TunnelTeledeclarationGroupTitle.vue"
 import TunnelTeledeclarationField from "@/components/TunnelTeledeclarationField.vue"
+
+/* Fields */
+const usagersFields = tunnelTeledeclarationService.getFieldsFromGroup("informationUsagers")
+const nutritionnelleFields = tunnelTeledeclarationService.getFieldsFromGroup("informationNutritionnelle")
 
 /* Documentation */
 const informationEgalimDocumentation = `${documentation.informationsConvives}#3-1-information-obligatoire-des-usagers`
@@ -49,10 +54,7 @@ const informationNutritionnelleDocumentation = `${documentation.informationsConv
         d’entreprises.
       </p>
     </DsfrHighlight>
-    <TunnelTeledeclarationField name="informationAffichagePermanent" />
-    <TunnelTeledeclarationField name="informationElectroniqueAnnuelle" />
-    <TunnelTeledeclarationField name="informationPartEgalim" />
-    <TunnelTeledeclarationField name="informationPartPat" />
+    <TunnelTeledeclarationField v-for="field in usagersFields" :key="field" :name="field" />
   </div>
   <div class="fr-mb-9w ma-cantine--fields-group">
     <TunnelTeledeclarationGroupTitle title="Information nutritionnelle" :documentation="informationNutritionnelleDocumentation" />
@@ -64,6 +66,6 @@ const informationNutritionnelleDocumentation = `${documentation.informationsConv
         médico-sociaux et des établissements pénitentiaires.
       </p>
     </DsfrHighlight>
-    <TunnelTeledeclarationField name="informationConsultationQualite" />
+    <TunnelTeledeclarationField v-for="field in nutritionnelleFields" :key="field" :name="field" />
   </div>
 </template>
