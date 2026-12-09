@@ -11,7 +11,6 @@ import TunnelTeledeclarationButtonReset from "@/components/TunnelTeledeclaration
 import TunnelTeledeclarationVoletThematiqueBanner from "@/components/TunnelTeledeclarationVoletThematiqueBanner.vue"
 import TunnelTeledeclarationGroupTitle from "@/components/TunnelTeledeclarationGroupTitle.vue"
 import TunnelTeledeclarationField from "@/components/TunnelTeledeclarationField.vue"
-import AppFormMentionOptionalFields from "@/components/AppFormMentionOptionalFields.vue"
 
 const storeTeledeclaration = useStoreTeledeclaration()
 const { diagnostic } = storeToRefs(storeTeledeclaration)
@@ -41,7 +40,6 @@ const canteenEditLink = computed(() => ({
       <p class="fr-mb-0">
         La lutte contre le gaspillage alimentaire est un levier essentiel pour l’atteinte des objectifs de la loi EGalim.
       </p>
-      <AppFormMentionOptionalFields />
       <TunnelTeledeclarationVoletThematiqueBanner />
     </div>
     <div class="fr-col-12 fr-col-md-5">
