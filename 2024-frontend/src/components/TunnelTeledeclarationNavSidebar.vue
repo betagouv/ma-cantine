@@ -9,23 +9,21 @@ import AppSeparator from "@/components/AppSeparator.vue"
 import AppHelpCard from "@/components/AppHelpCard.vue"
 import TunnelTeledeclarationIconCheck from "@/components/TunnelTeledeclarationIconCheck.vue"
 import documentation from "@/data/documentation.json"
+import tunnelTeledeclaration from "@/data/tunnelTeledeclaration.json"
 
 const props = defineProps(["canteen", "nav", "active", "displayTeledeclaredBadge"])
 const router = useRouter()
 const route = useRoute()
 const emit = defineEmits(["save"])
 const storeTeledeclaration = useStoreTeledeclaration()
-const { diagnostic, isSimple, isComplete } = storeToRefs(storeTeledeclaration)
+const { diagnostic } = storeToRefs(storeTeledeclaration)
 
 /* Badge */
 const diagnosticTypeLabel = computed(() => {
   const isSaisieVisited = storeTeledeclaration.isPageVisited({ slug: "saisie", volet: "approvisionnement" })
   if (!diagnostic.value?.diagnosticType || !isSaisieVisited) return null
-  let label = "saisie "
-  if (isSimple.value) label += "simplifiée"
-  if (isComplete.value) label += "détaillée"
-  if (diagnostic.value.generatedFromPurchases) label += " : osa"
-  return label
+  const options = tunnelTeledeclaration.approvisionnement.fields.diagnosticType.options
+  return options.find((option) => option.value === diagnostic.value.diagnosticType)?.valueDisplay
 })
 
 /* Navigation */
@@ -75,8 +73,7 @@ const goToThematique = (link) => {
         <AppSeparator class="fr-mb-2w" />
         <div>
           <h3 class="fr-text--sm ma-cantine--text-uppercase fr-mb-1w">Approvisionnements</h3>
-          <div v-if="diagnosticTypeLabel && !displayTeledeclaredBadge" class="fr-grid-row fr-mb-2w fr-mt-n1w">
-            <p class="fr-mb-0 fr-mr-1v fr-text--bold fr-text--sm">Mode de saisie</p>
+          <div v-if="diagnosticTypeLabel && !displayTeledeclaredBadge" class="fr-mb-1w fr-mt-n1w">
             <DsfrBadge :label="diagnosticTypeLabel" no-icon type="info" small />
           </div>
           <DsfrBadge v-if="displayTeledeclaredBadge" label="Télédéclaré" type="success" />

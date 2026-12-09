@@ -7,10 +7,12 @@ import { useStoreTeledeclaration } from "@/stores/teledeclaration.js"
 import { useRootStore } from "@/stores/root.js"
 import diagnosticService from "@/services/diagnostics.js"
 import diagnosticsMacaron from "@/services/diagnosticsMacaron.js"
+import urlService from "@/services/urls.js"
 import documentation from "@/data/documentation.json"
 import GestionnaireSidebarTitle from "@/components/GestionnaireSidebarTitle.vue"
 import AppDropdownMenu from "@/components/AppDropdownMenu.vue"
 import AppHelpCard from "@/components/AppHelpCard.vue"
+import AppLinkRouter from "@/components/AppLinkRouter.vue"
 import DiagnosticSatellitesLinked from "@/components/DiagnosticSatellitesLinked.vue"
 import DiagnosticPurchasesLinked from "@/components/DiagnosticPurchasesLinked.vue"
 import DiagnosticSummaryAccordions from "@/components/DiagnosticSummaryAccordions.vue"
@@ -18,6 +20,7 @@ import DiagnosticPdf from "@/components/DiagnosticPdf.vue"
 import DiagnosticModalCancel from "@/components/DiagnosticModalCancel.vue"
 import DiagnosticModalEditApprovisionnements from "@/components/DiagnosticModalEditApprovisionnements.vue"
 import AppDeleteCard from "@/components/AppDeleteCard.vue"
+import CanteenCardPublicPage from "@/components/CanteenCardPublicPage.vue"
 import IconMacaronApprovisionnement from "@/components/IconMacaronApprovisionnement.vue"
 import IconMacaronInformation from "@/components/IconMacaronInformation.vue"
 import IconMacaronGaspillage from "@/components/IconMacaronGaspillage.vue"
@@ -30,6 +33,7 @@ const router = useRouter()
 const currentYear = new Date().getFullYear()
 const { canteenInformations } = storeToRefs(canteenStore)
 const isConceded = computed(() => canteenInformations.value.managementType === "conceded")
+const publicPageLink = computed(() => ({ name: "CanteenPage", params: { canteenUrlComponent: urlService.getCanteenUrl(canteenInformations.value) } }))
 
 /* Teledeclaration */
 const teledeclarationStore = useStoreTeledeclaration()
@@ -157,7 +161,7 @@ const showCancelModal = ref(false)
     <div v-if="isTeledeclared" class="fr-col-12 fr-col-md-7">
       <h3 class="fr-h5 fr-mb-4w">Valorisez et partagez vos résultats.</h3>
       <p>
-        Retrouvez et partagez vos résultats sur votre page publique pour valoriser vos initiatives auprès de votre collectivité, de vos convives et de l'ensemble des acteurs de votre territoire.
+        Retrouvez et partagez vos résultats sur <AppLinkRouter title="votre page publique" :to="publicPageLink" /> pour valoriser vos initiatives auprès de votre collectivité, de vos convives et de l'ensemble des acteurs de votre territoire.
       </p>
     </div>
     <div v-else class="fr-col-12 fr-col-md-7">
@@ -198,7 +202,7 @@ const showCancelModal = ref(false)
     </div>
   </div>
   <div v-if="hasDiagnostic" class="fr-mb-5w">
-    <h3 class="fr-h5 fr-mb-4w">Ma télédéclaration EGalim</h3>
+    <h3 class="fr-h5 fr-mb-4w">Mon bilan EGalim</h3>
     <DiagnosticSummaryAccordions
       :volets="volets"
       :is-teledeclared="isTeledeclared"
@@ -215,6 +219,7 @@ const showCancelModal = ref(false)
       <DsfrButton label="Aller sur l'Outil Suivi des Achats" @click="router.push({ name: 'PurchasesHome' })" secondary />
     </DiagnosticPurchasesLinked>
   </div>
+  <CanteenCardPublicPage v-if="isTeledeclared" :canteen="canteenInformations" class="fr-mb-5w" />
   <AppDeleteCard
     v-if="isTeledeclared"
     id="annuler-teledeclaration"
