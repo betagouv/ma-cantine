@@ -144,7 +144,7 @@ const useStoreTeledeclaration = defineStore("teledeclaration", () => {
   async function saveVolet(canteenId, volet) {
     const isApprovisionnement = volet === "approvisionnement"
     const extraFields = isApprovisionnement ? ["generatedFromPurchases"] : []
-    const fields = [...tunnelTeledeclaration.getFieldsListFromGroup(volet), voletTunnelProgressionFields[volet], ...extraFields]
+    const fields = [...tunnelTeledeclaration.getFieldsFromVolet(volet), voletTunnelProgressionFields[volet], ...extraFields]
     const voletValues = Object.fromEntries(fields.map((field) => [field, diagnostic.value[field]]))
     return await diagnosticService.updateVolet(canteenId, diagnostic.value.id, volet, voletValues)
   }
@@ -242,7 +242,7 @@ const useStoreTeledeclaration = defineStore("teledeclaration", () => {
 
   /* Empty the fields of a volet */
   function resetVolet(volet) {
-    const fields = tunnelTeledeclaration.getFieldsListFromGroup(volet)
+    const fields = tunnelTeledeclaration.getFieldsFromVolet(volet)
     fields.forEach((field) => setValue(field, null))
     diagnostic.value[voletTunnelProgressionFields[volet]] = null
     forceRenderRefresh.value++
@@ -314,7 +314,7 @@ const useStoreTeledeclaration = defineStore("teledeclaration", () => {
 
   /* Keep only the errors related to the fields displayed on the given page */
   function getErrorsPage(pageName, canteenIsGroupe) {
-    const fieldsList = tunnelTeledeclaration.getFieldsListFromPage(pageName, canteenIsGroupe, isSimple.value)
+    const fieldsList = tunnelTeledeclaration.getFieldsFromPage(pageName, { isGroupe: canteenIsGroupe, isSimple: isSimple.value })
     return diagnosticErrors.value.filter((error) => fieldsList.includes(error.field))
   }
 
@@ -336,7 +336,7 @@ const useStoreTeledeclaration = defineStore("teledeclaration", () => {
 
   /* Check if a volet has errors */
   function hasVoletErrors(volet) {
-    const fields = tunnelTeledeclaration.getFieldsListFromGroup(volet)
+    const fields = tunnelTeledeclaration.getFieldsFromVolet(volet)
     return diagnosticErrors.value.some(error => fields.includes(error.field))
   }
 
