@@ -7,8 +7,10 @@ import { useStorePurchaseSummary } from "@/stores/purchaseSummary"
 import IconLink from "@/components/IconLink.vue"
 import AppSeparator from "@/components/AppSeparator.vue"
 import AppTooltipHover from "@/components/AppTooltipHover.vue"
-import AppBadgeFieldOptional from "@/components/AppBadgeFieldOptional.vue"
 import AppFieldInputGroup from "@/components/AppFieldInputGroup.vue"
+import AppFieldSelect from "@/components/AppFieldSelect.vue"
+import AppFieldRadioButtonSet from "@/components/AppFieldRadioButtonSet.vue"
+import AppFieldCheckboxSet from "@/components/AppFieldCheckboxSet.vue"
 import TunnelTeledeclarationAutofill from "@/components/TunnelTeledeclarationAutofill.vue"
 import tunnelTeledeclarationService from "@/services/tunnelTeledeclaration"
 
@@ -109,15 +111,9 @@ const resetField = () => {
       </AppFieldInputGroup>
       <AppFieldInputGroup v-if="isText" v-model="field" :label="label" :label-visible="true" :name="props.name" type="text" @change="fieldChange" @update:modelValue="clearFieldError" :error-message="errorMessage" :hint="hint" :optional="!isRequired" />
       <AppFieldInputGroup v-if="isTextarea" v-model="field" :label="label" :label-visible="true" :name="props.name" is-textarea rows="4" class="ma-cantine--textarea" @change="fieldChange" @update:modelValue="clearFieldError" :error-message="errorMessage" :hint="hint" :optional="!isRequired" />
-      <DsfrSelect v-if="isSelect" v-model="field" :label="label" :label-visible="true" :name="props.name" :options="options" @update:modelValue="fieldChange" :error-message="selectErrorMessage" :hint="hint">
-        <template #required-tip><AppBadgeFieldOptional v-if="!isRequired" /></template>
-      </DsfrSelect>
-      <DsfrRadioButtonSet v-if="isRadio" v-model="field" :legend="label" :name="props.name" :options="radioOptions" :inline="isInline" @update:modelValue="fieldChange" :error-message="selectErrorMessage" :hint="hint">
-        <template #required-tip><AppBadgeFieldOptional v-if="!isRequired" /></template>
-      </DsfrRadioButtonSet>
-      <DsfrCheckboxSet v-if="isCheckboxes" v-model="field" :legend="label" :options="checkboxesOptions" :inline="isInline" @update:modelValue="fieldChange" :error-message="selectErrorMessage">
-        <template #required-tip><AppBadgeFieldOptional v-if="!isRequired" /></template>
-      </DsfrCheckboxSet>
+      <AppFieldSelect v-if="isSelect" v-model="field" :label="label" :label-visible="true" :name="props.name" :options="options" @update:modelValue="fieldChange" :error-message="selectErrorMessage" :hint="hint" :optional="!isRequired" />
+      <AppFieldRadioButtonSet v-if="isRadio" v-model="field" :legend="label" :name="props.name" :options="radioOptions" :inline="isInline" @update:modelValue="fieldChange" :error-message="selectErrorMessage" :hint="hint" :optional="!isRequired" />
+      <AppFieldCheckboxSet v-if="isCheckboxes" v-model="field" :legend="label" :options="checkboxesOptions" :inline="isInline" @update:modelValue="fieldChange" :error-message="selectErrorMessage" :optional="!isRequired" />
     </div>
     <div v-if="tooltip" class="tunnel-teledeclaration-field__tooltip fr-pl-1w fr-pb-1v" :class="{ 'tunnel-teledeclaration-field__tooltip--bottom': isNumber || isText }">
       <AppTooltipHover :content="tooltip" />
