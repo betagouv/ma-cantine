@@ -12,6 +12,7 @@ const link = computed(() => ({ name: "CanteenPage", params: { canteenUrlComponen
   <div v-if="!canteen.isGroupe">
     <DsfrCard
       :horizontal="true"
+      size="lg"
       title="Consulter la page publique de ma cantine"
       description="Partagez les résultats de votre progression EGalim via votre page publique dédiée."
       :link="link"
