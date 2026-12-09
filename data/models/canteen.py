@@ -200,7 +200,6 @@ class CanteenQuerySet(SoftDeletionQuerySet):
         diagnostics = Diagnostic.objects.filter(
             Q(canteen=OuterRef("groupe_id")) | Q(canteen=OuterRef("pk")), year=year
         )
-        canteen_diagnostics = diagnostics.filter(canteen=OuterRef("pk"))
         groupe_diagnostics = diagnostics.filter(canteen=OuterRef("groupe_id"))
         # filled & clean (see Diagnostic.compute_is_clean: only the rules that depend on the diagnostic itself)
         diagnostics_filled = diagnostics.filled_and_clean()
@@ -208,9 +207,6 @@ class CanteenQuerySet(SoftDeletionQuerySet):
             central_kitchen_diagnostic_mode__isnull=False
         ).exclude(central_kitchen_diagnostic_mode="")
         diagnostics_teledeclared = diagnostics.teledeclared()
-        diagnostic_groupe_mode_all = canteen_diagnostics.filter(
-            teledeclaration_mode__in=[Diagnostic.TeledeclarationMode.CENTRAL_ALL]
-        )
         return self.annotate(
             diagnostic_for_year=Subquery(diagnostics.values("id")[:1]),
             diagnostic_for_year_status=Subquery(diagnostics.values("status")[:1]),
@@ -220,7 +216,6 @@ class CanteenQuerySet(SoftDeletionQuerySet):
             diagnostic_for_year_cc_mode=Subquery(
                 groupe_diagnostics_with_cc_mode.values("central_kitchen_diagnostic_mode")[:1]
             ),
-            groupe_mode=Subquery(diagnostic_groupe_mode_all.values("teledeclaration_mode")[:1]),
             has_diagnostic_teledeclared_for_year=Exists(diagnostics_teledeclared),
         )
 
@@ -371,12 +366,6 @@ class CanteenQuerySet(SoftDeletionQuerySet):
         )
         conditions.append(When(diagnostic_for_year=None, then=Value(Canteen.Actions.CREATE_DIAGNOSTIC)))
         conditions.append(When(has_diagnostic_filled_for_year=False, then=Value(Canteen.Actions.FILL_DIAGNOSTIC)))
-        conditions.append(
-            When(
-                (is_groupe_query() & Q(groupe_mode=Diagnostic.TeledeclarationMode.CENTRAL_ALL)),
-                then=Value(Canteen.Actions.FILL_DIAGNOSTIC),
-            )
-        )
         conditions.append(When(~is_filled_query() | ~is_clean_query(), then=Value(Canteen.Actions.FILL_CANTEEN_DATA)))
         conditions.append(
             When(

@@ -1070,14 +1070,6 @@ class Diagnostic(
         return bool(self.pk) and self.is_teledeclared and "status" not in self.get_dirty_fields()
 
     @property
-    def is_teledeclared_by_cc(self) -> bool:
-        return self.teledeclaration_mode and self.teledeclaration_mode in [
-            Diagnostic.TeledeclarationMode.SATELLITE_WITHOUT_APPRO,
-            Diagnostic.TeledeclarationMode.CENTRAL_APPRO,
-            Diagnostic.TeledeclarationMode.CENTRAL_ALL,
-        ]
-
-    @property
     def canteen_yearly_meal_count(self):
         if self.year >= 2026:
             # groupe: nombre_repas_an can be empty (only filled via API or import), use the satellites' sum instead
