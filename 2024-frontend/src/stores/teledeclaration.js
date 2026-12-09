@@ -153,11 +153,9 @@ const useStoreTeledeclaration = defineStore("teledeclaration", () => {
   async function saveMealCost() {
     if (!diagnostic.value) return
     const canteenId = diagnostic.value.canteenId
-    const valeurTotalFieldName = tunnelTeledeclaration.getFieldsListFromGroup("valeurTotale")[0]
-    const coutRepasFieldName = tunnelTeledeclaration.getFieldsListFromGroup("coutRepas")[0]
-    const response = await diagnosticService.updateDiagnostic(canteenId, diagnostic.value.id, { [valeurTotalFieldName]: diagnostic.value[valeurTotalFieldName] })
+    const response = await diagnosticService.updateDiagnostic(canteenId, diagnostic.value.id, { valeurTotale: diagnostic.value.valeurTotale })
     if (response.status === "error") replaceErrors(response.list)
-    else setValue(coutRepasFieldName, response[coutRepasFieldName])
+    else setValue("coutRepas", response.coutRepas)
     return response
   }
 
