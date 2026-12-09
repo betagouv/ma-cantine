@@ -60,7 +60,7 @@ const fields = { ...generateBackendFields(), ...generateAdditionalsFields() }
 /* Actions */
 const getField = (fieldName) => fields[fieldName]
 const getFieldsWithAutofill = () => Object.keys(fields).filter((field) => fields[field].autofill)
-const getFieldsLocal = () => getFieldsListFromGroup("localCircuitCourt").filter((field) => field.startsWith("valeur") && field.endsWith("Local"))
+const getFieldsLocal = () => getFieldsFromGroup("localCircuitCourt").filter((field) => field.startsWith("valeur") && field.endsWith("Local"))
 const getFieldsFromGroup = (groupName) => groups[groupName] || []
 const getPagesFromVolet = (voletName) => volets[voletName] || []
 
@@ -89,26 +89,10 @@ const getFieldError = (fieldName, errors) => {
   return hasError ? hasError.message : null
 }
 
-// TODO: replace by getFieldsFromPage
-const getFieldsListFromPage = (pageName, canteenIsGroupe, diagnosticIsSimple) => {
-  return getFieldsFromPage(pageName, { isGroupe: canteenIsGroupe, isSimple: diagnosticIsSimple })
-}
-
-// TODO: replace by getFieldsFromGroup / getFieldsFromVolet
-const getFieldsListFromGroup = (groupName) => {
-  if (volets[groupName]) return getFieldsFromVolet(groupName)
-  return getFieldsFromGroup(groupName)
-}
-
 const getGroupeCanteenMealCountError = (canteen, errors) => {
   if (canteen.nombreRepasAn != null) return null
   const messages = [].concat(getFieldError("satellitesNombreRepasAnList", errors) || [])
   return messages.find((message) => message.includes(`« ${canteen.name ?? canteen.id} »`)) || null
-}
-
-// TODO: remove when the récapitulatif accordions are built from pages
-const getPageFromFieldsGroup = (groupName) => {
-  return Object.keys(pages).find((pageName) => getGroupsFromPage(pageName).includes(groupName))
 }
 
 export default {
@@ -119,10 +103,7 @@ export default {
   getPagesFromVolet,
   getFieldsFromVolet,
   getFieldError,
-  getFieldsListFromPage,
-  getFieldsListFromGroup,
   getFieldsLocal,
   getFieldsWithAutofill,
   getGroupeCanteenMealCountError,
-  getPageFromFieldsGroup,
 }
