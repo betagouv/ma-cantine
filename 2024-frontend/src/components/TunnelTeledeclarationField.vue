@@ -7,6 +7,7 @@ import { useStorePurchaseSummary } from "@/stores/purchaseSummary"
 import IconLink from "@/components/IconLink.vue"
 import AppSeparator from "@/components/AppSeparator.vue"
 import AppTooltipHover from "@/components/AppTooltipHover.vue"
+import AppBadgeFieldOptional from "@/components/AppBadgeFieldOptional.vue"
 import TunnelTeledeclarationAutofill from "@/components/TunnelTeledeclarationAutofill.vue"
 import tunnelTeledeclarationService from "@/services/tunnelTeledeclaration"
 
@@ -55,12 +56,6 @@ const isAutofill = computed(() => data.value?.autofill === true)
 const displayAutofill = computed(() => hasPurchaseTotal.value && isAutofill.value)
 const valueBeforeAutofill = ref()
 
-/* Related vertical fields only display the hint */
-const displayedLabel = computed(() => {
-  if (isRequired.value) return label.value
-  return `${label.value} (optionnel)`
-})
-
 /* Actions */
 const cleanValue = (value) => {
   if (value === "") return null
@@ -106,16 +101,39 @@ const resetField = () => {
       <AppSeparator class="fr-m-0" />
     </div>
     <div class="fr-col" :class="{'fr-pt-1w': isRelatedVertical}">
-      <DsfrInputGroup v-if="isNumber" v-model="field" :label="displayedLabel" :label-visible="true" :name="props.name" type="number" @change="fieldChange" @update:modelValue="clearFieldError" @wheel="preventScrollChange" :error-message="errorMessage" :hint="hint" :placeholder="placeholder" min="0" :wrapper-class="{ 'tunnel-teledeclaration-field__autofill-group': displayAutofill }">
+      <DsfrInputGroup v-if="isNumber" :error-message="errorMessage" :wrapper-class="{ 'tunnel-teledeclaration-field__autofill-group': displayAutofill }">
         <template #before-input>
           <TunnelTeledeclarationAutofill v-if="displayAutofill" :name="props.name" :value="field" @fill="fillField" @reset="resetField" class="tunnel-teledeclaration-field__container-tag" />
         </template>
+        <template #default="{ isInvalid, descriptionId }">
+          <DsfrInput v-model="field" :label="label" :label-visible="true" :name="props.name" type="number" @change="fieldChange" @update:modelValue="clearFieldError" @wheel="preventScrollChange" :is-invalid="isInvalid" :description-id="descriptionId" :hint="hint" :placeholder="placeholder" min="0">
+            <template #required-tip><AppBadgeFieldOptional v-if="!isRequired" /></template>
+          </DsfrInput>
+        </template>
       </DsfrInputGroup>
-      <DsfrInputGroup v-if="isText" v-model="field" :label="displayedLabel" :label-visible="true" :name="props.name" type="text" @change="fieldChange" @update:modelValue="clearFieldError" :error-message="errorMessage" :hint="hint" />
-      <DsfrInputGroup v-if="isTextarea" v-model="field" :label="displayedLabel" :label-visible="true" :name="props.name" is-textarea rows="4" class="ma-cantine--textarea" @change="fieldChange" @update:modelValue="clearFieldError" :error-message="errorMessage" :hint="hint" />
-      <DsfrSelect v-if="isSelect" v-model="field" :label="displayedLabel" :label-visible="true" :name="props.name" :options="options" @update:modelValue="fieldChange" :error-message="selectErrorMessage" :hint="hint"/>
-      <DsfrRadioButtonSet v-if="isRadio" v-model="field" :legend="displayedLabel" :name="props.name" :options="radioOptions" :inline="isInline" @update:modelValue="fieldChange" :error-message="selectErrorMessage" :hint="hint" />
-      <DsfrCheckboxSet v-if="isCheckboxes" v-model="field" :legend="displayedLabel" :options="checkboxesOptions" :inline="isInline" @update:modelValue="fieldChange" :error-message="selectErrorMessage" />
+      <DsfrInputGroup v-if="isText" :error-message="errorMessage">
+        <template #default="{ isInvalid, descriptionId }">
+          <DsfrInput v-model="field" :label="label" :label-visible="true" :name="props.name" type="text" @change="fieldChange" @update:modelValue="clearFieldError" :is-invalid="isInvalid" :description-id="descriptionId" :hint="hint">
+            <template #required-tip><AppBadgeFieldOptional v-if="!isRequired" /></template>
+          </DsfrInput>
+        </template>
+      </DsfrInputGroup>
+      <DsfrInputGroup v-if="isTextarea" :error-message="errorMessage">
+        <template #default="{ isInvalid, descriptionId }">
+          <DsfrInput v-model="field" :label="label" :label-visible="true" :name="props.name" is-textarea rows="4" class="ma-cantine--textarea" @change="fieldChange" @update:modelValue="clearFieldError" :is-invalid="isInvalid" :description-id="descriptionId" :hint="hint">
+            <template #required-tip><AppBadgeFieldOptional v-if="!isRequired" /></template>
+          </DsfrInput>
+        </template>
+      </DsfrInputGroup>
+      <DsfrSelect v-if="isSelect" v-model="field" :label="label" :label-visible="true" :name="props.name" :options="options" @update:modelValue="fieldChange" :error-message="selectErrorMessage" :hint="hint">
+        <template #required-tip><AppBadgeFieldOptional v-if="!isRequired" /></template>
+      </DsfrSelect>
+      <DsfrRadioButtonSet v-if="isRadio" v-model="field" :legend="label" :name="props.name" :options="radioOptions" :inline="isInline" @update:modelValue="fieldChange" :error-message="selectErrorMessage" :hint="hint">
+        <template #required-tip><AppBadgeFieldOptional v-if="!isRequired" /></template>
+      </DsfrRadioButtonSet>
+      <DsfrCheckboxSet v-if="isCheckboxes" v-model="field" :legend="label" :options="checkboxesOptions" :inline="isInline" @update:modelValue="fieldChange" :error-message="selectErrorMessage">
+        <template #required-tip><AppBadgeFieldOptional v-if="!isRequired" /></template>
+      </DsfrCheckboxSet>
     </div>
     <div v-if="tooltip" class="tunnel-teledeclaration-field__tooltip fr-pl-1w fr-pb-1v" :class="{ 'tunnel-teledeclaration-field__tooltip--bottom': isNumber || isText }">
       <AppTooltipHover :content="tooltip" />
