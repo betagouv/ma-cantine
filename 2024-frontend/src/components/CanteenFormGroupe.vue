@@ -7,7 +7,7 @@ import { formatError } from "@/utils.js"
 import documentation from "@/data/documentation.json"
 import options from "@/constants/canteen-form-options"
 import CanteenEstablishmentSearch from "@/components/CanteenEstablishmentSearch.vue"
-import AppBadgeFieldOptional from "@/components/AppBadgeFieldOptional.vue"
+import AppFieldInputGroup from "@/components/AppFieldInputGroup.vue"
 
 /* Data */
 const props = defineProps(["establishmentData", "showCancelButton"])
@@ -94,19 +94,13 @@ if (props.establishmentData) {
           :options="options.managementType"
           :error-message="formatError(v$.managementType)"
         />
-        <DsfrInputGroup :error-message="formatError(v$.centralProducerSiret)">
-          <template #default="{ isInvalid, descriptionId }">
-            <DsfrInput
-              v-model="form.centralProducerSiret"
-              label="SIRET de la cuisine centrale"
-              :label-visible="true"
-              :is-invalid="isInvalid"
-              :description-id="descriptionId"
-            >
-              <template #required-tip><AppBadgeFieldOptional /></template>
-            </DsfrInput>
-          </template>
-        </DsfrInputGroup>
+        <AppFieldInputGroup
+          v-model="form.centralProducerSiret"
+          label="SIRET de la cuisine centrale"
+          :label-visible="true"
+          :optional="true"
+          :error-message="formatError(v$.centralProducerSiret)"
+        />
         <CanteenEstablishmentSearch
           :key="forceRerender"
           @select="(canteenInfos) => selectEstablishment(canteenInfos)"

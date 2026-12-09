@@ -7,6 +7,7 @@ import { formatError } from "@/utils.js"
 import achats from "@/data/achats.json"
 import purchases from "@/services/purchases.js"
 import AppBadgeFieldOptional from "@/components/AppBadgeFieldOptional.vue"
+import AppFieldInputGroup from "@/components/AppFieldInputGroup.vue"
 
 /* Props and emits */
 const props = defineProps(["purchaseData", "showCancelButton", "showDeleteButton", "errors", "isPetiteStructure"])
@@ -147,20 +148,14 @@ const formatPayload = (form) => {
 
     <div class="fr-grid-row fr-grid-row--gutters fr-mb-1w">
       <div class="fr-col-12 fr-col-md-8">
-        <DsfrInputGroup :error-message="backendErrors.fournisseur">
-          <template #default="{ isInvalid, descriptionId }">
-            <DsfrInput
-              v-model="form.fournisseur"
-              label="Fournisseur"
-              label-visible
-              list="providers"
-              :is-invalid="isInvalid"
-              :description-id="descriptionId"
-            >
-              <template #required-tip><AppBadgeFieldOptional /></template>
-            </DsfrInput>
-          </template>
-        </DsfrInputGroup>
+        <AppFieldInputGroup
+          v-model="form.fournisseur"
+          label="Fournisseur"
+          label-visible
+          list="providers"
+          :optional="true"
+          :error-message="backendErrors.fournisseur"
+        />
         <datalist id="providers">
           <option v-for="provider in autocompleteOptions.providers" :key="provider" :value="provider"></option>
         </datalist>
@@ -264,19 +259,14 @@ const formatPayload = (form) => {
         </DsfrSelect>
       </div>
       <div class="fr-col-12 fr-col-md-4">
-        <DsfrInputGroup v-if="showKMDefinition" :error-message="backendErrors.definitionLocalKm">
-          <template #default="{ isInvalid, descriptionId }">
-            <DsfrInput
-              v-model.number="form.definitionLocalKm"
-              label="Distance (en km)"
-              label-visible
-              :is-invalid="isInvalid"
-              :description-id="descriptionId"
-            >
-              <template #required-tip><AppBadgeFieldOptional /></template>
-            </DsfrInput>
-          </template>
-        </DsfrInputGroup>
+        <AppFieldInputGroup
+          v-if="showKMDefinition"
+          v-model.number="form.definitionLocalKm"
+          label="Distance (en km)"
+          label-visible
+          :optional="true"
+          :error-message="backendErrors.definitionLocalKm"
+        />
       </div>
     </div>
 

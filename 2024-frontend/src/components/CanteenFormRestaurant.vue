@@ -12,6 +12,7 @@ import openDataService from "@/services/openData.js"
 import options from "@/constants/canteen-form-options"
 import CanteenEstablishmentSearch from "@/components/CanteenEstablishmentSearch.vue"
 import AppBadgeFieldOptional from "@/components/AppBadgeFieldOptional.vue"
+import AppFieldInputGroup from "@/components/AppFieldInputGroup.vue"
 
 /* Data */
 const store = useRootStore()
@@ -291,19 +292,14 @@ if (props.establishmentData) {
           :error-message="formatError(v$.productionType)"
           @change="changeProductionMode"
         />
-        <DsfrInputGroup v-if="showCentralProducerSiret" :error-message="formatError(v$.centralProducerSiret)">
-          <template #default="{ isInvalid, descriptionId }">
-            <DsfrInput
-              v-model="form.centralProducerSiret"
-              label="SIRET de la cuisine centrale"
-              :label-visible="true"
-              :is-invalid="isInvalid"
-              :description-id="descriptionId"
-            >
-              <template #required-tip><AppBadgeFieldOptional /></template>
-            </DsfrInput>
-          </template>
-        </DsfrInputGroup>
+        <AppFieldInputGroup
+          v-if="showCentralProducerSiret"
+          v-model="form.centralProducerSiret"
+          label="SIRET de la cuisine centrale"
+          :label-visible="true"
+          :optional="true"
+          :error-message="formatError(v$.centralProducerSiret)"
+        />
       </fieldset>
       <fieldset class="fr-mb-4w canteen-form-restaurant__reduce-margin-bottom">
         <legend class="fr-h5 fr-mb-2w">2. Identification de l’établissement</legend>

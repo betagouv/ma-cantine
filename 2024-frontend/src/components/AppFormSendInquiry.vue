@@ -6,7 +6,7 @@ import { useValidators } from "@/validators.js"
 import { formatError } from "@/utils.js"
 import { trackEvent } from "@/services/matomo.js"
 import { inquiries } from "@/constants/form-send-inquiry.js"
-import AppBadgeFieldOptional from "@/components/AppBadgeFieldOptional.vue"
+import AppFieldInputGroup from "@/components/AppFieldInputGroup.vue"
 
 /* Store */
 const store = useRootStore()
@@ -104,11 +104,7 @@ const sendInquiry = () => {
           />
           <div class="fr-grid-row fr-grid-row--gutters fr-mb-1w">
             <div class="fr-col-12">
-              <DsfrInputGroup>
-                <DsfrInput v-model="form.name" label="Prénom et Nom" :label-visible="true">
-                  <template #required-tip><AppBadgeFieldOptional /></template>
-                </DsfrInput>
-              </DsfrInputGroup>
+              <AppFieldInputGroup v-model="form.name" label="Prénom et Nom" :label-visible="true" :optional="true" />
             </div>
             <div class="fr-col-12">
               <DsfrInputGroup
@@ -119,16 +115,13 @@ const sendInquiry = () => {
               />
             </div>
             <div class="fr-col-12">
-              <DsfrInputGroup>
-                <DsfrInput
-                  v-model="form.siretOrSiren"
-                  label="SIRET de la cantine ou SIREN de rattachement"
-                  hint="Laissez le champ vide si la demande ne concerne pas une cantine"
-                  :label-visible="true"
-                >
-                  <template #required-tip><AppBadgeFieldOptional /></template>
-                </DsfrInput>
-              </DsfrInputGroup>
+              <AppFieldInputGroup
+                v-model="form.siretOrSiren"
+                label="SIRET de la cantine ou SIREN de rattachement"
+                hint="Laissez le champ vide si la demande ne concerne pas une cantine"
+                :label-visible="true"
+                :optional="true"
+              />
             </div>
           </div>
 
