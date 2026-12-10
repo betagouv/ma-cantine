@@ -171,7 +171,7 @@ class Invitation(models.Model):
         - re-run the validations on fresh data (the canteens may have changed since the invitation was sent)
         - extra validations specific to the accept action (see validate_invitation_accept)
         - ADD_SATELLITE: link the invited canteen to the groupe
-            - skip_validations=True: like CanteenGroupeSatelliteLinkView (the satellite data may be incomplete)
+            - skip_validations=True: the satellite data may be incomplete (it can be filled later)
             - the groupe change validation is always run (see Canteen.save)
             - lock the invited canteen first: it can have pending invitations from several groupes,
               only one can be accepted (locked before the invitation, to avoid deadlocks with the other

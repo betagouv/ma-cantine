@@ -119,12 +119,11 @@ class CanteenGroupeSatellitesListApiTest(APITestCase):
         self.assertEqual(len(body), 2)
 
 
-class CanteenGroupeSatelliteLinkUnlinkApiTest(APITestCase):
+class CanteenGroupeSatelliteUnlinkApiTest(APITestCase):
     @classmethod
     def setUpTestData(cls):
         cls.canteen_groupe_1 = CanteenFactory(production_type=Canteen.ProductionType.GROUPE)
         cls.canteen_groupe_2 = CanteenFactory(production_type=Canteen.ProductionType.GROUPE)
-        cls.canteen_satellite_0 = CanteenFactory(production_type=Canteen.ProductionType.ON_SITE_CENTRAL)
         cls.canteen_satellite_11 = CanteenFactory(
             production_type=Canteen.ProductionType.ON_SITE_CENTRAL,
             groupe=cls.canteen_groupe_1,
@@ -133,18 +132,8 @@ class CanteenGroupeSatelliteLinkUnlinkApiTest(APITestCase):
             production_type=Canteen.ProductionType.ON_SITE_CENTRAL,
             groupe=cls.canteen_groupe_1,
         )
-        cls.canteen_site = CanteenFactory(production_type=Canteen.ProductionType.ON_SITE)
 
-    def test_cannot_link_unlink_satellite_if_unauthenticated(self):
-        # self.canteen_satellite_0 is not linked yet
-        url = reverse(
-            "canteen_groupe_satellite_link",
-            kwargs={"canteen_pk": self.canteen_groupe_1.id, "satellite_pk": self.canteen_satellite_0.id},
-        )
-        response = self.client.post(url)
-
-        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
-
+    def test_cannot_unlink_satellite_if_unauthenticated(self):
         # self.canteen_satellite_11 is linked to groupe_1
         url = reverse(
             "canteen_groupe_satellite_unlink",
@@ -155,16 +144,7 @@ class CanteenGroupeSatelliteLinkUnlinkApiTest(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     @authenticate
-    def test_cannot_link_unlink_satellite_if_group_does_not_exist(self):
-        # self.canteen_satellite_0 is not linked yet
-        url = reverse(
-            "canteen_groupe_satellite_link",
-            kwargs={"canteen_pk": 9999, "satellite_pk": self.canteen_satellite_0.id},
-        )
-        response = self.client.post(url)
-
-        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
-
+    def test_cannot_unlink_satellite_if_group_does_not_exist(self):
         # self.canteen_satellite_11 is linked to groupe_1
         url = reverse(
             "canteen_groupe_satellite_unlink",
@@ -175,16 +155,7 @@ class CanteenGroupeSatelliteLinkUnlinkApiTest(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
     @authenticate
-    def test_cannot_link_unlink_satellite_if_user_not_group_manager(self):
-        # self.canteen_satellite_0 is not linked yet
-        url = reverse(
-            "canteen_groupe_satellite_link",
-            kwargs={"canteen_pk": self.canteen_groupe_1.id, "satellite_pk": self.canteen_satellite_0.id},
-        )
-        response = self.client.post(url)
-
-        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
-
+    def test_cannot_unlink_satellite_if_user_not_group_manager(self):
         # self.canteen_satellite_11 is linked to groupe_1
         url = reverse(
             "canteen_groupe_satellite_unlink",
@@ -209,20 +180,6 @@ class CanteenGroupeSatelliteLinkUnlinkApiTest(APITestCase):
         self.assertIsNone(self.canteen_satellite_11.groupe_id)
 
     @authenticate
-    def test_satellite_manager_cannot_link_satellite(self):
-        # set user as manager of satellite_0 only (not of groupe_1)
-        self.canteen_satellite_0.managers.add(authenticate.user)
-        url = reverse(
-            "canteen_groupe_satellite_link",
-            kwargs={"canteen_pk": self.canteen_groupe_1.id, "satellite_pk": self.canteen_satellite_0.id},
-        )
-        response = self.client.post(url)
-
-        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
-        self.canteen_satellite_0.refresh_from_db()
-        self.assertIsNone(self.canteen_satellite_0.groupe_id)
-
-    @authenticate
     def test_satellite_manager_cannot_unlink_another_satellite(self):
         # set user as manager of satellite_12 only
         self.canteen_satellite_12.managers.add(authenticate.user)
@@ -236,46 +193,6 @@ class CanteenGroupeSatelliteLinkUnlinkApiTest(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
         self.canteen_satellite_11.refresh_from_db()
         self.assertEqual(self.canteen_satellite_11.groupe_id, self.canteen_groupe_1.id)
-
-    @authenticate
-    def test_cannot_link_non_satellite_or_site(self):
-        # set user as manager of group_1
-        self.canteen_groupe_1.managers.add(authenticate.user)
-        # try to link a groupe canteen
-        url = reverse(
-            "canteen_groupe_satellite_link",
-            kwargs={"canteen_pk": self.canteen_groupe_1.id, "satellite_pk": self.canteen_groupe_2.id},
-        )
-        response = self.client.post(url)
-
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-
-    @authenticate
-    def test_can_link_site(self):
-        # set user as manager of group_1
-        self.canteen_groupe_1.managers.add(authenticate.user)
-        url = reverse(
-            "canteen_groupe_satellite_link",
-            kwargs={"canteen_pk": self.canteen_groupe_1.id, "satellite_pk": self.canteen_site.id},
-        )
-        response = self.client.post(url)
-
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.canteen_site.refresh_from_db()
-        self.assertEqual(self.canteen_site.groupe_id, self.canteen_groupe_1.id)
-
-    @authenticate
-    def test_cannot_link_already_linked_satellite(self):
-        # set user as manager of group_2
-        self.canteen_groupe_2.managers.add(authenticate.user)
-        # try to link a satellite already linked to groupe_1
-        url = reverse(
-            "canteen_groupe_satellite_link",
-            kwargs={"canteen_pk": self.canteen_groupe_2.id, "satellite_pk": self.canteen_satellite_11.id},
-        )
-        response = self.client.post(url)
-
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     @authenticate
     def test_cannot_unlink_satellite_not_in_group(self):
@@ -292,25 +209,12 @@ class CanteenGroupeSatelliteLinkUnlinkApiTest(APITestCase):
 
     @authenticate
     @freeze_time(date_in_campaign(2024))
-    def test_cannot_link_unlink_during_teledeclaration_if_groupe_has_diagnostic_teledeclared(self):
+    def test_cannot_unlink_during_teledeclaration_if_groupe_has_diagnostic_teledeclared(self):
         # set user as manager of group_1
         self.canteen_groupe_1.managers.add(authenticate.user)
         # create a diagnostic teledeclared for groupe_1 for year 2024
         DiagnosticFactory(canteen=self.canteen_groupe_1, year=2024, valeur_totale=100).teledeclare(
             applicant=authenticate.user
-        )
-
-        # try to link a satellite to groupe_1
-        url = reverse(
-            "canteen_groupe_satellite_link",
-            kwargs={"canteen_pk": self.canteen_groupe_1.id, "satellite_pk": self.canteen_satellite_0.id},
-        )
-        response = self.client.post(url)
-
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertEqual(
-            response.json()["error"],
-            f"Le groupe « {self.canteen_groupe_1.name} » a déjà télédéclaré 2024 il n'est pas possible d'ajouter une cantine tant que la campagne de télédéclaration est en cours, ou il faut annuler la télédéclaration.",
         )
 
         # try to unlink a satellite from groupe_1
@@ -353,24 +257,6 @@ class CanteenGroupeSatelliteLinkUnlinkApiTest(APITestCase):
         self.assertEqual(self.canteen_satellite_11.groupe_id, self.canteen_groupe_1.id)
 
     @authenticate
-    def test_can_link_satellite_when_groupe_has_cancelled_diagnostic(self):
-        self.canteen_groupe_1.managers.add(authenticate.user)
-        with freeze_time(date_in_campaign(2024)):
-            diagnostic = DiagnosticFactory(canteen=self.canteen_groupe_1, year=2024, valeur_totale=100)
-            diagnostic.teledeclare(applicant=authenticate.user)
-
-        with freeze_time(date_in_campaign_correction(2024)):
-            diagnostic.cancel()
-            url = reverse(
-                "canteen_groupe_satellite_link",
-                kwargs={"canteen_pk": self.canteen_groupe_1.id, "satellite_pk": self.canteen_satellite_0.id},
-            )
-            response = self.client.post(url)
-
-            self.assertEqual(response.status_code, status.HTTP_200_OK)
-            self.assertEqual(self.canteen_satellite_11.groupe, self.canteen_groupe_1)
-
-    @authenticate
     def test_can_unlink_satellite_when_groupe_has_cancelled_diagnostic(self):
         self.canteen_groupe_1.managers.add(authenticate.user)
         with freeze_time(date_in_campaign(2024)):
@@ -392,23 +278,9 @@ class CanteenGroupeSatelliteLinkUnlinkApiTest(APITestCase):
             self.assertIsNone(self.canteen_satellite_11.groupe)
 
     @authenticate
-    def test_canteen_groupe_satellite_link_unlink(self):
-        # set user as manager of group_1 and group_2
+    def test_canteen_groupe_satellite_unlink(self):
+        # set user as manager of group_1
         self.canteen_groupe_1.managers.add(authenticate.user)
-        self.canteen_groupe_2.managers.add(authenticate.user)
-
-        # Link self.canteen_satellite_0 to groupe_1
-        url = reverse(
-            "canteen_groupe_satellite_link",
-            kwargs={"canteen_pk": self.canteen_groupe_1.id, "satellite_pk": self.canteen_satellite_0.id},
-        )
-        response = self.client.post(url)
-
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        body = response.json()
-        self.assertEqual(body["id"], self.canteen_groupe_1.id)
-        self.canteen_satellite_0.refresh_from_db()
-        self.assertEqual(self.canteen_satellite_0.groupe_id, self.canteen_groupe_1.id)
 
         # Unlink self.canteen_satellite_11 from groupe_1
         url = reverse(
@@ -424,30 +296,12 @@ class CanteenGroupeSatelliteLinkUnlinkApiTest(APITestCase):
         self.assertIsNone(self.canteen_satellite_11.groupe_id)
 
     @authenticate
-    def test_canteen_groupe_satellite_link_unlink_syncs_the_groupe_diagnostic(self):
+    def test_canteen_groupe_satellite_unlink_syncs_the_groupe_diagnostic(self):
         self.canteen_groupe_1.managers.add(authenticate.user)
         diagnostic = DiagnosticFactory(canteen=self.canteen_groupe_1, year=2026)
         self.assertEqual(
             [item["id"] for item in diagnostic.satellites_nombre_repas_an_list],
             [self.canteen_satellite_11.id, self.canteen_satellite_12.id],
-        )
-
-        # link
-        url = reverse(
-            "canteen_groupe_satellite_link",
-            kwargs={"canteen_pk": self.canteen_groupe_1.id, "satellite_pk": self.canteen_satellite_0.id},
-        )
-        response = self.client.post(url)
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        diagnostic.refresh_from_db()
-        self.assertIn(
-            {"id": self.canteen_satellite_0.id, "nombre_repas_an": self.canteen_satellite_0.yearly_meal_count},
-            diagnostic.satellites_nombre_repas_an_list,
-        )
-        history = diagnostic.history.first()
-        self.assertEqual(history.history_user, authenticate.user)
-        self.assertEqual(
-            history.history_change_reason, f"Groupe satellites sync (canteen {self.canteen_satellite_0.id})"
         )
 
         # unlink
@@ -494,24 +348,10 @@ class CanteenGroupeSatelliteLinkUnlinkApiTest(APITestCase):
         )
         self.assertEqual(diagnostic.satellites_nombre_repas_an_sum, 500)
 
-    def test_canteen_groupe_satellite_link_unlink_via_oauth2(self):
+    def test_canteen_groupe_satellite_unlink_via_oauth2(self):
         user, token = get_oauth2_token("canteen:write")
         self.canteen_groupe_1.managers.add(user)
-        self.canteen_groupe_2.managers.add(user)
         self.client.credentials(Authorization=f"Bearer {token.token}")
-
-        # Link self.canteen_satellite_0 to groupe_1
-        url = reverse(
-            "canteen_groupe_satellite_link",
-            kwargs={"canteen_pk": self.canteen_groupe_1.id, "satellite_pk": self.canteen_satellite_0.id},
-        )
-        response = self.client.post(url)
-
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        body = response.json()
-        self.assertEqual(body["id"], self.canteen_groupe_1.id)
-        self.canteen_satellite_0.refresh_from_db()
-        self.assertEqual(self.canteen_satellite_0.groupe_id, self.canteen_groupe_1.id)
 
         # Unlink self.canteen_satellite_11 from groupe_1
         url = reverse(
