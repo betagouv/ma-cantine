@@ -24,7 +24,7 @@ const getHintApproProps = (customisation, config) => {
 }
 
 const generateApproFields = () => {
-  const fields = { diagnosticType: { apiKey: "diagnosticType", ...tunnelApproCustomisation.diagnosticType } }
+  const fields = {}
   for (const [name, config] of Object.entries(configFields)) {
     const apiKey = toCamelCase(name)
     const customisation = tunnelApproCustomisation[apiKey] ?? {}
@@ -42,6 +42,8 @@ const generateApproFields = () => {
       ...requiredProps,
     }
   }
+  // after the loop: diagnostic_type is also in champs.json (for its verbose_name), but is fully customised here
+  fields.diagnosticType = { apiKey: "diagnosticType", ...tunnelApproCustomisation.diagnosticType }
   return fields
 }
 
