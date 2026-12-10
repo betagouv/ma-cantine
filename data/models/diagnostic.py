@@ -674,6 +674,7 @@ class Diagnostic(
     # for example, the manager of the satellite canteen started completing a diagnostic and then the
     # central kitchen decided to declare for its satellites.
     # We are leaving it up to the team to interpret the data in this case.
+    # Only meaningful once teledeclared (status SUBMITTED): set in teledeclare(), reset in cancel()
     teledeclaration_mode = models.CharField(
         verbose_name="mode de télédéclaration",
         max_length=255,
