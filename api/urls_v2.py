@@ -8,7 +8,7 @@ from api.views import (
     DiagnosticVoletInformationV2RetrieveUpdateView,
     DiagnosticVoletPlastiqueV2RetrieveUpdateView,
     DiagnosticV2ListCreateView,
-    DiagnosticV2RetrieveUpdateView,
+    DiagnosticV2RetrieveView,
 )
 
 urlpatterns = [
@@ -19,8 +19,8 @@ urlpatterns = [
     ),
     path(
         "canteens/<int:canteen_pk>/diagnostics/<int:pk>",
-        DiagnosticV2RetrieveUpdateView.as_view(),
-        name="diagnostic_v2_retrieve_update",
+        DiagnosticV2RetrieveView.as_view(),
+        name="diagnostic_v2_retrieve",
     ),
     path(
         "canteens/<int:canteen_pk>/diagnostics/<int:pk>/approvisionnements",

@@ -605,12 +605,13 @@ class Diagnostic(
     )
 
     # Relevant only for central cuisines
+    # Legacy: only filled for diagnostics until 2025 (read-only since 2026)
     central_kitchen_diagnostic_mode = models.CharField(
         max_length=255,
         choices=CentralKitchenDiagnosticMode.choices,
         blank=True,
         null=True,
-        verbose_name="Quelles données sont déclarées par ce groupe ? (seulement pertinent pour les groupes)",
+        verbose_name="Quelles données sont déclarées par ce groupe ? (seulement pertinent pour les groupes, jusqu'en 2025)",
     )
 
     # progress fields
