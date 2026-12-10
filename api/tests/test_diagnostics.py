@@ -961,6 +961,22 @@ class DiagnosticUpdateApiTest(APITestCase):
         self.assertIsNone(self.diagnostic.creation_mtm_medium)
 
     @authenticate
+    def test_cannot_update_central_kitchen_diagnostic_mode(self):
+        """
+        Legacy field (until 2025): read-only
+        """
+        self.diagnostic.canteen.managers.add(authenticate.user)
+        self.assertIsNone(self.diagnostic.central_kitchen_diagnostic_mode)
+
+        payload = {"centralKitchenDiagnosticMode": Diagnostic.CentralKitchenDiagnosticMode.ALL}
+        response = self.client.patch(self.url, payload, format="json")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIsNone(response.json()["centralKitchenDiagnosticMode"])
+        self.diagnostic.refresh_from_db()
+        self.assertIsNone(self.diagnostic.central_kitchen_diagnostic_mode)
+
+    @authenticate
     def test_can_update_diagnostic_with_bad_total(self):
         """
         We do these checks in /check & /teledeclaration/create
@@ -1998,7 +2014,7 @@ class DiagnosticGroupeSatellitesNombreRepasAnSumApiTest(APITestCase):
         kwargs = {"canteen_pk": self.canteen_groupe.id, "pk": self.diagnostic_groupe.id}
         self.url_list = [
             reverse("diagnostic_retrieve_update", kwargs=kwargs),  # v1
-            reverse("diagnostic_v2_retrieve_update", kwargs=kwargs),
+            reverse("diagnostic_v2_retrieve", kwargs=kwargs),
         ]
 
     def test_get(self):
@@ -2011,10 +2027,10 @@ class DiagnosticGroupeSatellitesNombreRepasAnSumApiTest(APITestCase):
                 self.assertEqual(body["nombreRepasAn"], 5000)
                 self.assertEqual(body["satellitesNombreRepasAnSum"], 3000)
 
-    @freeze_time(date_in_campaign(2026))  # (v2: update only during the campaign)
+    @freeze_time(date_in_campaign(2026))
     def test_read_only(self):
         self.client.force_authenticate(user=self.user)
-        for url in self.url_list:
+        for url in self.url_list[:1]:  # v1 only (v2: the diagnostic itself is read-only)
             with self.subTest(url=url):
                 response = self.client.patch(url, {"satellitesNombreRepasAnSum": 10}, format="json")
                 self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -2039,7 +2055,7 @@ class DiagnosticGroupeSatellitesNombreRepasAnListApiTest(APITestCase):
         kwargs = {"canteen_pk": self.canteen_groupe.id, "pk": self.diagnostic_groupe.id}
         self.url_list = [
             reverse("diagnostic_retrieve_update", kwargs=kwargs),  # v1
-            reverse("diagnostic_v2_retrieve_update", kwargs=kwargs),
+            reverse("diagnostic_v2_retrieve", kwargs=kwargs),
         ]
 
     def test_get(self):
@@ -2053,10 +2069,10 @@ class DiagnosticGroupeSatellitesNombreRepasAnListApiTest(APITestCase):
                     [{"id": self.canteen_satellite.id, "nombreRepasAn": 1000}],
                 )
 
-    @freeze_time(date_in_campaign(2026))  # (v2: update only during the campaign)
+    @freeze_time(date_in_campaign(2026))
     def test_read_only(self):
         self.client.force_authenticate(user=self.user)
-        for url in self.url_list:
+        for url in self.url_list[:1]:  # v1 only (v2: the diagnostic itself is read-only)
             with self.subTest(url=url):
                 response = self.client.patch(
                     url,

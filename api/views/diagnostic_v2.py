@@ -63,13 +63,13 @@ class DiagnosticV2ListCreateView(DiagnosticListCreateView):
         description="Le bilan contient les champs de tous ses volets (selon son année).",
         tags=["Bilans (v2)"],
     ),
-    patch=extend_schema(
-        summary="Modifier un bilan existant.",
-        description=f"Uniquement les champs propres au bilan : les volets se modifient via leurs propres endpoints. {UPDATE_DESCRIPTION_CAMPAIGN}",
-        tags=["Bilans (v2)"],
-    ),
 )
-class DiagnosticV2RetrieveUpdateView(DiagnosticV2RetrieveUpdateCampaignView):
+class DiagnosticV2RetrieveView(DiagnosticRetrieveUpdateView):
+    """
+    Read-only: the diagnostic has no field of its own to update (the volets are updated via their own endpoints)
+    """
+
+    http_method_names = ["get"]
     serializer_class = DiagnosticV2Serializer
 
 

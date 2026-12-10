@@ -118,6 +118,7 @@ HIDDEN_FIELDS = CREATE_ONLY_FIELDS + ("generated_from_purchases", *Diagnostic.TU
 READ_ONLY_FIELDS = (
     "id",
     "status",
+    "central_kitchen_diagnostic_mode",  # legacy (until 2025)
     *Diagnostic.TELEDECLARATION_FIELDS,
     "generated_from_groupe_diagnostic",
     *Diagnostic.TELEDECLARATION_DATA_QUALITY_FIELDS,

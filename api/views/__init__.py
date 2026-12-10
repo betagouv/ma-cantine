@@ -47,7 +47,7 @@ from .diagnostic import (  # noqa: F401
 )
 from .diagnostic_v2 import (  # noqa: F401
     DiagnosticV2ListCreateView,
-    DiagnosticV2RetrieveUpdateView,
+    DiagnosticV2RetrieveView,
     DiagnosticVoletApprovisionnementV2RetrieveUpdateView,
     DiagnosticVoletGaspillageV2RetrieveUpdateView,
     DiagnosticVoletDiversificationV2RetrieveUpdateView,

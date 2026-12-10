@@ -66,7 +66,7 @@ class DiagnosticV2ListApiTest(APITestCase):
         self.assertEqual(results[0]["id"], self.diagnostic_2024.id)
         self.assertEqual(results[1]["id"], self.diagnostic_2025.id)
         # all the volet fields (of the diagnostic's year)
-        self.assertIn("centralKitchenDiagnosticMode", results[0])
+        self.assertNotIn("centralKitchenDiagnosticMode", results[0])  # legacy field (until 2025)
         self.assertIn("diagnosticType", results[0])
         self.assertIn("valeurTotale", results[0])
         self.assertIn("pourcentageBio", results[0])
@@ -143,10 +143,10 @@ class DiagnosticV2CreateApiTest(APITestCase):
         self.canteen.managers.add(authenticate.user)
 
         payload = {
-            "centralKitchenDiagnosticMode": Diagnostic.CentralKitchenDiagnosticMode.ALL,
             "creationSource": CreationSource.APP,
             "creationMtmSource": "mtm_source_value",
-            # volet fields are ignored
+            # legacy (until 2025) & volet fields are ignored
+            "centralKitchenDiagnosticMode": Diagnostic.CentralKitchenDiagnosticMode.ALL,
             "diagnosticType": Diagnostic.DiagnosticType.SIMPLE,
             "valeurTotale": 1000,
             "diagnosticGaspillageRealise": True,
@@ -164,7 +164,7 @@ class DiagnosticV2CreateApiTest(APITestCase):
         diagnostic = Diagnostic.objects.get(id=body["id"])
         self.assertEqual(diagnostic.canteen, self.canteen)
         self.assertEqual(diagnostic.year, 2025)  # the current campaign year
-        self.assertEqual(diagnostic.central_kitchen_diagnostic_mode, Diagnostic.CentralKitchenDiagnosticMode.ALL)
+        self.assertIsNone(diagnostic.central_kitchen_diagnostic_mode)
         self.assertEqual(diagnostic.creation_user, authenticate.user)
         self.assertEqual(diagnostic.creation_source, CreationSource.APP)
         self.assertEqual(diagnostic.creation_mtm_source, "mtm_source_value")
@@ -227,9 +227,7 @@ class DiagnosticV2RetrieveUpdateApiTest(APITestCase):
     def setUpTestData(cls):
         cls.canteen = CanteenFactory()
         cls.diagnostic = DiagnosticFactory(canteen=cls.canteen, year=2025, creation_source=CreationSource.APP)
-        cls.url = reverse(
-            "diagnostic_v2_retrieve_update", kwargs={"canteen_pk": cls.canteen.id, "pk": cls.diagnostic.id}
-        )
+        cls.url = reverse("diagnostic_v2_retrieve", kwargs={"canteen_pk": cls.canteen.id, "pk": cls.diagnostic.id})
 
     def test_cannot_retrieve_diagnostic_if_unauthenticated(self):
         response = self.client.get(self.url)
@@ -247,7 +245,7 @@ class DiagnosticV2RetrieveUpdateApiTest(APITestCase):
         other_canteen = CanteenFactory(managers=[authenticate.user])
 
         response = self.client.get(
-            reverse("diagnostic_v2_retrieve_update", kwargs={"canteen_pk": other_canteen.id, "pk": self.diagnostic.id})
+            reverse("diagnostic_v2_retrieve", kwargs={"canteen_pk": other_canteen.id, "pk": self.diagnostic.id})
         )
 
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
@@ -283,85 +281,31 @@ class DiagnosticV2RetrieveUpdateApiTest(APITestCase):
         self.assertEqual(response.json()["id"], self.diagnostic.id)
 
     @authenticate
-    def test_cannot_update_diagnostic_with_put(self):
+    def test_cannot_update_diagnostic(self):
+        """
+        Read-only: the volets are updated via their own endpoints
+        """
         self.canteen.managers.add(authenticate.user)
 
-        response = self.client.put(self.url, {"year": 2025})
+        for method in [self.client.put, self.client.patch]:
+            with self.subTest(method=method.__name__):
+                response = method(self.url, {"diagnosticType": Diagnostic.DiagnosticType.COMPLETE}, format="json")
 
-        self.assertEqual(response.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
-
-    def test_cannot_update_diagnostic_via_oauth2_without_canteen_write_scope(self):
-        user, token = get_oauth2_token("canteen:read")
-        self.canteen.managers.add(user)
-        central_kitchen_diagnostic_mode = self.diagnostic.central_kitchen_diagnostic_mode
-
-        self.client.credentials(Authorization=f"Bearer {token.token}")
-        payload = {"centralKitchenDiagnosticMode": Diagnostic.CentralKitchenDiagnosticMode.APPRO}
-        response = self.client.patch(self.url, payload, format="json")
-
-        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
-        self.diagnostic.refresh_from_db()
-        self.assertEqual(self.diagnostic.central_kitchen_diagnostic_mode, central_kitchen_diagnostic_mode)
+                self.assertEqual(response.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
 
     @authenticate
-    def test_update_diagnostic(self):
+    def test_retrieve_diagnostic_without_central_kitchen_diagnostic_mode(self):
+        """
+        Legacy field (until 2025): not in the API v2
+        """
         self.canteen.managers.add(authenticate.user)
+        self.diagnostic.central_kitchen_diagnostic_mode = Diagnostic.CentralKitchenDiagnosticMode.ALL
+        self.diagnostic.save(skip_validations=True)
 
-        payload = {
-            "centralKitchenDiagnosticMode": Diagnostic.CentralKitchenDiagnosticMode.APPRO,
-            # read-only / create-only / volet fields are ignored
-            "year": 2024,
-            "creationSource": CreationSource.API,
-            "valeurTotale": 1,
-        }
-        response = self.client.patch(self.url, payload, format="json")
+        response = self.client.get(self.url)
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.diagnostic.refresh_from_db()
-        self.assertEqual(
-            self.diagnostic.central_kitchen_diagnostic_mode, Diagnostic.CentralKitchenDiagnosticMode.APPRO
-        )
-        self.assertEqual(self.diagnostic.year, 2025)
-        self.assertEqual(self.diagnostic.creation_source, CreationSource.APP)
-        self.assertNotEqual(self.diagnostic.valeur_totale, 1)
-
-    def test_update_diagnostic_via_oauth2(self):
-        user, token = get_oauth2_token("canteen:write")
-        self.canteen.managers.add(user)
-
-        self.client.credentials(Authorization=f"Bearer {token.token}")
-        payload = {"centralKitchenDiagnosticMode": Diagnostic.CentralKitchenDiagnosticMode.APPRO}
-        response = self.client.patch(self.url, payload, format="json")
-
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.diagnostic.refresh_from_db()
-        self.assertEqual(
-            self.diagnostic.central_kitchen_diagnostic_mode, Diagnostic.CentralKitchenDiagnosticMode.APPRO
-        )
-        self.assertEqual(self.diagnostic.history.first().history_source_api_oauth2_application, token.application)
-
-    @freeze_time(date_in_campaign(2024))
-    @authenticate
-    def test_cannot_update_locked_fields_of_diagnostic_teledeclared(self):
-        diagnostic = DiagnosticFactory(
-            year=2024,
-            central_kitchen_diagnostic_mode=Diagnostic.CentralKitchenDiagnosticMode.ALL,
-            status=Diagnostic.DiagnosticStatus.SUBMITTED,
-        )
-        diagnostic.canteen.managers.add(authenticate.user)
-
-        response = self.client.patch(
-            reverse(
-                "diagnostic_v2_retrieve_update", kwargs={"canteen_pk": diagnostic.canteen.id, "pk": diagnostic.id}
-            ),
-            {"centralKitchenDiagnosticMode": Diagnostic.CentralKitchenDiagnosticMode.APPRO},
-            format="json",
-        )
-
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn("centralKitchenDiagnosticMode", response.json())
-        diagnostic.refresh_from_db()
-        self.assertEqual(diagnostic.central_kitchen_diagnostic_mode, Diagnostic.CentralKitchenDiagnosticMode.ALL)
+        self.assertNotIn("centralKitchenDiagnosticMode", response.json())
 
 
 @freeze_time(date_in_campaign(2025))
@@ -505,6 +449,9 @@ class DiagnosticVoletApprovisionnementV2ApiTest(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.diagnostic_simple_2025.refresh_from_db()
         self.assertEqual(self.diagnostic_simple_2025.valeur_totale, 2000)
+        self.assertEqual(
+            self.diagnostic_simple_2025.history.first().history_source_api_oauth2_application, token.application
+        )
 
     @freeze_time(date_in_campaign(2026))
     @authenticate
@@ -526,7 +473,7 @@ class DiagnosticVoletApprovisionnementV2ApiTest(APITestCase):
         # also returned by the diagnostic endpoint
         response = self.client.get(
             reverse(
-                "diagnostic_v2_retrieve_update",
+                "diagnostic_v2_retrieve",
                 kwargs={"canteen_pk": self.canteen.id, "pk": self.diagnostic_complete_2026.id},
             )
         )
@@ -591,11 +538,10 @@ class DiagnosticVoletApprovisionnementV2ApiTest(APITestCase):
 class DiagnosticV2UpdateCampaignApiTest(APITestCase):
     """
     Like the imports & the creation: a diagnostic can only be updated during the campaign (teledeclaration or correction),
-    and only the diagnostic of the current campaign year. Same rule for the diagnostic & all its volets.
+    and only the diagnostic of the current campaign year. Same rule for all the volets (the diagnostic itself is read-only).
     """
 
     URL_NAMES = [
-        "diagnostic_v2_retrieve_update",
         "diagnostic_v2_approvisionnement_retrieve_update",
         "diagnostic_v2_gaspillage_retrieve_update",
         "diagnostic_v2_diversification_retrieve_update",

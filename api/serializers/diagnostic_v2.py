@@ -29,7 +29,6 @@ VOLET_META_FIELDS = [
     "id",
     "canteen_id",
     "year",
-    "central_kitchen_diagnostic_mode",
     "is_teledeclared",
     "is_filled",
 ]
@@ -53,7 +52,6 @@ class DiagnosticV2Serializer(DiagnosticSerializer):
             "id",
             "canteen_id",
             "year",
-            "central_kitchen_diagnostic_mode",
             "status",
             "is_teledeclared",
             "is_filled",

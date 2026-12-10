@@ -88,6 +88,7 @@ class DiagnosticAdmin(CanteenSearchMixin, SimpleHistoryAdmin):
     readonly_fields = (
         "generated_from_purchases",
         "status",
+        "central_kitchen_diagnostic_mode",  # legacy (until 2025)
         *Diagnostic.MATOMO_FIELDS,
         *Diagnostic.TUNNEL_PROGRESS_FIELDS,
         *Diagnostic.APPRO_AGGREGATED_FIELDS,
