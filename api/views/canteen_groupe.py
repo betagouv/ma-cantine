@@ -45,45 +45,6 @@ class CanteenGroupeSatellitesListView(ListAPIView):
 
 
 @extend_schema_view(
-    post=extend_schema(summary="Ajouter un restaurant satellite à un groupe.", tags=["Cantines"]),
-)
-class CanteenGroupeSatelliteLinkView(APIView):
-    permission_classes = [IsAuthenticatedOrTokenHasResourceScope, IsCanteenManagerUrlParam]
-    required_scopes = ["canteen"]
-    serializer_class = FullCanteenSerializer
-
-    def _get_canteen(self):
-        # IsCanteenManagerUrlParam will raise a 404 if the canteen doesn't exist
-        return Canteen.objects.get(pk=self.kwargs["canteen_pk"])
-
-    def post(self, request, canteen_pk, satellite_pk):
-        canteen_groupe = self._get_canteen()
-
-        try:
-            canteen_satellite = Canteen.objects.get(pk=satellite_pk)
-        except Canteen.DoesNotExist:
-            return JsonResponse({"error": "Invalid canteen id"}, status=status.HTTP_404_NOT_FOUND)
-        if not canteen_satellite.can_be_in_groupe:
-            return JsonResponse(
-                {"error": "Only satellites and sites can be linked to a groupe."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-        if canteen_satellite.groupe_id:
-            return JsonResponse(
-                {"error": "This satellite is already linked to a groupe."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        canteen_satellite.groupe = canteen_groupe
-        try:
-            canteen_satellite.save(skip_validations=True)
-        except ValidationError as e:
-            # the groupe has a teledeclared diagnostic during the campaign (see validate_canteen_groupe_change)
-            return JsonResponse({"error": " ".join(e.message_dict["groupe"])}, status=status.HTTP_400_BAD_REQUEST)
-        return Response(FullCanteenSerializer(canteen_groupe).data, status=status.HTTP_200_OK)
-
-
-@extend_schema_view(
     post=extend_schema(summary="Enlever un restaurant satellite d'un groupe.", tags=["Cantines"]),
 )
 class CanteenGroupeSatelliteUnlinkView(APIView):

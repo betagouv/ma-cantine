@@ -340,6 +340,24 @@ class UserInvitationAcceptApiTest(APITestCase):
         self.assertEqual(self.canteen_satellite.groupe, self.canteen_groupe)
 
     @authenticate
+    def test_accept_syncs_the_groupe_diagnostic(self):
+        self.canteen_satellite.managers.add(authenticate.user)
+        diagnostic = DiagnosticFactory(canteen=self.canteen_groupe, year=2026)
+        self.assertEqual(diagnostic.satellites_nombre_repas_an_list, [])
+        response = self.client.post(self.url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        diagnostic.refresh_from_db()
+        self.assertEqual(
+            diagnostic.satellites_nombre_repas_an_list,
+            [{"id": self.canteen_satellite.id, "nombre_repas_an": self.canteen_satellite.yearly_meal_count}],
+        )
+        history = diagnostic.history.first()
+        self.assertEqual(history.history_user, authenticate.user)
+        self.assertEqual(
+            history.history_change_reason, f"Groupe satellites sync (canteen {self.canteen_satellite.id})"
+        )
+
+    @authenticate
     def test_accept_declines_other_pending_invitations(self):
         self.canteen_satellite.managers.add(authenticate.user)
         invitation_other_groupe = InvitationFactory(

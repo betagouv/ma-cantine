@@ -7,7 +7,6 @@ from api.views import (
     AddManagerView,
     BlogPostsView,
     BlogPostView,
-    CanteenGroupeSatelliteLinkView,
     CanteenGroupeSatellitesListView,
     CanteenGroupeSatelliteUnlinkView,
     CanteenMinistriesView,
@@ -236,11 +235,6 @@ urlpatterns = {
         "canteens/<int:canteen_pk>/satellites/",
         CanteenGroupeSatellitesListView.as_view(),
         name="canteen_groupe_satellites_list",
-    ),
-    path(
-        "canteens/<int:canteen_pk>/satellites/<int:satellite_pk>/link/",
-        CanteenGroupeSatelliteLinkView.as_view(),
-        name="canteen_groupe_satellite_link",
     ),
     path(
         "canteens/<int:canteen_pk>/satellites/<int:satellite_pk>/unlink/",
