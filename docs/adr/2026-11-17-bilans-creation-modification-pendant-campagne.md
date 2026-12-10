@@ -2,7 +2,7 @@
 
 - Statut : acceptée
 - Date : 17/11/2026 (merge sur `staging`, en prod le même jour avec la release 2026.62.0). Imports : en prod avec les releases 2026.58.0 (04/11/2026) et 2026.59.0 (10/11/2026).
-- PRs : #7471, #7472, #7490, #7557, #7558 (imports), #7554, #7555 (année de la campagne en cours), #7664, #7665 (API v2)
+- PRs : #7471, #7472, #7490, #7557, #7558 (imports), #7554, #7555 (année de la campagne en cours), #7664, #7665, #7924 (API v2)
 
 ## Contexte
 
@@ -15,7 +15,7 @@
 1. **Imports de bilans (simple & détaillé)** : uniquement pendant la campagne (télédéclaration ou correction) (#7472). Hors campagne, le fichier entier est refusé avec une seule erreur (#7557), et les pages d'import de bilans redirigent vers la page des imports, qui indique que l'import n'est possible que pendant la campagne (#7490).
 2. **Imports, format 2026** : plus de colonne `année_bilan` (#7558). Les bilans importés sont ceux de l'année de la campagne en cours (`get_current_campaign_year()`).
 3. **API v2, création (POST)** : uniquement pendant la campagne (#7664). Le champ `year` n'est plus demandé : c'est l'année de la campagne en cours. Un `year` envoyé est ignoré.
-4. **API v2, modification (PATCH) du bilan & de ses 5 volets** : uniquement pendant la campagne, et uniquement pour le bilan de l'année de la campagne en cours (#7665). La lecture (GET) reste possible toute l'année.
+4. **API v2, modification (PATCH) des 5 volets** : uniquement pendant la campagne, et uniquement pour le bilan de l'année de la campagne en cours (#7665). Le bilan lui-même est en lecture seule (#7924) : il n'a plus de champ propre modifiable. La lecture (GET) reste possible toute l'année.
 5. Briques communes :
    - `get_current_campaign_year()` : l'année précédente, ou `TELEDECLARATION_YEAR_OVERRIDE` (#7555) ;
    - `validate_is_in_teledeclaration_or_correction_period(action)` : un message d'erreur par action (`import`, `create`, `update`…) ;
@@ -31,6 +31,7 @@
 
 - En prod, pas d'import de bilans ni d'écriture via l'API v2 entre la fin de la période de correction (vers mai) et l'ouverture de la campagne suivante (janvier).
 - API v2 : hors campagne, ou pour un bilan d'une autre année, erreur 400 avec un message explicite.
+- API v2 : PATCH / PUT sur le bilan lui-même, erreur 405.
 - Le tunnel de télédéclaration (front 2024) utilise les endpoints v2 des volets, mais n'est déjà accessible que pendant la campagne.
 - Démo & staging : pour tester, ouvrir la campagne avec les settings `*_OVERRIDE`.
 
