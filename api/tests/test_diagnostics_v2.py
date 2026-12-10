@@ -6,6 +6,7 @@ from freezegun import freeze_time
 from rest_framework import status
 from rest_framework.test import APITestCase
 
+from api.serializers import DiagnosticV2Serializer, DiagnosticVoletApprovisionnementV2Serializer
 from api.tests.utils import authenticate, get_oauth2_token
 from common.tests.utils import (
     date_after_campaign,
@@ -17,7 +18,10 @@ from common.utils.camelize import camelize
 from data.factories import CanteenFactory, DiagnosticFactory
 from data.models import Diagnostic
 from data.models.creation_source import CreationSource
-from data.models.diagnostic_teledeclaration_fields import get_teledeclaration_fields_all
+from data.models.diagnostic_teledeclaration_fields import (
+    get_teledeclaration_fields_all,
+    get_teledeclaration_verbose_names,
+)
 
 
 class DiagnosticV2ListApiTest(APITestCase):
@@ -634,6 +638,19 @@ class DiagnosticV2DocumentationTest(APITestCase):
             with self.subTest(path=path):
                 self.assertIn(f"{path}:", content)
         self.assertIn("Bilans (v2)", content)
+
+    def test_help_text_from_teledeclaration_configuration(self):
+        """
+        Fields outside of the volets (is_present: false) also get their help_text from champs.json
+        """
+        verbose_names = get_teledeclaration_verbose_names(2026)
+        for serializer_class, field_name in [
+            (DiagnosticVoletApprovisionnementV2Serializer, "diagnostic_type"),
+            (DiagnosticV2Serializer, "satellites_nombre_repas_an_list"),
+        ]:
+            with self.subTest(field_name=field_name):
+                self.assertEqual(serializer_class().fields[field_name].help_text, verbose_names[field_name])
+        self.assertIn("rattachée à un groupe", verbose_names["diagnostic_type"])
 
 
 class DiagnosticV2UrlsTest(APITestCase):

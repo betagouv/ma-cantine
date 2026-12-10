@@ -30,6 +30,22 @@
       "index_metier": "17ter",
       "verbose_name": "Définition du « local » : distance (en km)"
     },
+    "diagnostic_type": {
+      "description": "Saisie simplifiée ou détaillée. À partir de 2026, une cantine rattachée à un groupe doit utiliser la saisie détaillée (son groupe déclare l'approvisionnement, elle ne déclare que ses achats additionnels)",
+      "diagnostic_type": {
+        "COMPLETE": {
+          "is_present": false,
+          "is_required": false
+        },
+        "SIMPLE": {
+          "is_present": false,
+          "is_required": false
+        }
+      },
+      "index_code": null,
+      "index_metier": null,
+      "verbose_name": "Type de bilan (simplifié, détaillé). À partir de 2026, détaillé obligatoire pour une cantine rattachée à un groupe"
+    },
     "nombre_repas_an": {
       "diagnostic_type": {
         "COMPLETE": {
@@ -45,6 +61,22 @@
       "index_metier": null,
       "is_required_depends_on_canteen": true,
       "verbose_name": "Nombre de couverts par an"
+    },
+    "satellites_nombre_repas_an_list": {
+      "description": "Uniquement pour les groupes, modifié via un endpoint dédié. Format : [{\"id\": <id de la cantine>, \"nombre_repas_an\": <nombre de couverts par an>}, ...]",
+      "diagnostic_type": {
+        "COMPLETE": {
+          "is_present": false,
+          "is_required": false
+        },
+        "SIMPLE": {
+          "is_present": false,
+          "is_required": false
+        }
+      },
+      "index_code": null,
+      "index_metier": null,
+      "verbose_name": "Nombre de couverts annuels de chacune des cantines du groupe"
     },
     "satellites_nombre_repas_an_sum": {
       "description": "Champ calculé, uniquement affiché dans l'application et le justificatif",

@@ -304,6 +304,33 @@ class DiagnosticsSimpleImportApiErrorTest(APITestCase):
 
     @freeze_time(date_in_campaign(2026))
     @authenticate
+    def test_model_validation_error_canteen_in_groupe(self):
+        """
+        Since 2026, a canteen in a groupe must use the COMPLETE diagnostic_type
+        """
+        canteen_groupe = CanteenFactory(production_type=Canteen.ProductionType.GROUPE)
+        CanteenFactory(
+            siret="21340172201787",
+            production_type=Canteen.ProductionType.ON_SITE_CENTRAL,
+            groupe=canteen_groupe,
+            managers=[authenticate.user],
+        )
+
+        file_path = "./imports/tests/files/diagnostics_simple/diagnostics_simple_2026_good_one_canteen.csv"
+        with open(file_path) as diag_file:
+            response = self.client.post(
+                reverse("diagnostics_simple_import"), {"file": diag_file, "type": "siret", "schema_version": "2026"}
+            )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(Diagnostic.objects.count(), 0)
+        body = response.json()
+        self.assertEqual(body["count"], 0)
+        self.assertEqual(len(body["errors"]), 1)
+        self.assertIn("saisie détaillée", body["errors"][0]["message"])
+
+    @freeze_time(date_in_campaign(2026))
+    @authenticate
     def test_model_validation_error_field_verbose_name_from_champs_json(self):
         """
         The field names in the error messages are those of teledeclaration/<year>/champs.json

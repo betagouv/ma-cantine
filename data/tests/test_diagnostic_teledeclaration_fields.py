@@ -13,6 +13,7 @@ from data.models.diagnostic_teledeclaration_fields import (
     get_teledeclaration_fields_all_volets,
     get_teledeclaration_fields_all_years,
     get_teledeclaration_fields_required,
+    get_teledeclaration_import_fields,
     get_teledeclaration_latest_verbose_names,
     get_teledeclaration_verbose_names,
     get_teledeclaration_year,
@@ -208,6 +209,24 @@ class TeledeclarationFieldsTest(SimpleTestCase):
             latest_verbose_names["valeur_autres_aocaop_igp_stg"],
             get_teledeclaration_verbose_names(2025)["valeur_autres_aocaop_igp_stg"],
         )
+
+    def test_fields_not_present_only_for_their_verbose_name(self):
+        """
+        Some fields are in the configuration only for their verbose_name & description (API docs, tunnel):
+        not present (is_present: false), so not in the fields lists (not required, not an import column)
+        """
+        approvisionnement_fields = get_teledeclaration_config(2026)["APPROVISIONNEMENT"]
+        for field_name in ["diagnostic_type", "satellites_nombre_repas_an_list", "satellites_nombre_repas_an_sum"]:
+            with self.subTest(field_name=field_name):
+                self.assertIn(field_name, approvisionnement_fields)
+                self.assertIn(field_name, get_teledeclaration_latest_verbose_names())
+                self.assertNotIn(field_name, get_teledeclaration_fields_all_years("APPROVISIONNEMENT"))
+                for diagnostic_type in DIAGNOSTIC_TYPES:
+                    self.assertNotIn(
+                        field_name, get_teledeclaration_fields_all(2026, "APPROVISIONNEMENT", diagnostic_type)
+                    )
+                    self.assertNotIn(field_name, get_teledeclaration_import_fields(2026, diagnostic_type))
+        self.assertIn("saisie détaillée", approvisionnement_fields["diagnostic_type"]["description"])
 
     def test_get_tunnel_progress_field(self):
         self.assertEqual(list(VOLETS_TUNNEL_PROGRESS_FIELD_MAPPING.keys()), VOLETS)
