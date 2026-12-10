@@ -6,8 +6,7 @@
 
 with diagnostics as (
     select * from {{ ref('stg_diagnostics') }}
-    where teledeclaration_id is not null
-      and status = 'SUBMITTED'
+    where status = 'SUBMITTED'
 ),
 
 renamed as (

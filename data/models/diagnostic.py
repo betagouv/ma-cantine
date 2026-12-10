@@ -674,6 +674,7 @@ class Diagnostic(
     # for example, the manager of the satellite canteen started completing a diagnostic and then the
     # central kitchen decided to declare for its satellites.
     # We are leaving it up to the team to interpret the data in this case.
+    # Only meaningful once teledeclared (status SUBMITTED): set in teledeclare(), reset in cancel()
     teledeclaration_mode = models.CharField(
         verbose_name="mode de télédéclaration",
         max_length=255,
@@ -1068,14 +1069,6 @@ class Diagnostic(
         - False on teledeclare() & cancel(): the status changes
         """
         return bool(self.pk) and self.is_teledeclared and "status" not in self.get_dirty_fields()
-
-    @property
-    def is_teledeclared_by_cc(self) -> bool:
-        return self.teledeclaration_mode and self.teledeclaration_mode in [
-            Diagnostic.TeledeclarationMode.SATELLITE_WITHOUT_APPRO,
-            Diagnostic.TeledeclarationMode.CENTRAL_APPRO,
-            Diagnostic.TeledeclarationMode.CENTRAL_ALL,
-        ]
 
     @property
     def canteen_yearly_meal_count(self):
