@@ -13,7 +13,7 @@ dependencies = [
     "django-anymail==15.3",
     "django-axes==9.1.0",
     "django-ckeditor==6.7.3",
-    "django-csp==3.8",
+    "django-csp==4.0",
     "django-dirtyfields==1.9.9",
     "django-extensions==4.1",
     "django-filter==26.2",
