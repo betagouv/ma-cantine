@@ -18,6 +18,7 @@ from django.views.generic import FormView, TemplateView, View
 
 from common.cache.utils import CACHE_TIMEOUT_1_day, get_or_set_cache
 from common.utils import send_mail
+from magicauth.views import LoginView as MagicauthLoginView
 from web.forms import LoginUserForm, RegisterUserForm
 from web.sitemaps import BlogPostSitemap, CanteenSitemap, PartnerSitemap, WebSitemap
 
@@ -300,3 +301,11 @@ class OIDCAuthorizeView(View):
             created_with_mcp=True,
         )
         return user
+
+
+class MagicauthLoginNoOracleView(MagicauthLoginView):
+    def form_valid(self, form, *args, **kwargs):
+        try:
+            return super().form_valid(form, *args, **kwargs)
+        except get_user_model().DoesNotExist:
+            return redirect(self.get_success_url())

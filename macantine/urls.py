@@ -8,7 +8,7 @@ from wagtail import urls as wagtail_urls
 from wagtail.admin import urls as wagtailadmin_urls
 from wagtail.documents import urls as wagtaildocs_urls
 
-from web.views import Vue3AppDisplayView, VueAppDisplayView
+from web.views import Vue3AppDisplayView, VueAppDisplayView, MagicauthLoginNoOracleView
 
 urlpatterns = [
     path("admin/", admin.site.urls),  # if the path of 'admin/' changes, update historical_record_add_auth_method
@@ -34,7 +34,10 @@ if settings.DEBUG_PERFORMANCE:
     urlpatterns += (path("__debug__/", include(debug_toolbar.urls)),)
 
 
-urlpatterns.extend(magicauth_urls)
+urlpatterns.extend(url for url in magicauth_urls if url.name != "magicauth-login")
+urlpatterns.append(
+  path(settings.MAGICAUTH_LOGIN_URL, MagicauthLoginNoOracleView.as_view(), name="magicauth-login")
+)
 
 # In order for vue-history to work in HTML5 mode, we need to add a catch-all
 # route returning the app (https://router.vuejs.org/guide/essentials/history-mode.html#html5-history-mode)

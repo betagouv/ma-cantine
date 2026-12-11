@@ -48,10 +48,9 @@ class MagicauthLoginViewTest(TestCase):
         self.assertEqual(len(mail.outbox), 1)
         self.assertEqual(mail.outbox[0].to, ["jean@lille.fr"])
 
-    def test_post_unknown_email_shows_error(self):
+    def test_post_unknown_email_dont_allow_oracle(self):
         response = self.client.post(reverse("magicauth-login"), {"email": "inconnu@example.com"})
-        self.assertEqual(response.status_code, 200)
-        self.assertFormError(response.context["form"], "email", "Aucun utilisateur trouvé.")
+        self.assertEqual(response.status_code, 302)
         self.assertEqual(MagicToken.objects.count(), 0)
         self.assertEqual(len(mail.outbox), 0)
 
