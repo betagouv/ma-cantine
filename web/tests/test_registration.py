@@ -86,8 +86,7 @@ class RegistrationTest(APITestCase):
             form,
             "password2",
             [
-                "Ce mot de passe est trop court. Il doit contenir au minimum 8 caractères.",
-                "Ce mot de passe est trop courant.",
+                "Ce mot de passe est trop simple, veuillez choisir un mot de passe plus complexe.",
             ],
             msg_prefix="short1",
         )

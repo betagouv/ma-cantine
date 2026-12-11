@@ -1160,6 +1160,19 @@ wheels = [
 ]
 
 [[package]]
+name = "django-zxcvbn-password-validator"
+version = "1.7.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "django" },
+    { name = "zxcvbn" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/55/8a/2b193220aa3d9da2bca2899aa954842a558d9078868b065af3f348f5f973/django_zxcvbn_password_validator-1.7.0.tar.gz", hash = "sha256:ef603ab1e0c8cd658c83519998a9bd2fda275497474cb512e8cfcff5110bf9c5", size = 346014, upload-time = "2026-06-14T08:39:42.971Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/3c/91/428a464d82dac53765bc186019d60e7fe97ea599962f079d6a6325aee53d/django_zxcvbn_password_validator-1.7.0-py3-none-any.whl", hash = "sha256:b59fcf99a72f369cb7b09ff67e9092a563ca97baebc0263ce82623b5e173d353", size = 728307, upload-time = "2026-06-14T08:39:41.395Z" },
+]
+
+[[package]]
 name = "djangorestframework"
 version = "3.18.3"
 source = { registry = "https://pypi.org/simple" }
@@ -1753,6 +1766,7 @@ dependencies = [
     { name = "django-simple-history" },
     { name = "django-storages", extra = ["s3"] },
     { name = "django-vite" },
+    { name = "django-zxcvbn-password-validator" },
     { name = "djangorestframework" },
     { name = "djangorestframework-camel-case" },
     { name = "drf-base64" },
@@ -1807,6 +1821,7 @@ requires-dist = [
     { name = "django-simple-history", specifier = "==3.13.0" },
     { name = "django-storages", extras = ["s3"], specifier = "==1.14.6" },
     { name = "django-vite", specifier = "==3.2.0" },
+    { name = "django-zxcvbn-password-validator", specifier = ">=1.7.0" },
     { name = "djangorestframework", specifier = "==3.18.3" },
     { name = "djangorestframework-camel-case", specifier = "==1.4.2" },
     { name = "drf-base64", specifier = "==2.0" },
@@ -4106,4 +4121,13 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/b9/d8/eab98a517c14134c0b2eb4e2387bc5f457334293ec5d2dd3857ec2966802/zipp-4.1.0.tar.gz", hash = "sha256:4cb57381f544315db7688e976e922a2b18cdb513d21cc194eb42232ba2a3e602", size = 26214, upload-time = "2026-05-18T20:08:57.967Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/3a/13/547360d81e6d88d58492968ffda9f9542854f11310ee556fef14260cc886/zipp-4.1.0-py3-none-any.whl", hash = "sha256:25ad4e16390cd314347dd8f1de67a2ac538ae658ed4ab9db16029c07c188e97f", size = 10238, upload-time = "2026-05-18T20:08:57.045Z" },
+]
+
+[[package]]
+name = "zxcvbn"
+version = "4.5.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/ae/40/9366940b1484fd4e9423c8decbbf34a73bf52badb36281e082fe02b57aca/zxcvbn-4.5.0.tar.gz", hash = "sha256:70392c0fff39459d7f55d0211151401e79e76fcc6e2c22b61add62900359c7c1", size = 411249, upload-time = "2025-02-19T19:03:02.699Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c2/16/7410f8e714a109d43d17f4e27c8eabb351557653a9b570db1bd7dfdfd822/zxcvbn-4.5.0-py2.py3-none-any.whl", hash = "sha256:2b6eed621612ce6d65e6e4c7455b966acee87d0280e257956b1f06ccc66bd5ff", size = 409397, upload-time = "2025-02-19T19:03:00.521Z" },
 ]
