@@ -1,6 +1,7 @@
 from ckeditor_uploader.fields import RichTextUploadingField
 from django.db import models
 
+from common.utils.utils import sanitize_html
 from data.fields import ChoiceArrayField
 
 
@@ -35,6 +36,10 @@ class VideoTutorial(models.Model):
 
     def __str__(self):
         return self.title
+
+    def save(self, *args, **kwargs):
+        self.transcription = sanitize_html(self.transcription)
+        super().save(*args, **kwargs)
 
     @property
     def statut_accessibilite(self):

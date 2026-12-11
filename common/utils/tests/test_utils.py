@@ -44,6 +44,35 @@ class UtilsTest(TestCase):
             with self.subTest(text=TUPLE):
                 self.assertEqual(utils_utils.normalize_geo_label(TUPLE[0]), TUPLE[1])
 
+    def test_sanitize_html_removes_xss(self):
+        for TUPLE in [
+            ("<p>Bonjour <script>alert(1)</script>!</p>", "<p>Bonjour !</p>"),
+            ("<img src=x onerror=alert(1)>", '<img src="x">'),
+            ('<a href="javascript:alert(1)">lien</a>', '<a rel="noopener noreferrer">lien</a>'),
+            ('<a href="data:text/html;base64,PHNjcmlwdD4=">lien</a>', '<a rel="noopener noreferrer">lien</a>'),
+            ('<form action="https://example.com"><input name="password"></form>ok', "ok"),
+            ('<iframe src="https://example.com"></iframe>ok', "ok"),
+            (None, None),
+            ("", ""),
+        ]:
+            with self.subTest(html=TUPLE[0]):
+                self.assertEqual(utils_utils.sanitize_html(TUPLE[0]), TUPLE[1])
+
+    def test_sanitize_html_keeps_rich_text_content(self):
+        for html in [
+            # image2 plugin, with a base64 image pasted in the editor
+            '<figure class="image" style="float:left">'
+            '<img alt="a" height="10" src="data:image/png;base64,iVBO" width="20"><figcaption>Légende</figcaption>'
+            "</figure>",
+            '<h2>Titre</h2><ol start="3"><li><strong>gras</strong> <em>italique</em></li></ol>'
+            '<p style="margin-left:40px">indenté</p>',
+            '<p><a href="#_ftn1" name="_ftnref1" rel="noopener noreferrer">[1]</a></p>',  # footnote anchors
+            "<table><tbody><tr><td>cellule</td></tr></tbody></table><blockquote>citation</blockquote>",
+            '<p class="encadre" style="background-color:#eee; font-size:18px">style et classes libres</p>',
+        ]:
+            with self.subTest(html=html):
+                self.assertEqual(utils_utils.sanitize_html(html), html)
+
 
 class CommandsTest(TestCase):
     def test_ma_cantine_base_command_creates_event_log(self):

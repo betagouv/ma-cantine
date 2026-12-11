@@ -27,6 +27,19 @@ class WasteActionModelSaveTest(TransactionTestCase):
         # OK: all required fields passed (subtitle can be empty)
         WasteActionFactory(**WASTE_ACTION)
 
+    def test_description_is_sanitized(self):
+        # on create
+        waste_action = WasteActionFactory(
+            description='<p>Bonjour <img src="x" onerror="alert(1)"><script>alert(2)</script></p>'
+        )
+        waste_action.refresh_from_db()
+        self.assertEqual(waste_action.description, '<p>Bonjour <img src="x"></p>')
+        # on update
+        waste_action.description = '<a href="javascript:alert(1)">lien</a>'
+        waste_action.save()
+        waste_action.refresh_from_db()
+        self.assertEqual(waste_action.description, '<a rel="noopener noreferrer">lien</a>')
+
 
 class WasteActionModelPropertiesTest(TestCase):
     @classmethod

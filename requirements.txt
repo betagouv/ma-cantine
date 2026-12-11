@@ -281,6 +281,8 @@ multidict==6.9.1
     #   yarl
 networkx==3.6.1
     # via dbt-core
+nh3==0.3.8
+    # via ma-cantine
 oauthlib==4.0.1
     # via django-oauth-toolkit
 openpyxl==3.1.5
