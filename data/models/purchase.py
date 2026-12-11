@@ -3,6 +3,7 @@ from decimal import Decimal
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.core.files.storage import storages
 from django.core.validators import MinValueValidator, ValidationError
 from django.db import models
 from django.db.models import Q, Sum
@@ -145,6 +146,9 @@ class PurchaseManager(SoftDeletionManager):
     queryset_model = PurchaseQuerySet
 
 
+def select_invoice_storage():
+    return storages["invoices"]
+
 class Purchase(SoftDeletionModel):
     class PurchaseCategory(models.TextChoices):  # not used anymore
         VIANDES_VOLAILLES = "VIANDES_VOLAILLES", "Viandes, volailles"
@@ -275,7 +279,7 @@ class Purchase(SoftDeletionModel):
         null=True, blank=True, verbose_name="définition de local (distance en km)", validators=[MinValueValidator(0)]
     )
 
-    facture = models.FileField(null=True, blank=True, upload_to="invoices/%Y/")
+    facture = models.FileField(null=True, blank=True, upload_to="invoices/%Y/", storage=select_invoice_storage)
 
     import_source = models.TextField(null=True, blank=True, verbose_name="source de l'import de l'achat")
 
