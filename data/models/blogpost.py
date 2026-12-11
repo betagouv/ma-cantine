@@ -3,6 +3,8 @@ from django.contrib.auth import get_user_model
 from django.db import models
 from django.utils import timezone
 
+from common.utils.utils import sanitize_html
+
 from .blogtag import BlogTag
 
 
@@ -32,6 +34,10 @@ class BlogPost(models.Model):
 
     def __str__(self):
         return f'Blog post "{self.title}"'
+
+    def save(self, *args, **kwargs):
+        self.body = sanitize_html(self.body)
+        super().save(*args, **kwargs)
 
     @property
     def url_path(self):

@@ -3,6 +3,7 @@ from django.contrib.contenttypes.fields import GenericRelation
 from django.db import models
 from wagtail.models import RevisionMixin
 
+from common.utils.utils import sanitize_html
 from data.fields import ChoiceArrayField
 
 
@@ -48,6 +49,7 @@ class WasteAction(RevisionMixin, models.Model):
         return f'Action anti-gaspi "{self.title}"'
 
     def save(self, *args, **kwargs):
+        self.description = sanitize_html(self.description)
         self.full_clean()
         super().save(*args, **kwargs)
 

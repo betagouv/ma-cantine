@@ -32,6 +32,7 @@ dependencies = [
     "html2text==2025.4.15",
     # for shell_plus in production (SHELL_PLUS = "ipython" in settings.py)
     "ipython>=9.5.0",
+    "nh3==0.3.8",
     "openpyxl==3.1.5",
     "pillow==13.0.0",
     "psycopg2-binary>=2.9.10",
