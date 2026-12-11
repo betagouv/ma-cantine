@@ -4,7 +4,7 @@
 {% load static %}
 
 {% block content %}
-<script type="text/javascript">
+<script type="text/javascript" nonce="{{ CSP_NONCE }}">
   window.$crisp = [];
   window.CRISP_WEBSITE_ID = "071cca61-bd5f-4950-a5ed-c02238666a5c";
   (function() {
@@ -17,7 +17,7 @@
 </script>
 <script type="text/javascript" src="{% static 'admin/js/vendor/jquery/jquery.js' %}"></script>
 <script type="text/javascript" src="{% static 'js/jquery.easy-autocomplete.min.js' %}"></script>
-<script>
+<script nonce="{{ CSP_NONCE }}">
   if (window.URLSearchParams) {
     const trackingParams = ["mtm_source", "mtm_campaign", "mtm_medium"]
     const urlParams = new URLSearchParams(window.location.search)
@@ -129,7 +129,7 @@
     </div>
   </div>
 
-  <script>
+  <script nonce="{{ CSP_NONCE }}">
     function readCookie(name) {
       const nameEQ = name + "="
       const cookieArr = document.cookie.split(";")

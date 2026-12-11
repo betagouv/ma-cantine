@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" href="{% static 'images/favicon-marianne.png' %}">
 
   <!-- Matomo -->
-  <script type="text/javascript">
+  <script type="text/javascript" nonce="{{ CSP_NONCE }}">
     var _paq = window._paq || [];
     /* tracker methods like "setCustomDimension" should be called before "trackPageView" */
     _paq.push(['trackPageView']);

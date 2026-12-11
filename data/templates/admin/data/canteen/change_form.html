@@ -2,7 +2,7 @@
 
 {% block extrahead %}
     {{ block.super }}
-    <script>
+    <script nonce="{{ CSP_NONCE }}">
         document.addEventListener('DOMContentLoaded', function() {
             const deleteLink = document.querySelector('a.deletelink');
             if (deleteLink) {

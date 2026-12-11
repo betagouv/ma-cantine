@@ -19,6 +19,7 @@ import dotenv  # noqa
 import sentry_sdk
 from sentry_sdk.integrations.django import DjangoIntegration
 from botocore.config import Config as BotoConfig
+from csp.constants import NONCE, SELF, UNSAFE_INLINE
 
 from macantine.sentry import before_send
 
@@ -98,6 +99,7 @@ THIRD_PARTY_APPS = [
     "django_otp.plugins.otp_totp",
     "django_otp.plugins.otp_static",
     "axes",
+    "csp",
 ]
 LOCAL_APPS = ["macantine", "data", "api", "imports", "web", "common"]
 INSTALLED_APPS = WAGTAIL_INSTALLED_APPS + DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -115,6 +117,7 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "django.contrib.sites.middleware.CurrentSiteMiddleware",
     "csp.middleware.CSPMiddleware",
+    "macantine.middleware.csp_middleware.CSPMiddleware",
     # django-simple-history
     "simple_history.middleware.HistoryRequestMiddleware",
     # wagtail
@@ -137,6 +140,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "csp.context_processors.nonce",
             ],
         },
     },
@@ -404,6 +408,7 @@ MAGICAUTH_EMAIL_HTML_TEMPLATE = "magicauth/magicauth_email.html"
 MAGICAUTH_EMAIL_TEXT_TEMPLATE = "magicauth/magicauth_email.txt"
 MAGICAUTH_LOGIN_VIEW_TEMPLATE = "magicauth/login_magicauth.html"
 MAGICAUTH_EMAIL_SENT_VIEW_TEMPLATE = "magicauth/magicauth_email_sent.html"
+MAGICAUTH_WAIT_VIEW_TEMPLATE = "magicauth/magicauth_wait.html"
 MAGICAUTH_ENABLE_2FA = False
 
 OAUTH2_PROVIDER = {
@@ -495,95 +500,79 @@ CSP_DEBUG_DOMAINS = (
     "ajax.googleapis.com",  # for a11y testing with ANDI
 )
 
-# CSP Default policy for resources such as JS, CSS, AJAX, etc. Note that not all directives fallback to this.
-CSP_DEFAULT_SRC = ("'self'",)
-if DEBUG:
-    CSP_DEFAULT_SRC += CSP_DEBUG_DOMAINS
+CONTENT_SECURITY_POLICY = {
+    "DIRECTIVES": {
+        # CSP default sources
+        "default-src": [
+            SELF,
+        ],
+        # CSP valid sources of stylesheets
+        "style-src": [
+            SELF,
+            UNSAFE_INLINE,
+            "client.crisp.chat",
+            "netdna.bootstrapcdn.com",
+        ],
+        # CSP valid sources of scripts
+        "script-src": [
+            SELF,
+            "stats.beta.gouv.fr",
+            "client.crisp.chat",
+            NONCE,
+        ],
+        # CSP valid sources of images
+        "img-src": [
+            SELF,
+            "cellar-c2.services.clever-cloud.com",
+            "voxusagers.numerique.gouv.fr",
+            "stats.beta.gouv.fr",
+            "www.w3.org",
+            "data:",
+            "image.crisp.chat",
+            "jedonnemonavis.numerique.gouv.fr",
+        ],
+        # CSP valid sources of fonts
+        "font-src": [
+            SELF,
+            "client.crisp.chat",
+        ],
+        # CSP valid sources of AJAX, WebSockets, EventSources, etc
+        "connect-src": [
+            SELF,
+            "stats.beta.gouv.fr",
+            "ws:",  # TODO: remove if possible
+            "geo.api.gouv.fr",
+            "client.crisp.chat",
+            "wss://client.relay.crisp.chat",
+            "entreprise.data.gouv.fr",
+            "plateforme.adresse.data.gouv.fr",
+            "raw.githubusercontent.com/betagouv/ma-cantine/",  # data/schemas/imports/
+            "api.iconify.design",  # dsfr icon
+            "api-adresse.data.gouv.fr",  # search "Trouver une cantine"
+        ],
+        # CSP valid sources of plugins
+        "object-src": [
+            SELF,
+            "cellar-c2.services.clever-cloud.com",
+        ],
+        # CSP valid sources of media (audio and video)
+        "media-src": [
+            SELF,
+            "cellar-c2.services.clever-cloud.com",
+        ],
+        # CSP valid sources for loading frames
+        "frame-src": [
+            SELF,
+            "ma-cantine.crisp.help",
+            "documentation.ma-cantine.agriculture.gouv.fr",
+            "ma-cantine-metabase.cleverapps.io",
+        ],
+    },
+}
 
-# CSP valid sources of stylesheets or CSS
-CSP_STYLE_SRC = (
-    "'self'",
-    "'unsafe-inline'",  # TODO: remove if possible
-    "client.crisp.chat",
-    "netdna.bootstrapcdn.com",
-)
 if DEBUG:
-    CSP_STYLE_SRC += CSP_DEBUG_DOMAINS
-
-# CSP valid sources of Javascript
-CSP_SCRIPT_SRC = (
-    "'self'",
-    "stats.beta.gouv.fr",
-    "'unsafe-inline'",  # TODO: remove if possible
-    "client.crisp.chat",
-)
-if DEBUG:
-    CSP_SCRIPT_SRC += CSP_DEBUG_DOMAINS
-
-# CSP valid sources of images
-CSP_IMG_SRC = (
-    "'self'",
-    "cellar-c2.services.clever-cloud.com",
-    "voxusagers.numerique.gouv.fr",
-    "stats.beta.gouv.fr",
-    "www.w3.org",
-    "data:",
-    "image.crisp.chat",
-    "jedonnemonavis.numerique.gouv.fr",
-)
-if DEBUG:
-    CSP_IMG_SRC += CSP_DEBUG_DOMAINS
-
-# CSP valid sources of fonts
-CSP_FONT_SRC = (
-    "'self'",
-    "client.crisp.chat",
-)
-if DEBUG:
-    CSP_FONT_SRC += CSP_DEBUG_DOMAINS
-
-# CSP valid sources of AJAX, WebSockets, EventSources, etc
-CSP_CONNECT_SRC = (
-    "'self'",
-    "stats.beta.gouv.fr",
-    "ws:",  # TODO: remove if possible
-    "geo.api.gouv.fr",
-    "client.crisp.chat",
-    "wss://client.relay.crisp.chat",
-    "entreprise.data.gouv.fr",
-    "plateforme.adresse.data.gouv.fr",
-    "raw.githubusercontent.com/betagouv/ma-cantine/",  # data/schemas/imports/
-    "api.iconify.design",  # dsfr icon
-    "api-adresse.data.gouv.fr",  # search "Trouver une cantine"
-)
-if DEBUG:
-    CSP_CONNECT_SRC += CSP_DEBUG_DOMAINS
-
-# CSP valid sources of plugins
-CSP_OBJECT_SRC = (
-    "'self'",
-    "cellar-c2.services.clever-cloud.com",
-)
-if DEBUG:
-    CSP_OBJECT_SRC += CSP_DEBUG_DOMAINS
-
-# CSP valid sources of media (audio and video)
-CSP_MEDIA_SRC = (
-    "'self'",
-    "cellar-c2.services.clever-cloud.com",
-)
-if DEBUG:
-    CSP_MEDIA_SRC += CSP_DEBUG_DOMAINS
-
-# CSP valid sources for loading frames
-CSP_FRAME_SRC = (
-    "'self'",
-    "ma-cantine.crisp.help",
-    "documentation.ma-cantine.agriculture.gouv.fr",
-    "ma-cantine-metabase.cleverapps.io",
-)
-if DEBUG:
-    CSP_FRAME_SRC += CSP_DEBUG_DOMAINS
+    for sources in CONTENT_SECURITY_POLICY["DIRECTIVES"].values():
+        sources.extend(CSP_DEBUG_DOMAINS)
 
 
 # Wagtail CMS
