@@ -6,6 +6,48 @@ Ressources :
 - [release-please](https://github.com/google-github-actions/release-please-action) (automated releases)
 - [Semantic Versioning](https://semver.org/) & [Calendar Versioning](https://calver.org/)
 
+## [2026.68.0](https://github.com/betagouv/ma-cantine/compare/v2026.67.0...v2026.68.0) (2026-12-11)
+
+
+### Nouveautés
+
+* **Télédéclaration:** ajoute le bloc de remplissage automatique dans la page "Mode de Saisie" ([#7908](https://github.com/betagouv/ma-cantine/issues/7908)) ([8982998](https://github.com/betagouv/ma-cantine/commit/89829983a0649585d492aaef10cd1e5a7bd3380d))
+* **Télédéclaration:** ajoute une modale après le pré-remplissage automatique ([#7909](https://github.com/betagouv/ma-cantine/issues/7909)) ([b35f0db](https://github.com/betagouv/ma-cantine/commit/b35f0db8cbb08abbd51a591d0877e1bb86d8abb6))
+
+
+### Améliorations
+
+* **1TD1Site:** gérer 2026 dans le script de génération (répartition selon le nombre_repas_an des satellites) ([#7904](https://github.com/betagouv/ma-cantine/issues/7904)) ([39a9485](https://github.com/betagouv/ma-cantine/commit/39a9485abc0bf1dc880196b2ad6610cf402d25a0))
+* **Bilans:** à partir de 2026, une cantine rattachée à un groupe doit utiliser la saisie détaillée ([#7926](https://github.com/betagouv/ma-cantine/issues/7926)) ([695049e](https://github.com/betagouv/ma-cantine/commit/695049e9fbcaff94ac531555226cd75dfd54862e))
+* **Cantines:** recherche_entreprises_data : stocke aussi le code NAF 2025 (activite_principale_naf25) ([#7911](https://github.com/betagouv/ma-cantine/issues/7911)) ([89849f3](https://github.com/betagouv/ma-cantine/commit/89849f3c8b43eae2cf9c6f42bb8657fa1e8a0ef1))
+* **Cantines:** recherche_entreprises_data : stocke aussi le siège de l'unité légale (adresse, coordonnées, commune) ([#7901](https://github.com/betagouv/ma-cantine/issues/7901)) ([69cf133](https://github.com/betagouv/ma-cantine/commit/69cf1333a1f09cf3f70f7db94c23c75e8e84b654))
+* **Cantines:** recherche_entreprises_data : stocke aussi les codes UAI & FINESS ([#7916](https://github.com/betagouv/ma-cantine/issues/7916)) ([a44fcc2](https://github.com/betagouv/ma-cantine/commit/a44fcc2d56c90bc1d9325fbca8fa8a2fa2d299d3))
+* **Cantines:** recherche_entreprises_data : stocke aussi les noms (nom de l'unité légale, enseignes & nom commercial) ([#7914](https://github.com/betagouv/ma-cantine/issues/7914)) ([d0623be](https://github.com/betagouv/ma-cantine/commit/d0623bed07132dbb15bdcf0632a94f1625520585))
+* **dbt:** mart_cantines, codes NAF 2025 & NAF du siège (API Recherche Entreprises) ([#7912](https://github.com/betagouv/ma-cantine/issues/7912)) ([b1f833f](https://github.com/betagouv/ma-cantine/commit/b1f833fe9d2d763319065fe5f744bfce03598de6))
+* **dbt:** mart_cantines, codes UAI & FINESS de l'établissement & du siège (API Recherche Entreprises) ([#7917](https://github.com/betagouv/ma-cantine/issues/7917)) ([e0b63af](https://github.com/betagouv/ma-cantine/commit/e0b63aff5754b79cc593c2c3a43fa5327477d04b))
+* **dbt:** mart_cantines, données du siège de l'unité légale (API Recherche Entreprises) ([#7902](https://github.com/betagouv/ma-cantine/issues/7902)) ([4c31970](https://github.com/betagouv/ma-cantine/commit/4c31970586d058dea420c6655dd3a7b02c402104))
+* **dbt:** mart_cantines, noms de l'unité légale, de l'établissement & du siège (API Recherche Entreprises) ([#7915](https://github.com/betagouv/ma-cantine/issues/7915)) ([72dd97d](https://github.com/betagouv/ma-cantine/commit/72dd97d011187fb24572a9cfda158483c321ab6d))
+* **Données géo:** canteen_update_geo_data_using_city_insee_code : option --skip-history ([#7910](https://github.com/betagouv/ma-cantine/issues/7910)) ([ba19a0c](https://github.com/betagouv/ma-cantine/commit/ba19a0c959750cd1e0567a88c18d273547be6b3d))
+* **Formulaires:** change l'affichage de la mention "Optionnel" ([#7922](https://github.com/betagouv/ma-cantine/issues/7922)) ([520a213](https://github.com/betagouv/ma-cantine/commit/520a2133377d86e1e6cff7aee448b820f8922a66))
+* **Historique:** nouvelle source COMMAND pour les modifications faites par une commande (manage.py) ([#7898](https://github.com/betagouv/ma-cantine/issues/7898)) ([7d1420b](https://github.com/betagouv/ma-cantine/commit/7d1420b4d09b64c718af8b36a1bbabe21422a018))
+* **Télédécaration:** rend le bloc OSA achats liés réutilisable ([#7906](https://github.com/betagouv/ma-cantine/issues/7906)) ([e2d49ac](https://github.com/betagouv/ma-cantine/commit/e2d49ac35548096dcfe70145af21f8f121e50264))
+* **Télédéclaration:** diverses améliorations ([#7921](https://github.com/betagouv/ma-cantine/issues/7921)) ([bb26ce4](https://github.com/betagouv/ma-cantine/commit/bb26ce4b2aa008c6abfeb3703cbce629e3193b5e))
+
+
+### Corrections (bugs, typos...)
+
+* **Invitations:** différents correctifs ([#7920](https://github.com/betagouv/ma-cantine/issues/7920)) ([b773abc](https://github.com/betagouv/ma-cantine/commit/b773abc867a3b99e2ee2869103fbab4cdf5a58cc))
+* **Invitations:** ne bloque l'acceptation d'une cantine ayant télédéclaré que pendant la campagne ([#7931](https://github.com/betagouv/ma-cantine/issues/7931)) ([f62bbe7](https://github.com/betagouv/ma-cantine/commit/f62bbe76c58c6af1102320e332703664aef92614))
+* **Télédéclaration:** supprime l'option de saisie automatique dans les types de saisie ([#7905](https://github.com/betagouv/ma-cantine/issues/7905)) ([30b98fd](https://github.com/betagouv/ma-cantine/commit/30b98fd4b18877a361c365f0918ef1fb9e5917a9))
+
+
+### Technique
+
+* **Diagnostics:** central_kitchen_diagnostic_mode devient un champ legacy en lecture seule ([#7924](https://github.com/betagouv/ma-cantine/issues/7924)) ([1ea41b1](https://github.com/betagouv/ma-cantine/commit/1ea41b18ffca6e2c323be06c61c531a9eec7479a))
+* **Diagnostics:** status = SUBMITTED comme seule source pour savoir si un diagnostic est télédéclaré ([#7923](https://github.com/betagouv/ma-cantine/issues/7923)) ([82a1809](https://github.com/betagouv/ma-cantine/commit/82a180920a4181b707d0ef82b7397a28b41f85aa))
+* **Données géo:** canteen_update_geo_data_using_city_insee_code : sauvegarde par lots (bulk_update_with_history) ([#7897](https://github.com/betagouv/ma-cantine/issues/7897)) ([2038433](https://github.com/betagouv/ma-cantine/commit/20384336c57fd4737f8d6c5adc0f8de0cadcf631))
+* **Invitations:** supprime l'ancien endpoint `/link` (rattachement d'un satellite à un groupe) (remplacé par les invitations) ([#7927](https://github.com/betagouv/ma-cantine/issues/7927)) ([b8aaaae](https://github.com/betagouv/ma-cantine/commit/b8aaaae64c38eb6dd200fc2beff8e89401023839))
+
 ## [2026.67.0](https://github.com/betagouv/ma-cantine/compare/v2026.66.0...v2026.67.0) (2026-12-07)
 
 
