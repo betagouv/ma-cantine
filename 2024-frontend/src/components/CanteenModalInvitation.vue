@@ -1,7 +1,9 @@
 <script setup>
 import { ref, computed } from "vue"
+import { storeToRefs } from "pinia"
 import { useRootStore } from "@/stores/root.js"
 import { useStoreInvitations } from "@/stores/invitations.js"
+import { useStoreCampaignDates } from "@/stores/campaignDates.js"
 import { getDefaultErrorMessage } from "@/services/api.js"
 import urlService from "@/services/urls.js"
 import AppLinkRouter from "@/components/AppLinkRouter.vue"
@@ -10,6 +12,8 @@ const props = defineProps(["opened", "invitation", "canteenAction"])
 const emit = defineEmits(["close", "accept"])
 const rootStore = useRootStore()
 const invitationsStore = useStoreInvitations()
+const campaignDatesStore = useStoreCampaignDates()
+const { currentCampaignIsOpen } = storeToRefs(campaignDatesStore)
 const loading = ref(false)
 const errorMessage = ref(null)
 
@@ -18,8 +22,9 @@ const creationCanteenName = computed(() => props.invitation?.creationCanteen.nam
 const invitedCanteenName = computed(() => props.invitation?.invitedCanteen.name)
 const title = computed(() => `Souhaitez-vous que la cantine «\u00A0${invitedCanteenName.value}\u00A0» rejoigne le groupe «\u00A0${creationCanteenName.value}\u00A0»\u00A0?`)
 
-/* Teledeclaration */
+/* Teledeclaration: a canteen that teledeclared cannot join a groupe during the campaign (see validate_invitation_accept) */
 const isTeledeclared = computed(() => props.canteenAction === "95_nothing")
+const cannotAcceptBecauseTeledeclared = computed(() => currentCampaignIsOpen.value && isTeledeclared.value)
 const cancelTeledeclarationLink = computed(() => ({
   name: "GestionnaireCantineTeledeclarationEnCours",
   params: { canteenUrlComponent: urlService.getCanteenUrl(props.invitation.invitedCanteen) },
@@ -81,7 +86,7 @@ const displayError = (error) => {
       <span class="fr-text--bold">En acceptant l’invitation,</span>
       vous rattachez votre cantine au groupe et autorisez son gestionnaire à télédéclarer pour votre compte vos approvisionnements et, le cas échéant, les autres volets de la loi EGalim. Vous pourrez toujours ajouter des approvisionnements et renseigner ou modifier les autres volets.
     </p>
-    <p>
+    <p v-if="currentCampaignIsOpen">
       Attention si vous avez déjà télédéclaré, vous devrez annuler votre déclaration avant de rejoindre le groupe.
     </p>
     <p>
@@ -89,7 +94,7 @@ const displayError = (error) => {
       votre cantine restera indépendante du groupe. Vous devrez renseigner vous-même le volet obligatoire sur les approvisionnements et pourrez compléter les autres volets, qui sont facultatifs.
     </p>
     <p class="fr-text--bold fr-mb-0">Souhaitez-vous rejoindre le groupe ?</p>
-    <p v-if="isTeledeclared" class="fr-message fr-message--error fr-mt-1w">
+    <p v-if="cannotAcceptBecauseTeledeclared" class="fr-message fr-message--error fr-mt-1w">
       <span>
         La cantine a déjà télédéclaré. Rendez-vous sur sa page
         <AppLinkRouter :to="cancelTeledeclarationLink" @click="close" title="pour annuler la télédéclaration" />
@@ -107,7 +112,7 @@ const displayError = (error) => {
       <DsfrButton
         primary
         label="Oui, accepter"
-        :disabled="loading || isTeledeclared"
+        :disabled="loading || cannotAcceptBecauseTeledeclared"
         @click="acceptInvitation"
       />
     </div>
