@@ -710,3 +710,7 @@ AXES_LOCKOUT_PARAMETERS = ["username"]
 AXES_USERNAME_FORM_FIELD = "username"
 # the login identifier is an email, matched case-insensitively by EmailBackend
 AXES_USERNAME_CALLABLE = "macantine.utils.get_axes_username"
+
+CLAMAV_ENABLED = os.getenv("CC_CLAMAV") == "true"
+CLAMAV_SOCKET = os.getenv("CLAMAV_SOCKET", "/run/clamav/clamd.ctl")
+CLAMAV_TIMEOUT = int(os.getenv("CLAMAV_TIMEOUT", 10))
