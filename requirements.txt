@@ -132,6 +132,7 @@ django==5.2.20
     #   django-tasks
     #   django-treebeard
     #   django-vite
+    #   django-zxcvbn-password-validator
     #   djangorestframework
     #   drf-base64
     #   drf-spectacular
@@ -180,6 +181,8 @@ django-tasks==0.7.0
 django-treebeard==4.8.0
     # via wagtail
 django-vite==3.2.0
+    # via ma-cantine
+django-zxcvbn-password-validator==1.7.0
     # via ma-cantine
 djangorestframework==3.18.3
     # via
@@ -513,3 +516,5 @@ yarl==1.25.1
     # via aiohttp
 zipp==4.1.0
     # via importlib-metadata
+zxcvbn==4.5.0
+    # via django-zxcvbn-password-validator

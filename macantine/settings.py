@@ -98,6 +98,7 @@ THIRD_PARTY_APPS = [
     "django_otp.plugins.otp_totp",
     "django_otp.plugins.otp_static",
     "axes",
+    "django_zxcvbn_password_validator",
 ]
 LOCAL_APPS = ["macantine", "data", "api", "imports", "web", "common"]
 INSTALLED_APPS = WAGTAIL_INSTALLED_APPS + DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -178,7 +179,15 @@ AUTH_PASSWORD_VALIDATORS = [
     {
         "NAME": "django.contrib.auth.password_validation.NumericPasswordValidator",
     },
+    {
+        # refuses guessable passwords, with hints (in French) on how to improve them
+        # https://github.com/Pierre-Sassoulas/django-zxcvbn-password-validator
+        "NAME": "django_zxcvbn_password_validator.ZxcvbnPasswordValidator",
+    },
 ]
+# zxcvbn score to reach, from 0 to 4 (2 is the library default: ~10^8 guesses, "cannot be guessed by attackers online").
+# Enough together with the login attempts limit (django-axes); 3 would also resist an offline attack on a database leak.
+PASSWORD_MINIMAL_STRENGTH = 2
 
 
 # Internationalization
