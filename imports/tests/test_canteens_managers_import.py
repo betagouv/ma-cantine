@@ -201,10 +201,10 @@ class CanteensManagersImportApiErrorTest(APITestCase):
         self.assertTrue(len(body["errors"]) > 0)
 
     @authenticate
-    @override_settings(CSV_IMPORT_MAX_SIZE=1)
+    @override_settings(UPLOAD_MAX_SIZE=1)
     def test_file_above_max_size(self):
         """
-        Files exceeding CSV_IMPORT_MAX_SIZE should fail
+        Files exceeding UPLOAD_MAX_SIZE should fail
         """
         user = authenticate.user
         user.is_staff = True

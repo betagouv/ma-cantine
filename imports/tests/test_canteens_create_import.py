@@ -282,7 +282,7 @@ class CanteensImportApiErrorTest(APITestCase):
         self.assertTrue(len(body["errors"]) > 0)
 
     @authenticate
-    @override_settings(CSV_IMPORT_MAX_SIZE=1)
+    @override_settings(UPLOAD_MAX_SIZE=1)
     def test_file_above_max_size(self):
         self.assertEqual(Canteen.objects.count(), 0)
 
@@ -297,7 +297,7 @@ class CanteensImportApiErrorTest(APITestCase):
         errors = body["errors"]
         self.assertEqual(body["count"], 0)
         self.assertEqual(
-            errors.pop(0)["message"], "Ce fichier est trop grand, merci d'utiliser un fichier de moins de 10Mo"
+            errors.pop(0)["message"], "Ce fichier est trop grand, merci d'utiliser un fichier de moins de 10 Mo"
         )
 
 

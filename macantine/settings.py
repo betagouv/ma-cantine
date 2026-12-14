@@ -663,9 +663,9 @@ if DEBUG_PERFORMANCE:
     INSTALLED_APPS.append("debug_toolbar")
     MIDDLEWARE.append("debug_toolbar.middleware.DebugToolbarMiddleware")
 
-# Maximum CSV import file size: 10Mo
-CSV_IMPORT_MAX_SIZE = 10485760
-CSV_IMPORT_MAX_SIZE_PRETTY = "10Mo"
+# Maximum size of uploaded files (CSV imports, invoices): 10 Mo
+UPLOAD_MAX_SIZE = 10 * 1024 * 1024
+UPLOAD_MAX_SIZE_PRETTY = "10 Mo"
 
 # Size of each chunk when processing files
 CSV_PURCHASE_CHUNK_LINES = 10000

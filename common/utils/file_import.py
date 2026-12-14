@@ -23,9 +23,9 @@ def get_file_size(file):
 
 
 def validate_file_size(file):
-    if get_file_size(file) > settings.CSV_IMPORT_MAX_SIZE:
+    if get_file_size(file) > settings.UPLOAD_MAX_SIZE:
         raise ValidationError(
-            f"Ce fichier est trop grand, merci d'utiliser un fichier de moins de {settings.CSV_IMPORT_MAX_SIZE_PRETTY}"
+            f"Ce fichier est trop grand, merci d'utiliser un fichier de moins de {settings.UPLOAD_MAX_SIZE_PRETTY}"
         )
 
 
