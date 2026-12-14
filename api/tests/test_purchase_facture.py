@@ -221,6 +221,16 @@ class PurchaseFactureUploadApiTest(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("Format de fichier non accepté", response.json()["facture"][0])
 
+    @authenticate
+    def test_cannot_upload_facture_too_big(self):
+        self.canteen.managers.add(authenticate.user)
+        file = SimpleUploadedFile("facture.pdf", b"%PDF-1.7" + b"0" * (10 * 1024 * 1024))
+
+        response = self.client.post(self.url, {"facture": file}, format="multipart")
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("10 Mo", response.json()["facture"][0])
+
 
 class PurchaseFactureRetrieveApiTest(APITestCase):
     @classmethod
