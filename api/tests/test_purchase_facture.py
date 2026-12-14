@@ -22,7 +22,7 @@ class PurchaseFactureUploadApiTest(APITestCase):
         )
 
     def test_cannot_upload_facture_if_unauthenticated(self):
-        file = SimpleUploadedFile("facture.pdf", b"pdf content")
+        file = SimpleUploadedFile("facture.pdf", b"%PDF-1.7 pdf content")
         response = self.client.post(self.url, {"facture": file}, format="multipart")
 
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
@@ -33,14 +33,14 @@ class PurchaseFactureUploadApiTest(APITestCase):
             "purchase_facture",
             kwargs={"canteen_pk": 9999, "pk": self.purchase.id},
         )
-        file = SimpleUploadedFile("facture.pdf", b"pdf content")
+        file = SimpleUploadedFile("facture.pdf", b"%PDF-1.7 pdf content")
         response = self.client.post(url, {"facture": file}, format="multipart")
 
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
     @authenticate
     def test_cannot_upload_facture_if_not_canteen_manager(self):
-        file = SimpleUploadedFile("facture.pdf", b"pdf content")
+        file = SimpleUploadedFile("facture.pdf", b"%PDF-1.7 pdf content")
         response = self.client.post(self.url, {"facture": file}, format="multipart")
 
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
@@ -52,7 +52,7 @@ class PurchaseFactureUploadApiTest(APITestCase):
             "purchase_facture",
             kwargs={"canteen_pk": self.canteen.id, "pk": 9999},
         )
-        file = SimpleUploadedFile("facture.pdf", b"pdf content")
+        file = SimpleUploadedFile("facture.pdf", b"%PDF-1.7 pdf content")
 
         response = self.client.post(url, {"facture": file}, format="multipart")
 
@@ -71,7 +71,7 @@ class PurchaseFactureUploadApiTest(APITestCase):
         canteen_other = CanteenFactory()
         purchase_other = PurchaseFactory(canteen=canteen_other)
         self.canteen.managers.add(authenticate.user)
-        file = SimpleUploadedFile("facture.pdf", b"pdf content")
+        file = SimpleUploadedFile("facture.pdf", b"%PDF-1.7 pdf content")
 
         url = reverse(
             "purchase_facture",
@@ -84,7 +84,7 @@ class PurchaseFactureUploadApiTest(APITestCase):
     @authenticate
     def test_can_upload_facture(self):
         self.canteen.managers.add(authenticate.user)
-        file = SimpleUploadedFile("facture.pdf", b"pdf content")
+        file = SimpleUploadedFile("facture.pdf", b"%PDF-1.7 pdf content")
 
         response = self.client.post(self.url, {"facture": file}, format="multipart")
 
@@ -105,7 +105,7 @@ class PurchaseFactureUploadApiTest(APITestCase):
         self.canteen.save(skip_validations=True)
         self.assertIsNone(self.canteen.siret)
         self.assertFalse(self.canteen.is_filled)
-        file = SimpleUploadedFile("facture.pdf", b"pdf content")
+        file = SimpleUploadedFile("facture.pdf", b"%PDF-1.7 pdf content")
 
         response = self.client.post(self.url, {"facture": file}, format="multipart")
 
@@ -124,7 +124,7 @@ class PurchaseFactureUploadApiTest(APITestCase):
         self.canteen.managers.add(authenticate.user)
         self.purchase.caracteristiques = [Purchase.Characteristic.EUROPE, Purchase.Characteristic.FRANCE]
         self.purchase.save(skip_validations=True)
-        file = SimpleUploadedFile("facture.pdf", b"pdf content")
+        file = SimpleUploadedFile("facture.pdf", b"%PDF-1.7 pdf content")
 
         response = self.client.post(self.url, {"facture": file}, format="multipart")
 
@@ -141,12 +141,12 @@ class PurchaseFactureUploadApiTest(APITestCase):
     @authenticate
     def test_can_replace_existing_facture(self):
         self.canteen.managers.add(authenticate.user)
-        old_file = SimpleUploadedFile("old.pdf", b"old content")
+        old_file = SimpleUploadedFile("old.pdf", b"%PDF-1.7 old content")
         self.purchase.facture = old_file
         self.purchase.save()
         old_file_name = self.purchase.facture.name
 
-        new_file = SimpleUploadedFile("new.pdf", b"new content")
+        new_file = SimpleUploadedFile("new.pdf", b"%PDF-1.7 new content")
         response = self.client.post(self.url, {"facture": new_file}, format="multipart")
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -157,7 +157,7 @@ class PurchaseFactureUploadApiTest(APITestCase):
     @patch("api.serializers.utils.scan")
     def test_facture_is_scanned_before_being_stored(self, mocked_scan):
         self.canteen.managers.add(authenticate.user)
-        file = SimpleUploadedFile("facture.pdf", b"pdf content")
+        file = SimpleUploadedFile("facture.pdf", b"%PDF-1.7 pdf content")
 
         response = self.client.post(self.url, {"facture": file}, format="multipart")
 
@@ -169,7 +169,7 @@ class PurchaseFactureUploadApiTest(APITestCase):
     @patch("api.serializers.utils.scan", side_effect=FileInfected("Eicar-Test-Signature"))
     def test_cannot_upload_facture_if_infected(self, mocked_scan):
         self.canteen.managers.add(authenticate.user)
-        file = SimpleUploadedFile("facture.pdf", b"pdf content")
+        file = SimpleUploadedFile("facture.pdf", b"%PDF-1.7 pdf content")
 
         response = self.client.post(self.url, {"facture": file}, format="multipart")
 
@@ -179,12 +179,56 @@ class PurchaseFactureUploadApiTest(APITestCase):
         self.purchase.refresh_from_db()
         self.assertFalse(self.purchase.facture)
 
+    @authenticate
+    def test_can_upload_facture_as_image(self):
+        self.canteen.managers.add(authenticate.user)
+        for file in [
+            SimpleUploadedFile("facture.png", b"\x89PNG\r\n\x1a\n png content"),
+            SimpleUploadedFile("facture.JPG", b"\xff\xd8\xff jpeg content"),
+            SimpleUploadedFile("facture.jpeg", b"\xff\xd8\xff jpeg content"),
+        ]:
+            with self.subTest(file=file.name):
+                response = self.client.post(self.url, {"facture": file}, format="multipart")
+                self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    @authenticate
+    def test_cannot_upload_facture_with_other_format(self):
+        self.canteen.managers.add(authenticate.user)
+        for file in [
+            SimpleUploadedFile("facture.html", b"<html><script>alert(1)</script></html>"),
+            SimpleUploadedFile(
+                "facture.svg", b'<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'
+            ),
+            SimpleUploadedFile("facture", b"%PDF-1.7 pdf content"),  # no extension
+            SimpleUploadedFile("facture.pdf", b"<html><script>alert(1)</script></html>"),  # disguised as a PDF
+            SimpleUploadedFile("facture.png", b"%PDF-1.7 pdf content"),  # extension & content don't match
+        ]:
+            with self.subTest(file=file.name):
+                response = self.client.post(self.url, {"facture": file}, format="multipart")
+                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertIn("Format de fichier non accepté", response.json()["facture"][0])
+        self.purchase.refresh_from_db()
+        self.assertFalse(self.purchase.facture)
+
+    @authenticate
+    def test_cannot_upload_facture_with_other_format_in_base64(self):
+        """The extension of a base64 file comes from the declared content type (data:text/html;base64,...)"""
+        self.canteen.managers.add(authenticate.user)
+        payload = {"facture": "data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg=="}
+
+        response = self.client.post(self.url, payload, format="json")
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("Format de fichier non accepté", response.json()["facture"][0])
+
 
 class PurchaseFactureRetrieveApiTest(APITestCase):
     @classmethod
     def setUpTestData(cls):
         cls.canteen = CanteenFactory()
-        cls.purchase = PurchaseFactory(canteen=cls.canteen, facture=SimpleUploadedFile("facture.pdf", b"pdf content"))
+        cls.purchase = PurchaseFactory(
+            canteen=cls.canteen, facture=SimpleUploadedFile("facture.pdf", b"%PDF-1.7 pdf content")
+        )
         cls.url = reverse(
             "purchase_facture",
             kwargs={"canteen_pk": cls.canteen.id, "pk": cls.purchase.id},
@@ -264,7 +308,9 @@ class PurchaseFactureUpdateApiTest(APITestCase):
     @classmethod
     def setUpTestData(cls):
         cls.canteen = CanteenFactory()
-        cls.purchase = PurchaseFactory(canteen=cls.canteen, facture=SimpleUploadedFile("facture.pdf", b"pdf content"))
+        cls.purchase = PurchaseFactory(
+            canteen=cls.canteen, facture=SimpleUploadedFile("facture.pdf", b"%PDF-1.7 pdf content")
+        )
         cls.url = reverse(
             "purchase_facture",
             kwargs={"canteen_pk": cls.canteen.id, "pk": cls.purchase.id},
@@ -273,7 +319,7 @@ class PurchaseFactureUpdateApiTest(APITestCase):
     @authenticate
     def test_cannot_update_facture_with_patch(self):
         self.canteen.managers.add(authenticate.user)
-        file = SimpleUploadedFile("facture.pdf", b"pdf content")
+        file = SimpleUploadedFile("facture.pdf", b"%PDF-1.7 pdf content")
 
         response = self.client.patch(self.url, {"facture": file}, format="multipart")
 
@@ -282,7 +328,7 @@ class PurchaseFactureUpdateApiTest(APITestCase):
     @authenticate
     def test_cannot_update_facture_with_put(self):
         self.canteen.managers.add(authenticate.user)
-        file = SimpleUploadedFile("facture.pdf", b"pdf content")
+        file = SimpleUploadedFile("facture.pdf", b"%PDF-1.7 pdf content")
 
         response = self.client.put(self.url, {"facture": file}, format="multipart")
 
@@ -293,7 +339,9 @@ class PurchaseFactureDeleteApiTest(APITestCase):
     @classmethod
     def setUpTestData(cls):
         cls.canteen = CanteenFactory()
-        cls.purchase = PurchaseFactory(canteen=cls.canteen, facture=SimpleUploadedFile("facture.pdf", b"pdf content"))
+        cls.purchase = PurchaseFactory(
+            canteen=cls.canteen, facture=SimpleUploadedFile("facture.pdf", b"%PDF-1.7 pdf content")
+        )
         cls.url = reverse(
             "purchase_facture",
             kwargs={"canteen_pk": cls.canteen.id, "pk": cls.purchase.id},
