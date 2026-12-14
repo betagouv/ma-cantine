@@ -5,6 +5,7 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 from common.utils.images import optimize_image
+from common.utils.utils import sanitize_html
 from data.fields import ChoiceArrayField
 from data.models.partnertype import PartnerType, get_partner_type_lib_list_from_type_list
 from data.models.sector import SectorCategory
@@ -109,6 +110,7 @@ class Partner(models.Model):
         return get_partner_type_lib_list_from_type_list(self.type_list)
 
     def save(self, **kwargs):
+        self.long_description = sanitize_html(self.long_description)
         max_image_size = 1600
         if self.image:
             self.image = optimize_image(self.image, self.image.name, max_image_size)
