@@ -62,6 +62,8 @@ charset-normalizer==3.5.1
     # via
     #   reportlab
     #   requests
+clamd==1.0.2
+    # via ma-cantine
 click==8.4.2
     # via dbt-core
 colorama==0.4.6

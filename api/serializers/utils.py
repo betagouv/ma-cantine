@@ -1,12 +1,31 @@
+import logging
+
+from drf_base64.fields import Base64FileField
 from rest_framework import serializers
 
+from common.utils.antivirus import AntivirusUnavailable, FileInfected, scan
 from data.models import Diagnostic
 from data.models.diagnostic_teledeclaration_fields import get_teledeclaration_latest_verbose_names
+
+logger = logging.getLogger(__name__)
 
 
 class PurchaseField(serializers.DecimalField):
     def __init__(self):
         super().__init__(max_digits=20, decimal_places=2, required=False)
+
+
+class InvoiceFileField(Base64FileField):
+    def to_internal_value(self, data):
+        file = super().to_internal_value(data)
+        try:
+            scan(file)
+        except FileInfected:
+            raise serializers.ValidationError("Ce fichier a été identifié comme malveillant.")
+        except AntivirusUnavailable as e:
+            logger.error("Facture refusée, analyse antivirus impossible : %s", e)
+            raise serializers.ValidationError("Le fichier n'a pas pu être vérifié, merci de réessayer.") from e
+        return file
 
 
 # Set all the serializer fields as read_only (declared fields & ModelSerializer generated fields)
