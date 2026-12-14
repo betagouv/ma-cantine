@@ -15,6 +15,7 @@ from django.utils.encoding import force_bytes
 from django.utils.http import url_has_allowed_host_and_scheme, urlsafe_base64_decode, urlsafe_base64_encode
 from django.views.decorators.clickjacking import xframe_options_exempt
 from django.views.generic import FormView, TemplateView, View
+from magicauth.views import LoginView as MagicauthLoginView
 
 from common.cache.utils import CACHE_TIMEOUT_1_day, get_or_set_cache
 from common.utils import send_mail
@@ -300,3 +301,11 @@ class OIDCAuthorizeView(View):
             created_with_mcp=True,
         )
         return user
+
+
+class MagicauthLoginNoOracleView(MagicauthLoginView):
+    def form_valid(self, form, *args, **kwargs):
+        try:
+            return super().form_valid(form, *args, **kwargs)
+        except get_user_model().DoesNotExist:
+            return redirect(self.get_success_url())

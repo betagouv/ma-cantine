@@ -405,6 +405,7 @@ MAGICAUTH_EMAIL_TEXT_TEMPLATE = "magicauth/magicauth_email.txt"
 MAGICAUTH_LOGIN_VIEW_TEMPLATE = "magicauth/login_magicauth.html"
 MAGICAUTH_EMAIL_SENT_VIEW_TEMPLATE = "magicauth/magicauth_email_sent.html"
 MAGICAUTH_ENABLE_2FA = False
+MAGICAUTH_EMAIL_UNKNOWN_CALLBACK = "macantine.magicauth.ignore_unknown_email"
 
 OAUTH2_PROVIDER = {
     "PKCE_REQUIRED": False,
