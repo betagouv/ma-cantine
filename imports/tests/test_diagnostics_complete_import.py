@@ -45,7 +45,7 @@ class DiagnosticsCompleteImportApiErrorTest(APITestCase):
         self.assertEqual(body["count"], 0)
         self.assertEqual(len(errors), 125)  # len(schema["fields"])
         for error in errors:
-            self.assertTrue(error["title"].startswith("Valeur incorrecte vous avez écrit"))
+            self.assertTrue(error["title"].startswith("Valeur incorrecte : vous avez écrit"))
 
     @authenticate
     def test_validata_header_extra_error(self):
@@ -69,7 +69,7 @@ class DiagnosticsCompleteImportApiErrorTest(APITestCase):
         self.assertEqual(errors[0]["field"], "3 colonnes supplémentaires")
         self.assertEqual(
             errors[0]["title"],
-            "Supprimer les 3 colonnes en excès et toutes les données présentes dans ces dernières. Il se peut qu'un espace ou un symbole invisible soit présent dans votre fichier, en cas de doute faite un copier-coller des données dans un nouveau document.",
+            "Supprimer les 3 colonnes en excès et toutes les données présentes dans ces dernières. Il se peut qu'un espace ou un symbole invisible soit présent dans votre fichier. En cas de doute, faites un copier-coller des données dans un nouveau document.",
         )
 
     @authenticate

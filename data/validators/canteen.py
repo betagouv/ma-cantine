@@ -90,7 +90,7 @@ def validate_canteen_production_type_field(instance):
         utils_utils.add_validation_error(errors, field_name, "Le champ ne peut pas être vide.")
     elif value in [instance.ProductionType.CENTRAL, instance.ProductionType.CENTRAL_SERVING]:
         utils_utils.add_validation_error(
-            errors, field_name, "Les types CENTRAL et CENTRAL_SERVING ne sont plus autorisées."
+            errors, field_name, "Les types CENTRAL et CENTRAL_SERVING ne sont plus autorisés."
         )
     return errors
 
@@ -220,7 +220,7 @@ def validate_canteen_line_ministry_field(instance):
     elif not instance.is_public:
         if value:
             utils_utils.add_validation_error(
-                errors, field_name, "Le champ doit être vide car le modèle modèle économique n'est pas 'Public'."
+                errors, field_name, "Le champ doit être vide car le modèle économique n'est pas 'Public'."
             )
     else:
         if instance.sector_list:

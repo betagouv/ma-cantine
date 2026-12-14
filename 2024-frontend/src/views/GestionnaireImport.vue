@@ -101,7 +101,7 @@ const diagnosticsLinks = [
 
     <ImportCard title="Achats" :icon="purchasesPicto" :buttons="purchasesLinks">
       <template #callout>
-        <p class="fr-mb-1w fr-text--sm">Le format de données des imports achats à été modifié en 2026. L'import avec l'ancien format reste disponible sur les pages suivantes : </p>
+        <p class="fr-mb-1w fr-text--sm">Le format de données des imports achats a été modifié en 2026. L'import avec l'ancien format reste disponible sur les pages suivantes : </p>
         <ul>
           <li>
             <AppLinkRouter class="fr-text--sm" :to="{name: 'GestionnaireImportAchatsSIRETOld'}" title="Créer des achats pour des cantines avec SIRET (ancien format)" />

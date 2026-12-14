@@ -126,7 +126,7 @@ const importsRoutes = [
     beforeEnter: redirectIfCampaignIsClosed,
     meta: {
       storesRequired: ["campaignDates"],
-      title: "Créer ou modifier des bilans détaillés (ancien format)",
+      title: "Créer ou modifier des bilans détaillés via le SIRET de la cantine (ancien format)",
       breadcrumbs: [
         { to: { name: "GestionnaireTableauDeBord" }, title: "Mon tableau de bord" },
         { to: { name: "GestionnaireImport" }, title: "Importer des données" },

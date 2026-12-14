@@ -57,10 +57,10 @@ def validate_canteen_is_clean(instance):
 def validate_canteen_groupe_satellites(instance):
     if instance.canteen.is_groupe:
         if instance.canteen.satellites_count == 0:
-            raise ValidationError("Le groupe associe à ce diagnostic n'a pas de cantine satellite")
+            raise ValidationError("Le groupe associé à ce diagnostic n'a pas de cantine satellite")
         if instance.canteen.satellites_missing_data_count > 0:
             raise ValidationError(
-                f"{instance.canteen.satellites_missing_data_count} satellites du groupe associée à ce diagnostic ne sont pas remplis ou pas valides"
+                f"{instance.canteen.satellites_missing_data_count} satellites du groupe associé à ce diagnostic ne sont pas remplis ou pas valides"
             )
 
 

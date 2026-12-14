@@ -114,7 +114,7 @@ class BaseImportView(ABC, APIView):
                 error = validata_response["error"]["message"]
                 self.errors = [
                     {
-                        "message": f"Une erreur inconnue s'est produite en lisant votre fichier : « {error} ». Renouveler votre essai, et si l'erreur persiste contactez le support.",
+                        "message": f"Une erreur inconnue s'est produite en lisant votre fichier : « {error} ». Renouvelez votre essai et, si l'erreur persiste, contactez le support.",
                         "status": 400,
                     }
                 ]
@@ -160,7 +160,7 @@ class BaseImportView(ABC, APIView):
             self._log_error(e.message)
             self.errors = [{"row": 0, "status": status.HTTP_400_BAD_REQUEST, "message": e.message}]
         except Exception as e:
-            message = f"Échec lors de la lecture du fichier: {e}"
+            message = f"Échec lors de la lecture du fichier : {e}"
             self._log_error(message, "exception")
             self.errors = [{"row": 0, "status": status.HTTP_500_INTERNAL_SERVER_ERROR, "message": message}]
 

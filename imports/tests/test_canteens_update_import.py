@@ -45,7 +45,7 @@ class CanteensUpdateImportApiErrorTest(APITestCase):
         self.assertEqual(errors[0]["field"], "Première ligne du fichier incorrecte")
         self.assertEqual(
             errors[0]["title"],
-            "Elle doit contenir les bon noms de colonnes ET dans le bon ordre. Veuillez écrire en minuscule, vérifiez les accents, supprimez les espaces avant ou après les noms, supprimez toutes colonnes qui ne sont pas dans le modèle ci-dessus.",
+            "Elle doit contenir les bons noms de colonnes ET dans le bon ordre. Veuillez écrire en minuscules, vérifier les accents, supprimer les espaces avant ou après les noms, supprimer toutes les colonnes qui ne sont pas dans le modèle ci-dessus.",
         )
 
     @authenticate
@@ -132,7 +132,7 @@ class CanteensUpdateImportApiErrorTest(APITestCase):
         self.assertEqual(len(errors), 1)
         self.assertEqual(
             errors[0]["message"],
-            "Champ 'email' : Un adresse email des gestionnaires (invalid-email) n'est pas valide.",
+            "Champ 'email' : Une adresse e-mail des gestionnaires (invalid-email) n'est pas valide.",
         )
 
     @authenticate

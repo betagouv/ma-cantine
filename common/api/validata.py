@@ -74,7 +74,7 @@ def process_header_errors(user_file_header, expected_header):
                 # "column": "",
                 # "cell": "",
                 "has_doc": False,
-                "title": "Elle doit contenir les bon noms de colonnes ET dans le bon ordre. Veuillez écrire en minuscule, vérifiez les accents, supprimez les espaces avant ou après les noms, supprimez toutes colonnes qui ne sont pas dans le modèle ci-dessus.",
+                "title": "Elle doit contenir les bons noms de colonnes ET dans le bon ordre. Veuillez écrire en minuscules, vérifier les accents, supprimer les espaces avant ou après les noms, supprimer toutes les colonnes qui ne sont pas dans le modèle ci-dessus.",
             }
         )
         # Stop here because the header is invalid
@@ -90,7 +90,7 @@ def process_header_errors(user_file_header, expected_header):
             if diff_header_length > 1
             else "Supprimer la colonne en excès et toutes les données présentes dans cette dernière."
         )
-        title += " Il se peut qu'un espace ou un symbole invisible soit présent dans votre fichier, en cas de doute faite un copier-coller des données dans un nouveau document."
+        title += " Il se peut qu'un espace ou un symbole invisible soit présent dans votre fichier. En cas de doute, faites un copier-coller des données dans un nouveau document."
         header_errors.append(
             {
                 "field": field,
@@ -112,7 +112,7 @@ def process_header_errors(user_file_header, expected_header):
                     # "column": index,
                     # "cell": 0,
                     "has_doc": False,
-                    "title": f"Valeur incorrecte vous avez écrit « {user_file_header[index]} » au lieu de « {expected_column_name} »",
+                    "title": f"Valeur incorrecte : vous avez écrit « {user_file_header[index]} » au lieu de « {expected_column_name} »",
                 }
             )
 
@@ -132,7 +132,7 @@ def get_common_error_informations(error):
 def get_specific_error_informations(error, field_titles):
     if error["type"] == "blank-row":
         return {
-            "title": "Valeur incorrecte la ligne doit être supprimée",
+            "title": "Valeur incorrecte : la ligne doit être supprimée",
             # "column": "",
             "field": "ligne vide",
             # "cell": "",

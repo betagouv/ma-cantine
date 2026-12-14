@@ -39,7 +39,7 @@ def validate_file_format(file):
     has_csv_extension = file._name.lower().endswith((".csv", ".tsv"))
     if file_format not in ALLOWED_FILE_FORMAT or not has_csv_extension:
         raise ValidationError(
-            f"Ce fichier est au format {file_format}, merci d'exporter votre fichier au format CSV et réessayer."
+            f"Ce fichier est au format {file_format}, merci d'exporter votre fichier au format CSV et de réessayer."
         )
 
 
@@ -80,7 +80,7 @@ def verify_first_line_is_header(file, file_dialect, expected_header):
     header = next(csvreader)
     if header != expected_header:
         raise ValidationError(
-            "La première ligne du fichier doit contenir les bon noms de colonnes ET dans le bon ordre. Veuillez écrire en minuscule, vérifiez les accents, supprimez les espaces avant ou après les noms, supprimez toutes colonnes qui ne sont pas dans le modèle ci-dessus."
+            "La première ligne du fichier doit contenir les bons noms de colonnes ET dans le bon ordre. Veuillez écrire en minuscules, vérifier les accents, supprimer les espaces avant ou après les noms, supprimer toutes les colonnes qui ne sont pas dans le modèle ci-dessus."
         )
     return header
 
@@ -93,6 +93,6 @@ def verify_first_line_is_header_list(file, file_dialect, expected_header_list):
     header = next(csvreader)
     if header not in expected_header_list:
         raise ValidationError(
-            "La première ligne du fichier doit contenir les bon noms de colonnes ET dans le bon ordre. Veuillez écrire en minuscule, vérifiez les accents, supprimez les espaces avant ou après les noms, supprimez toutes colonnes qui ne sont pas dans le modèle ci-dessus."
+            "La première ligne du fichier doit contenir les bons noms de colonnes ET dans le bon ordre. Veuillez écrire en minuscules, vérifier les accents, supprimer les espaces avant ou après les noms, supprimer toutes les colonnes qui ne sont pas dans le modèle ci-dessus."
         )
     return header
