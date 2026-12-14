@@ -1,5 +1,6 @@
 from unittest.mock import patch
 
+from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 from rest_framework import status
@@ -224,7 +225,7 @@ class PurchaseFactureUploadApiTest(APITestCase):
     @authenticate
     def test_cannot_upload_facture_too_big(self):
         self.canteen.managers.add(authenticate.user)
-        file = SimpleUploadedFile("facture.pdf", b"%PDF-1.7" + b"0" * (10 * 1024 * 1024))
+        file = SimpleUploadedFile("facture.pdf", b"%PDF-1.7" + b"0" * settings.UPLOAD_MAX_SIZE)
 
         response = self.client.post(self.url, {"facture": file}, format="multipart")
 

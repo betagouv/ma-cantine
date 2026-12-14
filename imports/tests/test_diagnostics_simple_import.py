@@ -437,7 +437,7 @@ class DiagnosticsSimpleImportApiErrorTest(APITestCase):
                 )
 
     @authenticate
-    @override_settings(CSV_IMPORT_MAX_SIZE=1)
+    @override_settings(UPLOAD_MAX_SIZE=1)
     def test_file_above_max_size(self):
         self.assertEqual(Diagnostic.objects.count(), 0)
 
@@ -452,7 +452,7 @@ class DiagnosticsSimpleImportApiErrorTest(APITestCase):
         errors = body["errors"]
         self.assertEqual(body["count"], 0)
         self.assertEqual(
-            errors[0]["message"], "Ce fichier est trop grand, merci d'utiliser un fichier de moins de 10Mo"
+            errors[0]["message"], "Ce fichier est trop grand, merci d'utiliser un fichier de moins de 10 Mo"
         )
 
     @authenticate

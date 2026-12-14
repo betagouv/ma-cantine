@@ -340,7 +340,7 @@ class EmailDiagnosticImportFileView(APIView):
             )
         except ValidationError as e:
             logger.warning(
-                f"{request.user.id} tried to upload a file that is too large (over {settings.CSV_IMPORT_MAX_SIZE}):\n{e}"
+                f"{request.user.id} tried to upload a file that is too large (over {settings.UPLOAD_MAX_SIZE}):\n{e}"
             )
             return HttpResponseBadRequest()
         except Exception as e:

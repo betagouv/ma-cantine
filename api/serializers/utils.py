@@ -1,5 +1,6 @@
 import logging
 
+from django.conf import settings
 from drf_base64.fields import Base64FileField
 from rest_framework import serializers
 
@@ -15,7 +16,6 @@ class PurchaseField(serializers.DecimalField):
         super().__init__(max_digits=20, decimal_places=2, required=False)
 
 
-INVOICE_MAX_SIZE = 10 * 1024 * 1024  # 10 Mo, same as the frontend
 # allowed extensions, with the signature ("magic bytes") the file content must start with
 INVOICE_ALLOWED_FORMATS = {
     "pdf": b"%PDF-",
@@ -28,12 +28,14 @@ INVOICE_FORMAT_ERROR = "Format de fichier non accepté : merci d'envoyer un PDF 
 
 def validate_invoice_file(file):
     """
-    Only accept PDF & images (JPEG, PNG) of max 10 Mo: the frontend restricts it, but the API could be called directly.
+    Only accept PDF & images (JPEG, PNG) of max UPLOAD_MAX_SIZE: the frontend restricts it, but the API could be called directly.
     The content is checked (not only the extension or the content type, both declared by the client):
     otherwise any file (HTML, SVG with scripts...) could be stored & served from the bucket.
     """
-    if file.size > INVOICE_MAX_SIZE:
-        raise serializers.ValidationError("Le fichier dépasse la taille maximale de 10 Mo.")
+    if file.size > settings.UPLOAD_MAX_SIZE:
+        raise serializers.ValidationError(
+            f"Le fichier dépasse la taille maximale de {settings.UPLOAD_MAX_SIZE_PRETTY}."
+        )
     extension = file.name.rsplit(".", 1)[-1].lower() if "." in file.name else ""
     if extension not in INVOICE_ALLOWED_FORMATS:
         raise serializers.ValidationError(INVOICE_FORMAT_ERROR)
