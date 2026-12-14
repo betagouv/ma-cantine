@@ -50,9 +50,17 @@ class MagicauthLoginViewTest(TestCase):
 
     def test_post_unknown_email_dont_allow_oracle(self):
         response = self.client.post(reverse("magicauth-login"), {"email": "inconnu@example.com"})
-        self.assertEqual(response.status_code, 302)
+        self.assertRedirects(response, f"{reverse('magicauth-email-sent')}?next=%2F", fetch_redirect_response=False)
         self.assertEqual(MagicToken.objects.count(), 0)
         self.assertEqual(len(mail.outbox), 0)
+
+    def test_post_known_and_unknown_emails_get_the_same_response(self):
+        UserFactory(email="jean@example.com")
+        known_response = self.client.post(reverse("magicauth-login"), {"email": "jean@example.com"})
+        unknown_response = self.client.post(reverse("magicauth-login"), {"email": "inconnu@example.com"})
+        self.assertEqual(known_response.status_code, unknown_response.status_code)
+        self.assertEqual(known_response["Location"], unknown_response["Location"])
+        self.assertEqual(len(mail.outbox), 1)
 
     def test_post_invalid_email_shows_error(self):
         response = self.client.post(reverse("magicauth-login"), {"email": "pas-un-email"})
