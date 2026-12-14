@@ -6,6 +6,33 @@ Ressources :
 - [release-please](https://github.com/google-github-actions/release-please-action) (automated releases)
 - [Semantic Versioning](https://semver.org/) & [Calendar Versioning](https://calver.org/)
 
+## [2026.69.0](https://github.com/betagouv/ma-cantine/compare/v2026.68.0...v2026.69.0) (2026-12-14)
+
+
+### Nouveautés
+
+* **Sécurité:** Achats: scan les factures via un antivirus ([#7876](https://github.com/betagouv/ma-cantine/issues/7876)) ([6cf1d75](https://github.com/betagouv/ma-cantine/commit/6cf1d75ada87c3116a8f5ad586343cddbb6ed503))
+* **Sécurité:** Inscription: Ne pas autoriser les mots de passe trop simple ([#7932](https://github.com/betagouv/ma-cantine/issues/7932)) ([51f21d3](https://github.com/betagouv/ma-cantine/commit/51f21d3f0dce57b006288e5fb3afe6d4ee6271b6))
+
+
+### Améliorations
+
+* **Sécurité:** Connexion via lien magique: empêcher de deviner les emails déjà présent ([#7933](https://github.com/betagouv/ma-cantine/issues/7933)) ([02d5081](https://github.com/betagouv/ma-cantine/commit/02d5081473431a6571307e24e65002e465b651a9))
+
+
+### Corrections (bugs, typos...)
+
+* **1TD1Site:** ne pas planter quand un satellite n'a pas de nombre_repas_an et qu'une valeur appro vaut 0 ([#7939](https://github.com/betagouv/ma-cantine/issues/7939)) ([2243ef3](https://github.com/betagouv/ma-cantine/commit/2243ef3a8e6c17fd6f67eebeba67e5145b6f3eac))
+* **Imports:** corrige les fautes de frappe des pages d'import et des messages de validation ([#7940](https://github.com/betagouv/ma-cantine/issues/7940)) ([f500d0c](https://github.com/betagouv/ma-cantine/commit/f500d0c89e98aa07406c8412cf7897e09b550f60))
+* **Sécurité:** Achats: limite la taille des factures à 10 Mo (vérifié côté API) ([#7936](https://github.com/betagouv/ma-cantine/issues/7936)) ([bf2c3ba](https://github.com/betagouv/ma-cantine/commit/bf2c3ba6e3e6ea8e74126f73835450230dc67422))
+* **Sécurité:** Achats: n'accepte que les factures PDF, JPEG ou PNG (vérifié côté API) ([#7935](https://github.com/betagouv/ma-cantine/issues/7935)) ([03c4014](https://github.com/betagouv/ma-cantine/commit/03c40141fc6e419f3feeb9d4856e0a8417c9cd4e))
+* **Sécurité:** Admin: nettoyer le HTML des champs riches (CKEditor) à l'enregistrement (éviter une attaque stored-XSS) ([#7930](https://github.com/betagouv/ma-cantine/issues/7930)) ([a32a29e](https://github.com/betagouv/ma-cantine/commit/a32a29eee8a6cdb9d5d2220a7ff432a416bea8ce))
+
+
+### Technique
+
+* **Fichiers:** fusionne CSV_IMPORT_MAX_SIZE et INVOICE_MAX_SIZE en UPLOAD_MAX_SIZE ([#7938](https://github.com/betagouv/ma-cantine/issues/7938)) ([478a025](https://github.com/betagouv/ma-cantine/commit/478a025fda97e77112ad590f8eecd938d2d6266d))
+
 ## [2026.68.0](https://github.com/betagouv/ma-cantine/compare/v2026.67.0...v2026.68.0) (2026-12-11)
 
 
