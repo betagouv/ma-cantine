@@ -127,11 +127,13 @@ class Teledeclaration1Td1Site2026Test(TestCase):
     def test_satellite_without_nombre_repas_an(self):
         """
         Edge case (not possible after a teledeclaration with validations): no nombre_repas_an for a satellite
+        An appro value of 0 is set on purpose: 0 / 0 raises decimal.InvalidOperation (not a ZeroDivisionError)
         """
         satellite_3 = CanteenFactory(production_type=Canteen.ProductionType.ON_SITE_CENTRAL, groupe=self.groupe)
         self._teledeclare_groupe_diagnostic(
             extra_satellites_nombre_repas_an_list=[{"id": satellite_3.id, "nombre_repas_an": None}],
             valeur_totale=10000,
+            valeur_bio=0,
         )
 
         call_command("teledeclaration_generate_1td1site", year=2026, apply=True)

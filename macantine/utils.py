@@ -1,4 +1,5 @@
 import logging
+from decimal import InvalidOperation
 
 from axes.helpers import get_username_from_data
 
@@ -117,7 +118,7 @@ def set_satellite_diagnostic_appro_values_from_groupe_diagnostic(diagnostic, sat
             appro_fields_satellite[field] = (
                 None if value is None else round(to_decimal(value) / to_decimal(divisor), 2)
             )
-        except ZeroDivisionError:
+        except (ZeroDivisionError, InvalidOperation):  # x / 0 raises ZeroDivisionError, but 0 / 0 InvalidOperation
             appro_fields_satellite[field] = None
 
     return appro_fields_satellite
