@@ -10,7 +10,7 @@ const exampleFile = {
 }
 const filePreviews = {
   success: "importer_des_bilans_simples_exemple_fichier_accepte.jpg?v=1",
-  altSuccess: "Exemple de fichier accepté pour importer des bilans simples, qui contient le bon nom de colonnes et les bonnes valeurs",
+  altSuccess: "Exemple de fichier accepté pour importer des bilans simples, qui contient les bons noms de colonnes et les bonnes valeurs",
   error: "importer_des_bilans_simples_exemple_fichier_rejete.jpg?v=1",
   altError: "Exemple de fichier rejeté pour importer des bilans simples, qui contient des erreurs dans les colonnes ou les valeurs",
 }
@@ -34,6 +34,6 @@ const successMessage = (count) => count > 1
     <template #before-title>
       <ImportDeprecatedWarning :isDiagnostics="true" :redirectTo="{ name: 'GestionnaireImportBilansSimplesSIRET' }" />
     </template>
-    Notre outil d'import de masse vous permet d'ajouter les bilans simplifiés de vos cantines avec numéro SIRET d'un coup.
+    Notre outil d'import de masse vous permet d'ajouter les bilans simples de vos cantines avec numéro SIRET d'un coup.
   </LayoutImport>
 </template>

@@ -9,7 +9,7 @@ const exampleFile = {
 }
 const filePreviews = {
   success: "achats_siret_fichier_exemple_fichier_accepte.jpg?v=5",
-  altSuccess: "Exemple de fichier accepté pour importer des achats, qui contient le bon nom de colonnes et les bonnes valeurs",
+  altSuccess: "Exemple de fichier accepté pour importer des achats, qui contient les bons noms de colonnes et les bonnes valeurs",
   error: "achats_siret_fichier_exemple_fichier_rejete.jpg?v=5",
   altError: "Exemple de fichier rejeté pour importer des achats, qui contient des erreurs dans les colonnes ou les valeurs",
 }
@@ -32,7 +32,6 @@ const successMessage = (count) => count > 1
     Notre outil d’import de masse vous permet d’ajouter les achats de toutes vos cantines d’un coup.
     <strong>Si vous avez moins de 10 achats,</strong>
     il est plus rapide de les saisir directement
-    <router-link :to="{ name: 'PurchasesHome' }">sur la plateforme</router-link>
-    .
+    <router-link :to="{ name: 'PurchasesHome' }">sur la plateforme</router-link>.
   </LayoutImport>
 </template>

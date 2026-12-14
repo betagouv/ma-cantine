@@ -31,7 +31,7 @@ const isSelected = computed(() => {
     </span>
   </p>
   <p v-if="multiple" class="fr-text--sm">
-    Spécifiez plusieurs options en séparant avec
+    Spécifiez plusieurs options en les séparant par
     <AppCode :content="separator" />
   </p>
 </template>

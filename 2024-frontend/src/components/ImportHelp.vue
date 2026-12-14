@@ -10,7 +10,7 @@ import documentation from "@/data/documentation.json"
         <AppSeparator />
         <DsfrBadge class="ma-cantine--pos-top-left" type="none" label="Besoin d'aide ?" />
       </div>
-      <h2>Vous n’arrivez pas à importer votre fichier</h2>
+      <h2>Vous n’arrivez pas à importer votre fichier ?</h2>
       <p class="fr-pr-0 fr-pr-md-8w">
         Si vous avez des questions ou des problèmes pour importer votre fichier, vous pouvez
         <a
@@ -18,7 +18,7 @@ import documentation from "@/data/documentation.json"
           target="_blank"
         >
           consulter notre documentation
-        </a>
+        </a>.
       </p>
     </div>
   </section>

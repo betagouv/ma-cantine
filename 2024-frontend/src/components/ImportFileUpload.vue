@@ -37,7 +37,8 @@ const upload = (file) => {
 
 const successUpload = (params) => {
   const { seconds, count } = params
-  const message = `Fichier traité en ${Math.round(seconds)} secondes`
+  const roundedSeconds = Math.round(seconds)
+  const message = `Fichier traité en ${roundedSeconds} seconde${roundedSeconds > 1 ? "s" : ""}`
   store.notify({ message })
   emit("success", count)
 }
@@ -98,7 +99,7 @@ const initErrors = () => {
 initErrors()
 const showErrors = (count) => {
   hasErrors.status = true
-  hasErrors.badge = count > 1 ? `${count} Erreurs détectées` : "1 Erreur détectée"
+  hasErrors.badge = count > 1 ? `${count} erreurs détectées` : "1 erreur détectée"
   hasErrors.message =
     count > 1
       ? "Veuillez les corriger avant d’importer à nouveau le fichier."
@@ -140,7 +141,7 @@ const showErrors = (count) => {
             </p>
             <ul v-if="error.purchases" class="ma-cantine--unstyled-list fr-text-default--grey">
               <li v-for="(purchase, index) in error.purchases" :key="index">
-                {{ purchase.description }} | {{ purchase.date }} | {{ purchase.priceHt }}€
+                {{ purchase.description }} | {{ purchase.date }} | {{ purchase.priceHt }}&nbsp;€
               </li>
             </ul>
             <p v-if="error.rowList?.length" class="fr-text-default--grey fr-mb-0">

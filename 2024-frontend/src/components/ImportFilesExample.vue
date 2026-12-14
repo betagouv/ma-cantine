@@ -13,7 +13,7 @@ const fileErrorPath = `/static/documents/${props.filePreviews.error}`
       </div>
     </li>
     <li class="import-files-example__bloc fr-mt-2w">
-      <DsfrBadge class="import-files-example__badge" type="success" label="accepté" />
+      <DsfrBadge class="import-files-example__badge" type="success" label="Accepté" />
       <div class="import-files-example__image-container import-files-example__image-container--success">
         <img class="import-files-example__image" :src="fileSuccessPath"  :alt="filePreviews.altSuccess" />
       </div>

@@ -10,7 +10,7 @@ const exampleFile = {
 }
 const filePreviews = {
   success: "importer_des_cantines_modifier_exemple_fichier_accepte.jpg",
-  altSuccess: "Exemple de fichier accepté pour modifier des cantines, qui contient le bon nom de colonnes et les bonnes valeurs",
+  altSuccess: "Exemple de fichier accepté pour modifier des cantines, qui contient les bons noms de colonnes et les bonnes valeurs",
   error: "importer_des_cantines_modifier_exemple_fichier_rejete.jpg",
   altError: "Exemple de fichier rejeté pour modifier des cantines, qui contient des erreurs dans les colonnes ou les valeurs",
 }

@@ -11,7 +11,7 @@ const exampleFile = {
 }
 const filePreviews = {
   success: "importer_des_bilans_simples_id_exemple_fichier_accepte.jpg?v=1",
-  altSuccess: "Exemple de fichier accepté pour importer des bilans simples avec identification de la cantine via son ID, qui contient le bon nom de colonnes et les bonnes valeurs",
+  altSuccess: "Exemple de fichier accepté pour importer des bilans simples avec identification de la cantine via son ID, qui contient les bons noms de colonnes et les bonnes valeurs",
   error: "importer_des_bilans_simples_id_exemple_fichier_rejete.jpg?v=1",
   altError: "Exemple de fichier rejeté pour importer des bilans simples avec identification de la cantine via son ID, qui contient des erreurs dans les colonnes ou les valeurs",
 }
@@ -42,6 +42,6 @@ const successMessage = (count) => count > 1
     <template #before-title>
       <ImportDeprecatedWarning :isDiagnostics="true" :redirectTo="{ name: 'GestionnaireImportBilansSimples' }" />
     </template>
-    Notre outil d'import de masse vous permet d'ajouter les bilans simplifiés de toutes vos cantines d'un coup.
+    Notre outil d'import de masse vous permet d'ajouter les bilans simples de toutes vos cantines d'un coup.
   </LayoutImport>
 </template>
