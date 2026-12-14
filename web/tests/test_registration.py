@@ -82,14 +82,26 @@ class RegistrationTest(APITestCase):
             "is_dev": False,
         }
         form = RegisterUserForm(data=payload)
-        self.assertFormError(
-            form,
-            "password2",
-            [
-                "Ce mot de passe est trop simple, veuillez choisir un mot de passe plus complexe.",
-            ],
-            msg_prefix="short1",
-        )
+        errors = form.errors["password2"]
+        self.assertIn("Ce mot de passe est trop court. Il doit contenir au minimum 8 caractères.", errors)
+        self.assertIn("Ce mot de passe est trop courant.", errors)
+        self.assertTrue(any(error.startswith("Votre mot de passe est trop facile à deviner") for error in errors))
+
+    def test_cannot_register_with_guessable_password(self):
+        """Long enough for Django's validators, but refused by zxcvbn (with hints on how to improve it)"""
+        payload = {
+            "first_name": "Test",
+            "last_name": "User",
+            "password1": "password2026",
+            "password2": "password2026",
+            "cgu_approved": True,
+            "email": "jean.dupont@example.com",
+            "is_dev": False,
+        }
+        form = RegisterUserForm(data=payload)
+        errors = form.errors["password2"]
+        self.assertTrue(any(error.startswith("Votre mot de passe est trop facile à deviner") for error in errors))
+        self.assertTrue(any(error.startswith("Conseil") for error in errors))
 
     def test_cannot_register_without_accepting_cgu(self):
         payload = {

@@ -171,9 +171,23 @@ AUTH_PASSWORD_VALIDATORS = [
         "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
     },
     {
-        "NAME": "macantine.password.FriendlyPasswordValidator",
+        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
+    },
+    {
+        "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator",
+    },
+    {
+        "NAME": "django.contrib.auth.password_validation.NumericPasswordValidator",
+    },
+    {
+        # refuses guessable passwords, with hints (in French) on how to improve them
+        # https://github.com/Pierre-Sassoulas/django-zxcvbn-password-validator
+        "NAME": "django_zxcvbn_password_validator.ZxcvbnPasswordValidator",
     },
 ]
+# zxcvbn score to reach, from 0 to 4 (2 is the library default: ~10^8 guesses, "cannot be guessed by attackers online").
+# Enough together with the login attempts limit (django-axes); 3 would also resist an offline attack on a database leak.
+PASSWORD_MINIMAL_STRENGTH = 2
 
 
 # Internationalization
