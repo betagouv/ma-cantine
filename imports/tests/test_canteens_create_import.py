@@ -51,7 +51,7 @@ class CanteensImportApiErrorTest(APITestCase):
         self.assertEqual(errors[0]["field"], "Première ligne du fichier incorrecte")
         self.assertEqual(
             errors[0]["title"],
-            "Elle doit contenir les bon noms de colonnes ET dans le bon ordre. Veuillez écrire en minuscule, vérifiez les accents, supprimez les espaces avant ou après les noms, supprimez toutes colonnes qui ne sont pas dans le modèle ci-dessus.",
+            "Elle doit contenir les bons noms de colonnes ET dans le bon ordre. Veuillez écrire en minuscules, vérifier les accents, supprimer les espaces avant ou après les noms, supprimer toutes les colonnes qui ne sont pas dans le modèle ci-dessus.",
         )
 
     @authenticate
@@ -74,7 +74,7 @@ class CanteensImportApiErrorTest(APITestCase):
         self.assertEqual(body["count"], 0)
         self.assertEqual(len(errors), 12)
         for error in errors:
-            self.assertTrue(error["title"].startswith("Valeur incorrecte vous avez écrit"))
+            self.assertTrue(error["title"].startswith("Valeur incorrecte : vous avez écrit"))
 
     @authenticate
     def test_validata_extra_header_error(self):
@@ -97,7 +97,7 @@ class CanteensImportApiErrorTest(APITestCase):
         self.assertEqual(errors[0]["field"], "3 colonnes supplémentaires")
         self.assertEqual(
             errors[0]["title"],
-            "Supprimer les 3 colonnes en excès et toutes les données présentes dans ces dernières. Il se peut qu'un espace ou un symbole invisible soit présent dans votre fichier, en cas de doute faite un copier-coller des données dans un nouveau document.",
+            "Supprimer les 3 colonnes en excès et toutes les données présentes dans ces dernières. Il se peut qu'un espace ou un symbole invisible soit présent dans votre fichier. En cas de doute, faites un copier-coller des données dans un nouveau document.",
         )
 
     @authenticate
@@ -238,7 +238,7 @@ class CanteensImportApiErrorTest(APITestCase):
         self.assertEqual(Canteen.objects.count(), 0)
         self.assertEqual(
             errors[0]["message"],
-            "Champ 'Ministère de tutelle' : Le champ doit être vide car le modèle modèle économique n'est pas 'Public'.",
+            "Champ 'Ministère de tutelle' : Le champ doit être vide car le modèle économique n'est pas 'Public'.",
         )
         self.assertEqual(
             errors[1]["message"],

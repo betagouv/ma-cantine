@@ -54,7 +54,7 @@ class PurchasesImportApiErrorTest(APITestCase):
         self.assertEqual(body["count"], 0)
         self.assertEqual(len(errors), 12)
         for error in errors:
-            self.assertTrue(error["title"].startswith("Valeur incorrecte vous avez écrit"))
+            self.assertTrue(error["title"].startswith("Valeur incorrecte : vous avez écrit"))
 
         # wrong header
         file_path = "./imports/tests/files/achats/purchases_bad_wrong_header.csv"
@@ -69,7 +69,7 @@ class PurchasesImportApiErrorTest(APITestCase):
         self.assertEqual(body["count"], 0)
         self.assertEqual(len(errors), 5)
         for error in errors:
-            self.assertTrue(error["title"].startswith("Valeur incorrecte vous avez écrit"))
+            self.assertTrue(error["title"].startswith("Valeur incorrecte : vous avez écrit"))
 
         # partial header
         file_path = "./imports/tests/files/achats/purchases_bad_partial_header.csv"
@@ -89,7 +89,7 @@ class PurchasesImportApiErrorTest(APITestCase):
         )
         self.assertEqual(
             errors[0]["title"],
-            "Elle doit contenir les bon noms de colonnes ET dans le bon ordre. Veuillez écrire en minuscule, vérifiez les accents, supprimez les espaces avant ou après les noms, supprimez toutes colonnes qui ne sont pas dans le modèle ci-dessus.",
+            "Elle doit contenir les bons noms de colonnes ET dans le bon ordre. Veuillez écrire en minuscules, vérifier les accents, supprimer les espaces avant ou après les noms, supprimer toutes les colonnes qui ne sont pas dans le modèle ci-dessus.",
         )
 
     @authenticate
@@ -113,59 +113,59 @@ class PurchasesImportApiErrorTest(APITestCase):
         self.assertEqual(len(errors), 12)
         # siret
         self.assertEqual(errors[0]["field"], "colonne siret")
-        self.assertEqual(errors[0]["title"], "Valeur incorrecte vous avez écrit « s_iret » au lieu de « siret »")
+        self.assertEqual(errors[0]["title"], "Valeur incorrecte : vous avez écrit « s_iret » au lieu de « siret »")
         # description
         self.assertEqual(errors[1]["field"], "colonne description")
         self.assertEqual(
-            errors[1]["title"], "Valeur incorrecte vous avez écrit « description123 » au lieu de « description »"
+            errors[1]["title"], "Valeur incorrecte : vous avez écrit « description123 » au lieu de « description »"
         )
         # fournisseur
         self.assertEqual(errors[2]["field"], "colonne fournisseur")
         self.assertEqual(
             errors[2]["title"],
-            "Valeur incorrecte vous avez écrit « fournisseur de la cantine » au lieu de « fournisseur »",
+            "Valeur incorrecte : vous avez écrit « fournisseur de la cantine » au lieu de « fournisseur »",
         )
         # date
         self.assertEqual(errors[3]["field"], "colonne date")
-        self.assertEqual(errors[3]["title"], "Valeur incorrecte vous avez écrit « date! » au lieu de « date »")
+        self.assertEqual(errors[3]["title"], "Valeur incorrecte : vous avez écrit « date! » au lieu de « date »")
         # prix
         self.assertEqual(errors[4]["field"], "colonne prix_ht")
-        self.assertEqual(errors[4]["title"], "Valeur incorrecte vous avez écrit « prix ht » au lieu de « prix_ht »")
+        self.assertEqual(errors[4]["title"], "Valeur incorrecte : vous avez écrit « prix ht » au lieu de « prix_ht »")
         # famille de produit
         self.assertEqual(errors[5]["field"], "colonne famille_produits")
         self.assertEqual(
             errors[5]["title"],
-            "Valeur incorrecte vous avez écrit « famille de produits » au lieu de « famille_produits »",
+            "Valeur incorrecte : vous avez écrit « famille de produits » au lieu de « famille_produits »",
         )
         # categories egalim
         self.assertEqual(errors[6]["field"], "colonne categories_egalim")
         self.assertEqual(
             errors[6]["title"],
-            "Valeur incorrecte vous avez écrit « catégories egalim » au lieu de « categories_egalim »",
+            "Valeur incorrecte : vous avez écrit « catégories egalim » au lieu de « categories_egalim »",
         )
         # origine
         self.assertEqual(errors[7]["field"], "colonne origine")
-        self.assertEqual(errors[7]["title"], "Valeur incorrecte vous avez écrit « Origine » au lieu de « origine »")
+        self.assertEqual(errors[7]["title"], "Valeur incorrecte : vous avez écrit « Origine » au lieu de « origine »")
         # est_circuit_court
         self.assertEqual(errors[8]["field"], "colonne est_circuit_court")
         self.assertEqual(
             errors[8]["title"],
-            "Valeur incorrecte vous avez écrit « circuit_court » au lieu de « est_circuit_court »",
+            "Valeur incorrecte : vous avez écrit « circuit_court » au lieu de « est_circuit_court »",
         )
         # est_local
         self.assertEqual(errors[9]["field"], "colonne est_local")
-        self.assertEqual(errors[9]["title"], "Valeur incorrecte vous avez écrit « local » au lieu de « est_local »")
+        self.assertEqual(errors[9]["title"], "Valeur incorrecte : vous avez écrit « local » au lieu de « est_local »")
         # definition_local
         self.assertEqual(errors[10]["field"], "colonne definition_local")
         self.assertEqual(
             errors[10]["title"],
-            "Valeur incorrecte vous avez écrit « définition local » au lieu de « definition_local »",
+            "Valeur incorrecte : vous avez écrit « définition local » au lieu de « definition_local »",
         )
         # definition_local_km
         self.assertEqual(errors[11]["field"], "colonne definition_local_km")
         self.assertEqual(
             errors[11]["title"],
-            "Valeur incorrecte vous avez écrit « distance » au lieu de « definition_local_km »",
+            "Valeur incorrecte : vous avez écrit « distance » au lieu de « definition_local_km »",
         )
 
     @authenticate
@@ -193,7 +193,7 @@ class PurchasesImportApiErrorTest(APITestCase):
         )
         self.assertEqual(
             errors[0]["title"],
-            "Supprimer les 4 colonnes en excès et toutes les données présentes dans ces dernières. Il se peut qu'un espace ou un symbole invisible soit présent dans votre fichier, en cas de doute faite un copier-coller des données dans un nouveau document.",
+            "Supprimer les 4 colonnes en excès et toutes les données présentes dans ces dernières. Il se peut qu'un espace ou un symbole invisible soit présent dans votre fichier. En cas de doute, faites un copier-coller des données dans un nouveau document.",
         )
 
     @authenticate
@@ -386,7 +386,7 @@ class PurchasesImportApiErrorTest(APITestCase):
         )
         self.assertEqual(
             errors[0]["title"],
-            "Elle doit contenir les bon noms de colonnes ET dans le bon ordre. Veuillez écrire en minuscule, vérifiez les accents, supprimez les espaces avant ou après les noms, supprimez toutes colonnes qui ne sont pas dans le modèle ci-dessus.",
+            "Elle doit contenir les bons noms de colonnes ET dans le bon ordre. Veuillez écrire en minuscules, vérifier les accents, supprimer les espaces avant ou après les noms, supprimer toutes les colonnes qui ne sont pas dans le modèle ci-dessus.",
         )
 
 

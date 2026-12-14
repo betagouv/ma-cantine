@@ -97,7 +97,7 @@ class CanteensManagersImportApiErrorTest(APITestCase):
         self.assertEqual(body["count"], 0)
         self.assertGreater(len(errors), 0)
         for error in errors:
-            self.assertTrue(error["title"].startswith("Valeur incorrecte vous avez écrit"))
+            self.assertTrue(error["title"].startswith("Valeur incorrecte : vous avez écrit"))
 
     @authenticate
     def test_validata_extra_header_error(self):

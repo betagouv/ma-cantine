@@ -120,7 +120,7 @@ class CanteensManagersImportView(BaseImportView):
         except Exception:
             raise ValidationError(
                 {
-                    "email": f"Un adresse email des gestionnaires (pas notifiés) ({row_dict['gestionnaires_additionnels']}) n'est pas valide."
+                    "email": f"Une adresse e-mail des gestionnaires (pas notifiés) ({row_dict['gestionnaires_additionnels']}) n'est pas valide."
                 }
             )
         return (import_source, silently_added_manager_emails)

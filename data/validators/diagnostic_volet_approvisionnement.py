@@ -229,7 +229,7 @@ def validate_viandes_volailles_total(instance):
             utils_utils.add_validation_error(
                 errors,
                 "valeur_viandes_volailles",
-                f"La valeur totale (HT) viandes et volailles fraiches ou surgelées, EGalim, {instance.valeur_viandes_volailles_egalim}, est plus que la valeur totale (HT) viandes et volailles, {instance.valeur_viandes_volailles}",
+                f"La valeur totale (HT) viandes et volailles fraîches ou surgelées, EGalim, {instance.valeur_viandes_volailles_egalim}, est plus que la valeur totale (HT) viandes et volailles, {instance.valeur_viandes_volailles}",
             )
         if (
             instance.valeur_viandes_volailles_france is not None
@@ -238,7 +238,7 @@ def validate_viandes_volailles_total(instance):
             utils_utils.add_validation_error(
                 errors,
                 "valeur_viandes_volailles",
-                f"La valeur totale (HT) viandes et volailles fraiches ou surgelées, Origine France, {instance.valeur_viandes_volailles_france}, est plus que la valeur totale (HT) viandes et volailles, {instance.valeur_viandes_volailles}",
+                f"La valeur totale (HT) viandes et volailles fraîches ou surgelées, Origine France, {instance.valeur_viandes_volailles_france}, est plus que la valeur totale (HT) viandes et volailles, {instance.valeur_viandes_volailles}",
             )
     return errors
 

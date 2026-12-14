@@ -90,7 +90,7 @@ class CanteensCreateImportView(BaseImportView):
         except Exception:
             raise ValidationError(
                 {
-                    "email": f"Un adresse email des gestionnaires ({row_dict['gestionnaires_additionnels']}) n'est pas valide."
+                    "email": f"Une adresse e-mail des gestionnaires ({row_dict['gestionnaires_additionnels']}) n'est pas valide."
                 }
             )
         return manager_emails
