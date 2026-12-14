@@ -15,9 +15,37 @@ class PurchaseField(serializers.DecimalField):
         super().__init__(max_digits=20, decimal_places=2, required=False)
 
 
+# allowed extensions, with the signature ("magic bytes") the file content must start with
+INVOICE_ALLOWED_FORMATS = {
+    "pdf": b"%PDF-",
+    "png": b"\x89PNG\r\n\x1a\n",
+    "jpg": b"\xff\xd8\xff",
+    "jpeg": b"\xff\xd8\xff",
+}
+INVOICE_FORMAT_ERROR = "Format de fichier non accepté : merci d'envoyer un PDF ou une image (JPEG, PNG)."
+
+
+def validate_invoice_file(file):
+    """
+    Only accept PDF & images (JPEG, PNG): the frontend restricts it, but the API could be called directly.
+    The content is checked (not only the extension or the content type, both declared by the client):
+    otherwise any file (HTML, SVG with scripts...) could be stored & served from the bucket.
+    """
+    extension = file.name.rsplit(".", 1)[-1].lower() if "." in file.name else ""
+    if extension not in INVOICE_ALLOWED_FORMATS:
+        raise serializers.ValidationError(INVOICE_FORMAT_ERROR)
+    signature = INVOICE_ALLOWED_FORMATS[extension]
+    file.seek(0)
+    header = file.read(len(signature))
+    file.seek(0)
+    if header != signature:
+        raise serializers.ValidationError(INVOICE_FORMAT_ERROR)
+
+
 class InvoiceFileField(Base64FileField):
     def to_internal_value(self, data):
         file = super().to_internal_value(data)
+        validate_invoice_file(file)
         try:
             scan(file)
         except FileInfected:
