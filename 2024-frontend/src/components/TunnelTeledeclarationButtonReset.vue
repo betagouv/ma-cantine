@@ -1,12 +1,20 @@
 <script setup>
+import { ref } from "vue"
 import { useRoute } from "vue-router"
 import { useStoreTeledeclaration } from "@/stores/teledeclaration"
+import TunnelTeledeclarationModalReset from "@/components/TunnelTeledeclarationModalReset.vue"
 
 const route = useRoute()
 const storeTeledeclaration = useStoreTeledeclaration()
+
+/* Modal */
+const showModal = ref(false)
+
+/* Reset */
 const resetPage = () => {
   storeTeledeclaration.resetPageProgression(route.meta)
   storeTeledeclaration.resetPage(route.name)
+  showModal.value = false
 }
 </script>
 <template>
@@ -15,7 +23,12 @@ const resetPage = () => {
       tertiary
       icon="fr-icon-refresh-line"
       label="Réinitialiser mes réponses"
-      @click="resetPage"
+      @click="showModal = true"
     />
   </div>
+  <TunnelTeledeclarationModalReset
+    :opened="showModal"
+    @close="showModal = false"
+    @continue="resetPage"
+  />
 </template>
