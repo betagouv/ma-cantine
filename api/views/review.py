@@ -1,10 +1,10 @@
 import logging
 
 from django.db import IntegrityError
-from rest_framework import permissions
 from rest_framework.generics import CreateAPIView
 
 from api.exceptions import DuplicateException
+from api.permissions import IsAuthenticated
 from api.serializers import ReviewSerializer
 from data.models import Canteen, Diagnostic, Review
 
@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 
 
 class ReviewView(CreateAPIView):
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [IsAuthenticated]
     model = Review
     serializer_class = ReviewSerializer
 

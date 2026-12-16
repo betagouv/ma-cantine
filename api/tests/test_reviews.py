@@ -2,7 +2,7 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from api.tests.utils import authenticate
+from api.tests.utils import authenticate, get_oauth2_token
 from data.factories import CanteenFactory, DiagnosticFactory, ReviewFactory
 from data.models import Review
 
@@ -21,6 +21,16 @@ class ReviewCreateApiTest(APITestCase):
         response = self.client.post(self.url, payload)
 
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_cannot_create_review_via_oauth2(self):
+        _, token = get_oauth2_token("canteen:write")
+
+        self.client.credentials(Authorization=f"Bearer {token.token}")
+        payload = {"page": "CanteensHome", "rating": 3}
+        response = self.client.post(self.url, payload)
+
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(Review.objects.count(), 0)
 
     @authenticate
     def test_create_review(self):
