@@ -123,9 +123,6 @@ export default {
             message: `Votre message a bien été envoyé. Nous reviendrons vers vous dans les plus brefs délais.`,
           })
 
-          if (this.$matomo) {
-            this.$matomo.trackEvent("inquiry", "send", this.inquiryType)
-          }
           this.$refs.form.reset()
           window.scrollTo(0, 0)
         })
