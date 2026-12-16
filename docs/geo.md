@@ -25,7 +25,7 @@ Le "pivot" est le champ `city_insee_code`. De là en découle, grâce aux APIs, 
 ### Recherche Entreprises
 
 * Cantines avec SIRET : elle nous permet de récupérer le code Insee de l'établissement (pré-rempli par le frontend à la création, ou récupéré par le signal `post_save` s'il manque), ainsi que son état administratif (`siret_etat_administratif`, `siret_inconnu`)
-* Cantines avec SIREN (sans SIRET) : elle ne fournit que le nom de l'unité légale. Ses données géographiques sont celles du siège, pas de la cantine : elles ne sont pas utilisées. La commune est choisie par l'utilisateur (via le code postal, API Découpage Administratif)
+* Cantines avec SIREN (sans SIRET) : elle ne fournit que le nom de l'unité légale. Ses données géographiques sont celles du siège, pas de la cantine : elles ne sont pas utilisées. La commune est choisie par l'utilisateur (via le code postal, dans `communes.json`)
 
 Une partie de ces informations administratives est stockée dans le champ `recherche_entreprises_data` (voir la FAQ ci-dessous).
 
@@ -34,6 +34,8 @@ Plus d'infos dans [common/api/recherche_entreprises.py](../common/api/recherche_
 ### Découpage Administratif
 
 Elle nous permet de récupérer l'ensemble des communes (dont les arrondissements), epci, départements & régions.
+
+Le frontend (formulaire cantine) recherche les communes par code postal dans `communes.json` (hors arrondissements de Paris, Lyon & Marseille, voir la MAJ annuelle ci-dessous). Le frontend legacy utilise encore l'API Adresse (api-adresse.data.gouv.fr) pour l'autocomplétion des communes.
 
 Plus d'infos dans [common/api/decoupage_administratif.py](../common/api/decoupage_administratif.py).
 
