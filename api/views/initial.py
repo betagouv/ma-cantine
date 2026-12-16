@@ -3,10 +3,15 @@ import json
 from django.http import JsonResponse
 from djangorestframework_camel_case.render import CamelCaseJSONRenderer
 from rest_framework import status
+from rest_framework.authentication import SessionAuthentication
 from rest_framework.views import APIView
 
 
 class InitialDataView(APIView):
+    # web app only: with OAuth2Authentication, the token user would be passed to the sub-views below
+    # (via request._request) and seen as a web session, bypassing the OAuth2 scopes
+    authentication_classes = [SessionAuthentication]
+
     def get(self, request, *args, **kwargs):
         from api.views import (
             CanteenMinistriesView,
