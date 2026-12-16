@@ -16,12 +16,14 @@ import TunnelTeledeclarationField from "@/components/TunnelTeledeclarationField.
 /* Fields */
 const diagnosticFields = tunnelTeledeclarationService.getFieldsFromGroup("gaspillageDiagnostic")
 
+/* Data */
 const storeTeledeclaration = useStoreTeledeclaration()
 const { diagnostic } = storeToRefs(storeTeledeclaration)
 const route = useRoute()
 const storeCanteen = useStoreCanteen()
 const { canteenInformations } = storeToRefs(storeCanteen)
 
+/* Don alimentaire */
 const hasDonsConvention = computed(() => diagnostic.value.donsConvention === true)
 const updateDonsConvention = (value) => {
   if (value === true) return
