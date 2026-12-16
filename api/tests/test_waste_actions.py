@@ -2,7 +2,7 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from api.tests.utils import authenticate
+from api.tests.utils import authenticate, get_oauth2_token
 from data.factories import CanteenFactory, ResourceActionFactory, UserFactory, WasteActionFactory
 from data.models import WasteAction
 
@@ -112,3 +112,15 @@ class WasteActionsDetailApiTest(APITestCase):
         self.assertEqual(body["canteenActions"][0]["canteen"]["name"], self.canteen.name)
         self.assertEqual(body["canteenActions"][0]["resourceId"], self.waste_action.id)
         self.assertEqual(body["canteenActions"][0]["resource"]["id"], self.waste_action.id)
+
+    def test_cannot_get_waste_action_detail_canteen_actions_via_oauth2(self):
+        user, token = get_oauth2_token("canteen:write")
+        self.canteen.managers.add(user)
+
+        self.client.credentials(Authorization=f"Bearer {token.token}")
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        body = response.json()
+        self.assertEqual(body["id"], self.waste_action.id)
+        self.assertTrue("canteenActions" not in body)
