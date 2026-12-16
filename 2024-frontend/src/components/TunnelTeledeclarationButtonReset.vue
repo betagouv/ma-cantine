@@ -5,7 +5,7 @@ import { useStoreTeledeclaration } from "@/stores/teledeclaration"
 const route = useRoute()
 const storeTeledeclaration = useStoreTeledeclaration()
 const resetPage = () => {
-  storeTeledeclaration.resetVoletProgression(route.meta.volet)
+  storeTeledeclaration.resetPageProgression(route.meta)
   storeTeledeclaration.resetPage(route.name)
 }
 </script>
