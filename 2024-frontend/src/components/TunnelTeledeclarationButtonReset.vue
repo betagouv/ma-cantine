@@ -10,7 +10,7 @@ const resetPage = () => {
 }
 </script>
 <template>
-  <div class="ma-cantine--flex-end fr-my-4w">
+  <div class="fr-grid-row fr-grid-row--center fr-my-4w">
     <DsfrButton
       tertiary
       icon="fr-icon-refresh-line"
