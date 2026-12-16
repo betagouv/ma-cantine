@@ -240,11 +240,15 @@ const useStoreTeledeclaration = defineStore("teledeclaration", () => {
     clearError(field)
   }
 
-  /* Empty the fields of a volet */
-  function resetVolet(volet) {
-    const fields = tunnelTeledeclaration.getFieldsFromVolet(volet)
-    fields.forEach((field) => setValue(field, null))
+  /* Mark a volet as not visited */
+  function resetVoletProgression(volet) {
     diagnostic.value[voletTunnelProgressionFields[volet]] = null
+  }
+
+  /* Empty the fields of a page */
+  function resetPage(pageName) {
+    const fields = tunnelTeledeclaration.getFieldsFromPage(pageName)
+    fields.forEach((field) => setValue(field, null))
     forceRenderRefresh.value++
   }
 
@@ -365,7 +369,8 @@ const useStoreTeledeclaration = defineStore("teledeclaration", () => {
     getYear,
     setDiagnostic,
     setValue,
-    resetVolet,
+    resetVoletProgression,
+    resetPage,
     saveDiagnostic,
     saveMealCost,
     updateGroupCanteenMealCount,

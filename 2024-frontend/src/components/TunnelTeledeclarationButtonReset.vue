@@ -4,7 +4,10 @@ import { useStoreTeledeclaration } from "@/stores/teledeclaration"
 
 const route = useRoute()
 const storeTeledeclaration = useStoreTeledeclaration()
-const resetVolet = () => storeTeledeclaration.resetVolet(route.meta.volet)
+const resetPage = () => {
+  storeTeledeclaration.resetVoletProgression(route.meta.volet)
+  storeTeledeclaration.resetPage(route.name)
+}
 </script>
 <template>
   <div class="ma-cantine--flex-end fr-mt-2w">
@@ -13,7 +16,7 @@ const resetVolet = () => storeTeledeclaration.resetVolet(route.meta.volet)
       size="small"
       icon="fr-icon-refresh-line"
       label="Réinitialiser mes réponses"
-      @click="resetVolet"
+      @click="resetPage"
     />
   </div>
 </template>
