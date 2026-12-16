@@ -10,10 +10,9 @@ const resetPage = () => {
 }
 </script>
 <template>
-  <div class="ma-cantine--flex-end fr-mt-2w">
+  <div class="ma-cantine--flex-end fr-my-4w">
     <DsfrButton
-      secondary
-      size="small"
+      tertiary
       icon="fr-icon-refresh-line"
       label="Réinitialiser mes réponses"
       @click="resetPage"
