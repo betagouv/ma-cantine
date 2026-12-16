@@ -850,6 +850,15 @@ class CanteenPurchasesSummaryApiTest(APITestCase):
         self.assertEqual(body["results"][1]["year"], 2022)
         self.assertEqual(body["results"][1]["valeurTotale"], 450)
 
+    def test_cannot_get_canteen_purchases_summary_via_oauth2(self):
+        user, token = get_oauth2_token("canteen:write")
+        self.canteen.managers.add(user)
+
+        self.client.credentials(Authorization=f"Bearer {token.token}")
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
     def test_canteen_summary_keys_are_all_covered_by_the_serializer(self):
         """
         Regression test: every key that each year entry of Purchase.canteen_summary() can produce
@@ -889,6 +898,15 @@ class CanteenPurchasesSummaryForYearApiTest(APITestCase):
 
     @authenticate
     def test_cannot_get_canteen_purchases_summary_for_year_if_not_canteen_manager(self):
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_cannot_get_canteen_purchases_summary_for_year_via_oauth2(self):
+        user, token = get_oauth2_token("canteen:write")
+        self.canteen.managers.add(user)
+
+        self.client.credentials(Authorization=f"Bearer {token.token}")
         response = self.client.get(self.url)
 
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
