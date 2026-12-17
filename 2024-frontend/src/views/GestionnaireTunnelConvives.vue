@@ -2,7 +2,6 @@
 import documentation from "@/data/documentation.json"
 import tunnelTeledeclarationService from "@/services/tunnelTeledeclaration.js"
 import AppHelpCard from "@/components/AppHelpCard.vue"
-import TunnelTeledeclarationButtonReset from "@/components/TunnelTeledeclarationButtonReset.vue"
 import TunnelTeledeclarationVoletThematiqueBanner from "@/components/TunnelTeledeclarationVoletThematiqueBanner.vue"
 import TunnelTeledeclarationGroupTitle from "@/components/TunnelTeledeclarationGroupTitle.vue"
 import TunnelTeledeclarationField from "@/components/TunnelTeledeclarationField.vue"
@@ -39,7 +38,6 @@ const informationNutritionnelleDocumentation = `${documentation.informationsConv
           <li>Référence juridique : article L. 230-5-1 du Code rural et de la pêche maritime.</li>
         </ul>
       </AppHelpCard>
-      <TunnelTeledeclarationButtonReset />
     </div>
   </div>
   <div class="fr-mb-9w ma-cantine--fields-group">

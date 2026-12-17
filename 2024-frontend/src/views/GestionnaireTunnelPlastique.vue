@@ -5,7 +5,6 @@ import { useStoreTeledeclaration } from "@/stores/teledeclaration"
 import documentation from "@/data/documentation.json"
 import tunnelTeledeclarationService from "@/services/tunnelTeledeclaration.js"
 import AppHelpCard from "@/components/AppHelpCard.vue"
-import TunnelTeledeclarationButtonReset from "@/components/TunnelTeledeclarationButtonReset.vue"
 import TunnelTeledeclarationVoletThematiqueBanner from "@/components/TunnelTeledeclarationVoletThematiqueBanner.vue"
 import TunnelTeledeclarationGroupTitle from "@/components/TunnelTeledeclarationGroupTitle.vue"
 import TunnelTeledeclarationField from "@/components/TunnelTeledeclarationField.vue"
@@ -46,7 +45,6 @@ const updateVenteEmporter = (value) => {
       <AppHelpCard title="En savoir plus sur vos obligations">
         <a :href="documentation.interdictionPlastique" target="_blank">Consultez la documentation</a>
       </AppHelpCard>
-      <TunnelTeledeclarationButtonReset />
     </div>
   </div>
   <div class="fr-mb-9w ma-cantine--fields-group">

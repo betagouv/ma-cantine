@@ -120,6 +120,7 @@ const tunnelRoutes = {
             previous: "GestionnaireTunnelApproSaisie",
             next: "GestionnaireTunnelApproOrigine",
             volet: "approvisionnement",
+            hasResetButton: true,
           },
         },
         {
@@ -133,6 +134,7 @@ const tunnelRoutes = {
             previous: "GestionnaireTunnelApproEgalim",
             next: "GestionnaireTunnelApproLocalCircuitCourt",
             volet: "approvisionnement",
+            hasResetButton: true,
           },
         },
         {
@@ -146,6 +148,7 @@ const tunnelRoutes = {
             previous: "GestionnaireTunnelApproOrigine",
             next: "GestionnaireTunnelApproRecapitulatif",
             volet: "approvisionnement",
+            hasResetButton: true,
           },
         },
         {
@@ -184,6 +187,7 @@ const tunnelRoutes = {
           meta: {
             title: "Information des convives",
             volet: "information",
+            hasResetButton: true,
             next: "GestionnaireTunnelGaspillage",
           },
         },
@@ -194,6 +198,7 @@ const tunnelRoutes = {
           meta: {
             title: "Lutte contre le gaspillage alimentaire",
             volet: "gaspillage",
+            hasResetButton: true,
             next: "GestionnaireTunnelVegetarien",
           },
         },
@@ -204,6 +209,7 @@ const tunnelRoutes = {
           meta: {
             title: "Menus végétariens",
             volet: "diversification",
+            hasResetButton: true,
             next: "GestionnaireTunnelPlastique",
           },
         },
@@ -214,6 +220,7 @@ const tunnelRoutes = {
           meta: {
             title: "Substitution du plastique",
             volet: "plastique",
+            hasResetButton: true,
             isLast: true,
           },
         },

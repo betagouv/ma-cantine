@@ -240,11 +240,16 @@ const useStoreTeledeclaration = defineStore("teledeclaration", () => {
     clearError(field)
   }
 
-  /* Empty the fields of a volet */
-  function resetVolet(volet) {
-    const fields = tunnelTeledeclaration.getFieldsFromVolet(volet)
+  /* Mark a page as not visited : remove the page slug from the visited pages for the appro, empty the progression for the other volets */
+  function resetPageProgression({ slug, volet }) {
+    if (volet !== "approvisionnement") diagnostic.value[voletTunnelProgressionFields[volet]] = null
+    else diagnostic.value.tunnelAppro = tunnelApproVisitedPages.value.filter((page) => page !== slug).join(visitedPagesSeparator)
+  }
+
+  /* Empty the fields of a page */
+  function resetPageFields(pageName) {
+    const fields = tunnelTeledeclaration.getFieldsFromPage(pageName, { isSimple: isSimple.value })
     fields.forEach((field) => setValue(field, null))
-    diagnostic.value[voletTunnelProgressionFields[volet]] = null
     forceRenderRefresh.value++
   }
 
@@ -365,7 +370,8 @@ const useStoreTeledeclaration = defineStore("teledeclaration", () => {
     getYear,
     setDiagnostic,
     setValue,
-    resetVolet,
+    resetPageProgression,
+    resetPageFields,
     saveDiagnostic,
     saveMealCost,
     updateGroupCanteenMealCount,

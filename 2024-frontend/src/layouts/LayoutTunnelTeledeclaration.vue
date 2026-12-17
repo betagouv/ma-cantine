@@ -10,6 +10,7 @@ import TunnelTeledeclarationNavThematiques from "@/components/TunnelTeledeclarat
 import TunnelTeledeclarationNavSidebar from "@/components/TunnelTeledeclarationNavSidebar.vue"
 import TunnelTeledeclarationModalErrors from "@/components/TunnelTeledeclarationModalErrors.vue"
 import TunnelTeledeclarationModalQuit from "@/components/TunnelTeledeclarationModalQuit.vue"
+import TunnelTeledeclarationButtonReset from "@/components/TunnelTeledeclarationButtonReset.vue"
 
 const route = useRoute()
 const router = useRouter()
@@ -21,6 +22,7 @@ const isThematiques = computed(() => topNav.value === "thematiques")
 /* Content */
 const routeTitle = computed(() => route.meta.title)
 const hasStepper = computed(() => route.meta.volet === "approvisionnement")
+const hasResetButton = computed(() => route.meta.hasResetButton)
 const routerSteps = computed(() => hasStepper.value ? nav.value.approvisionnements : [] )
 const steps = computed(() => routerSteps.value.map((step) => step.title))
 const stepIndex = computed(() => routerSteps.value.findIndex((step) => step.to.name === currentRoute.value) + 1)
@@ -152,6 +154,7 @@ const goTo = (page) => {
         <div class="fr-mt-2w fr-pl-0 fr-pl-md-8w">
           <DsfrStepper v-if="hasStepper" :title="routeTitle" :steps="steps" :current-step="stepIndex" />
           <RouterView :key="forceRenderRefresh" />
+          <TunnelTeledeclarationButtonReset v-if="hasResetButton" />
         </div>
       </div>
     </div>
