@@ -9,6 +9,7 @@ class CampaignDatesSerializer(serializers.Serializer):
     correction_end_date = serializers.DateTimeField(allow_null=True)
     legifrance_url = serializers.URLField(allow_null=True)
     rapport_parlement_url = serializers.URLField(allow_null=True)
+    with_1td1site = serializers.BooleanField()
 
 
 class CampaignDatesFullSerializer(CampaignDatesSerializer):

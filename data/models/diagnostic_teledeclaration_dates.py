@@ -34,6 +34,9 @@ def get_campaign_dates_config(year):
 
 CAMPAIGN_DATES = {year: get_campaign_dates_config(year) for year in TELEDECLARATION_YEARS}
 
+# the years whose stats (Observatoire) use 1 TD per site (the diagnostics generated for the satellites of a groupe)
+YEARS_WITH_1TD1SITE = [year for year, config in CAMPAIGN_DATES.items() if config["with_1td1site"]]
+
 
 def get_current_campaign_year():
     """

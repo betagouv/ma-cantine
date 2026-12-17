@@ -5,5 +5,6 @@
   "rapport_parlement_url": "https://ma-cantine.agriculture.gouv.fr/static/documents/rapport-bilan-statistique-EGALIM_2024.pdf",
   "teledeclaration_end_date": "2024-06-11",
   "teledeclaration_pdf_version": "justificatif_2023",
-  "teledeclaration_start_date": "2024-01-08"
+  "teledeclaration_start_date": "2024-01-08",
+  "with_1td1site": false
 }
