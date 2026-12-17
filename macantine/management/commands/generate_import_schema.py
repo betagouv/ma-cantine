@@ -263,7 +263,9 @@ class Command(BaseCommand):
             field_definition["type"] = "integer"
             field_definition["example"] = "1234"
             if name == "nombre_repas_an":
-                field_definition["description"] = f"Minimum {DIAGNOSTIC_NOMBRE_REPAS_AN_MIN}."
+                field_definition["description"] = (
+                    f"Minimum {DIAGNOSTIC_NOMBRE_REPAS_AN_MIN} (0 possible pour une cantine rattachée à un groupe : couverts additionnels)."
+                )
         # e.g. valeur_totale: type "any" to accept both decimal separators ("." & ",")
         # (a Table Schema number only accepts one decimalChar). The value is then checked by the model (DecimalField)
         else:

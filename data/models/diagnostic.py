@@ -997,7 +997,7 @@ class Diagnostic(
         return (
             not self.year
             or not self.diagnostic_type
-            or (self.year and self.year >= 2026 and not self.canteen_yearly_meal_count)
+            or (self.year and self.year >= 2026 and self.canteen_yearly_meal_count is None)
             or not self.valeur_totale
         )
 

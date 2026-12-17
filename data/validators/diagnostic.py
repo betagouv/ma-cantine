@@ -116,6 +116,8 @@ def validate_canteen_fields(instance):
             - except for groupes: only filled via API or import, the satellites' sum is used instead
             (each satellite's value is required, see validate_satellites_nombre_repas_an_list)
         - [NEW in 2026] nombre_repas_an must be >= 3 (if filled)
+            - except for canteens in a groupe: their nombre_repas_an is the "couverts additionnels"
+            (on top of the ones declared by the groupe), 0 is allowed
     """
     errors = {}
     if validate_year(instance) or int(instance.year) < 2026:
@@ -129,10 +131,11 @@ def validate_canteen_fields(instance):
         if getattr(instance, field) is None:
             utils_utils.add_validation_error(errors, field, f"Ce champ est obligatoire pour l'année {instance.year}.")
 
-    # nombre_repas_an: min
+    # nombre_repas_an: min (except for canteens in a groupe)
     field_name = "nombre_repas_an"
     value = getattr(instance, field_name)
-    if value is not None and value < DIAGNOSTIC_NOMBRE_REPAS_AN_MIN:
+    is_canteen_in_groupe = bool(instance.canteen_id and instance.canteen.groupe_id)
+    if value is not None and value < DIAGNOSTIC_NOMBRE_REPAS_AN_MIN and not is_canteen_in_groupe:
         utils_utils.add_validation_error(
             errors, field_name, f"Le champ doit être au moins égal à {DIAGNOSTIC_NOMBRE_REPAS_AN_MIN}."
         )
