@@ -18,6 +18,9 @@ class TeledeclarationCampaignDatesListApiTest(APITestCase):
         body = response.json()
         self.assertEqual(len(body), 6)
         self.assertEqual(body[-1]["year"], 2026)
+        self.assertEqual(body[0]["year"], 2021)
+        self.assertFalse(body[0]["with1td1site"])
+        self.assertTrue(body[-1]["with1td1site"])
 
 
 class TeledeclarationCampaignDatesRetrieveApiTest(APITestCase):

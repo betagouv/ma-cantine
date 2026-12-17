@@ -5,6 +5,7 @@ from freezegun import freeze_time
 
 from data.models.diagnostic_teledeclaration_dates import (
     CAMPAIGN_DATE_FIELDS,
+    YEARS_WITH_1TD1SITE,
     get_campaign_dates_config,
     is_in_correction,
     is_in_teledeclaration,
@@ -68,6 +69,11 @@ class TestCampaignDates(TestCase):
             self.assertFalse(is_in_teledeclaration(2023))
             self.assertFalse(is_in_correction(2023))
             self.assertFalse(is_in_teledeclaration_or_correction(2023))
+
+
+class TestYearsWith1Td1Site(TestCase):
+    def test_years_with_1td1site_from_campaign_config(self):
+        self.assertEqual(YEARS_WITH_1TD1SITE, [2024, 2025, 2026])
 
 
 class TestIsInTeledeclarationYearOverride(TestCase):
@@ -152,6 +158,7 @@ class TestCampaignDatesConfig(TestCase):
             "legifrance_url",
             "rapport_parlement_url",
             "teledeclaration_pdf_version",
+            "with_1td1site",
         }
         for year in TELEDECLARATION_YEARS:
             with self.subTest(year=year):
@@ -159,6 +166,7 @@ class TestCampaignDatesConfig(TestCase):
                 self.assertEqual(set(config), expected_keys)
                 self.assertIsInstance(config["teledeclaration_start_date"], datetime)
                 self.assertIsInstance(config["teledeclaration_end_date"], datetime)
+                self.assertIsInstance(config["with_1td1site"], bool)
 
     def test_dates_are_converted_to_start_and_end_of_day(self):
         config = get_campaign_dates_config(2024)
