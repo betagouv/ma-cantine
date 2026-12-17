@@ -2,7 +2,7 @@ from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from api.tests.utils import authenticate
+from api.tests.utils import authenticate, get_oauth2_token
 from data.factories import (
     CanteenFactory,
     ResourceActionFactory,
@@ -84,6 +84,17 @@ class ResourceActionsCreateApiTest(APITestCase):
         self.assertEqual(ResourceAction.objects.first().canteen, self.canteen)
         self.assertTrue(ResourceAction.objects.first().is_done)
         self.assertIsNone(ResourceAction.objects.first().is_favorite)
+
+    def test_cannot_create_resource_action_via_oauth2(self):
+        user, token = get_oauth2_token("canteen:write")
+        self.canteen.managers.add(user)
+
+        self.client.credentials(Authorization=f"Bearer {token.token}")
+        payload = {"canteen_id": self.canteen.id, "is_done": True}
+        response = self.client.post(self.url, data=payload)
+
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(ResourceAction.objects.count(), 0)
 
 
 class ResourceActionsUpdateApiTest(APITestCase):

@@ -1,16 +1,16 @@
 from django.core.exceptions import ValidationError
-from rest_framework import permissions, status
+from rest_framework import status
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.generics import CreateAPIView, get_object_or_404
 from rest_framework.response import Response
 
-from api.permissions import IsCanteenManager
+from api.permissions import IsAuthenticated, IsCanteenManager
 from api.serializers import ResourceActionSerializer
 from data.models import Canteen, ResourceAction, WasteAction
 
 
 class ResourceActionView(CreateAPIView):
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [IsAuthenticated]
     model = ResourceAction
     queryset = ResourceAction.objects.all()
     serializer_class = ResourceActionSerializer

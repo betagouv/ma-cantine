@@ -3,6 +3,7 @@ from rest_framework.generics import ListAPIView, RetrieveAPIView
 from rest_framework.pagination import LimitOffsetPagination
 
 from api.filters.utils import UnaccentSearchFilter
+from api.permissions import IsAuthenticated
 from api.serializers import WasteActionSerializer, WasteActionWithActionsSerializer
 from data.models import WasteAction
 
@@ -41,6 +42,7 @@ class WasteActionView(RetrieveAPIView):
 
     def get_serializer(self, *args, **kwargs):
         kwargs.setdefault("context", self.get_serializer_context())
-        if self.request.user.is_authenticated:
+        # canteen_actions only for the web app (not via OAuth2)
+        if IsAuthenticated().has_permission(self.request, self):
             return WasteActionWithActionsSerializer(*args, **kwargs)
         return super().get_serializer(*args, **kwargs)
