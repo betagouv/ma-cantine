@@ -6,7 +6,7 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from api.tests.utils import authenticate
+from api.tests.utils import authenticate, get_oauth2_token
 from data.factories import CanteenFactory, CommunityEventFactory, VideoTutorialFactory
 from data.models import Canteen, PartnerType
 
@@ -108,3 +108,18 @@ class InitialDataApiTest(APITestCase):
         self.assertIsNotNone(body["canteenPreviews"])
         self.assertEqual(len(body["canteenPreviews"]), 1)
         self.assertEqual(body["canteenPreviews"][0]["name"], self.canteen.name)
+
+    def test_get_via_oauth2_returns_unauthenticated_data(self):
+        user, token = get_oauth2_token("canteen:write")
+        self.canteen.managers.set([user])
+
+        self.client.credentials(Authorization=f"Bearer {token.token}")
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        body = response.json()
+
+        # OAuth2 token ignored: same as unauthenticated
+        self.assertIsNone(body["loggedUser"])
+        self.assertIsNone(body["canteenPreviews"])
+        self.assertEqual(len(body["sectors"]), 26)
