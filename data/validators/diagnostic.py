@@ -150,6 +150,7 @@ def validate_satellites_nombre_repas_an_list(instance):
     - format: [{"id": <int>, "nombre_repas_an": <positive int or null>}, ...]
     - each canteen must have a value
     - each canteen's value must be >= 3
+    - the sum of the canteens' values is required (empty: no canteen, or no value) and must be >= 3
     - the groupe''s nombre_repas_an must be equal to the sum of the canteens' values
     NOTE: not checked in save() (drafts can be filled progressively), but in clean(): _is_clean() (/check & teledeclaration)
     """
@@ -189,9 +190,24 @@ def validate_satellites_nombre_repas_an_list(instance):
                 f"{DIAGNOSTIC_NOMBRE_REPAS_AN_MIN}.",
             )
 
-    # the groupe's nombre_repas_an must be equal to the sum
+    # the groupe's satellites_nombre_repas_an_sum is required (>= 3)
     # computed from the list (the stored field is only updated on save, e.g. admin form)
     satellites_nombre_repas_an_sum = instance.compute_satellites_nombre_repas_an_sum()
+    if satellites_nombre_repas_an_sum is None:
+        utils_utils.add_validation_error(
+            errors,
+            "nombre_repas_an",
+            "La somme des nombres de repas par an des cantines du groupe est obligatoire.",
+        )
+    elif satellites_nombre_repas_an_sum < DIAGNOSTIC_NOMBRE_REPAS_AN_MIN:
+        utils_utils.add_validation_error(
+            errors,
+            "nombre_repas_an",
+            "La somme des nombres de repas par an des cantines du groupe doit être au moins égale à "
+            f"{DIAGNOSTIC_NOMBRE_REPAS_AN_MIN}.",
+        )
+
+    # the groupe's nombre_repas_an must be equal to the sum
     if (
         instance.nombre_repas_an is not None
         and satellites_nombre_repas_an_sum is not None

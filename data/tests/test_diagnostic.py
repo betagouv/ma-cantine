@@ -1311,7 +1311,7 @@ class DiagnosticGroupeNombreRepasAnOptionalTest(TestCase):
         self.assertTrue(diagnostic.is_empty)
         self.assertFalse(diagnostic.is_filled)
         _, errors = diagnostic._is_clean()
-        self.assertNotIn("nombre_repas_an", errors)
+        self.assertIn("nombre_repas_an", errors)  # the satellites' sum must not be empty
         self.assertIn("satellites_nombre_repas_an_list", errors)  # each satellite's value is required
 
     def test_site_nombre_repas_an_is_still_required(self):
@@ -1626,6 +1626,28 @@ class DiagnosticSatellitesNombreRepasAnListValidatorTest(TestCase):
         errors = diagnostic_validators.validate_satellites_nombre_repas_an_list(diagnostic)
         self.assertEqual(list(errors.keys()), ["satellites_nombre_repas_an_list"])
         self.assertIn("la cantine « Site »", str(errors["satellites_nombre_repas_an_list"]))
+
+    def test_satellites_nombre_repas_an_sum_empty(self):
+        for case, errors in [
+            ("no satellite value", self._validate(self.canteen_groupe)),
+            ("no satellite", self._validate_value(self.canteen_groupe, [])),
+        ]:
+            with self.subTest(case=case):
+                self.assertIn("nombre_repas_an", errors)
+                self.assertIn("est obligatoire", str(errors["nombre_repas_an"]))
+
+    def test_satellites_nombre_repas_an_sum_below_min(self):
+        for case, errors in [
+            ("satellites values at zero", self._validate(self.canteen_groupe, value_1=0, value_2=0)),
+            ("one satellite value below min", self._validate(self.canteen_groupe, value_1=2)),
+        ]:
+            with self.subTest(case=case):
+                self.assertIn("nombre_repas_an", errors)
+                self.assertIn("au moins égale à 3", str(errors["nombre_repas_an"]))
+
+    def test_satellites_nombre_repas_an_sum_min_is_valid(self):
+        errors = self._validate_value(self.canteen_groupe, [{"id": self.canteen_satellite_1.id, "nombre_repas_an": 3}])
+        self.assertEqual(errors, {})
 
     def test_nombre_repas_an_different_from_sum(self):
         errors = self._validate(self.canteen_groupe, nombre_repas_an=5000, value_1=1000, value_2=2000)
