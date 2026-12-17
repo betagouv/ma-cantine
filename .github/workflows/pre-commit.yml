@@ -1,0 +1,48 @@
+name: "ma cantine: pre-commit"
+
+on:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pre-commit:
+    name: "pre-commit"
+    runs-on: ubuntu-latest
+    # Skip if PR is in draft
+    if: ${{ !github.event.pull_request.draft }}
+    timeout-minutes: 15  # default: 360 (6 hours)
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0  # needed to diff against the base branch
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.0
+        with:
+          version: "latest"
+          enable-cache: true
+          python-version: "3.12"
+
+      - name: Install pre-commit
+        run: |
+          uv sync --only-group dev
+
+      # only on the files changed by the PR
+      # skipped hooks:
+      # - eslint: already checked by frontend.yml (npm run lint)
+      # - python-safety-dependencies-check: needs the network, and already covered by Dependabot alerts
+      - name: Run pre-commit
+        env:
+          SKIP: eslint,python-safety-dependencies-check
+        run: |
+          uv run --no-sync pre-commit run --show-diff-on-failure --color=always \
+            --from-ref origin/${{ github.base_ref }} --to-ref HEAD

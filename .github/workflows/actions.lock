@@ -26,6 +26,9 @@ workflows:
         - 'actions/setup-node@v7.1.0'
     '.github/workflows/pr-auto-reviewers-and-assignee.yml':
         - 'kentaro-m/auto-assign-action@v2.0.2'
+    '.github/workflows/pre-commit.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'astral-sh/setup-uv@v10.4.0'
     '.github/workflows/release-please-pr-title-check.yml':
         - 'amannn/action-semantic-pull-request@v6.1.4'
     '.github/workflows/release-please.yml':
