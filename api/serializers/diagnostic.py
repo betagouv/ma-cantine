@@ -416,6 +416,10 @@ class DiagnosticRecapSerializer(ReadOnlySerializerMixin, serializers.Serializer)
     canteen_diagnostic_id = serializers.IntegerField(source="canteen_diagnostic.id", allow_null=True)
     canteen_diagnostic_appro_stats = DiagnosticApproStatsSerializer(source="canteen_diagnostic")
     canteen_diagnostic_thematiques_stats = serializers.SerializerMethodField()
+    # [NEW in 2026] raw value (canteen in a groupe: the "couverts additionnels")
+    canteen_diagnostic_nombre_repas_an = serializers.IntegerField(
+        source="canteen_diagnostic.nombre_repas_an", allow_null=True
+    )
     generated_from_groupe_diagnostic_id = serializers.IntegerField(
         source="generated_from_groupe_diagnostic.id", allow_null=True
     )
@@ -424,6 +428,10 @@ class DiagnosticRecapSerializer(ReadOnlySerializerMixin, serializers.Serializer)
     )
     generated_from_groupe_diagnostic_appro_stats = DiagnosticApproStatsSerializer(
         source="generated_from_groupe_diagnostic"
+    )
+    # [NEW in 2026] raw value (the canteen's share, declared by the groupe, see teledeclaration_generate_1td1site)
+    generated_from_groupe_diagnostic_nombre_repas_an = serializers.IntegerField(
+        source="generated_from_groupe_diagnostic.nombre_repas_an", allow_null=True
     )
     notes = serializers.DictField()
 
