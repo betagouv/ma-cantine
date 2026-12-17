@@ -175,7 +175,8 @@ class CanteenGroupeSatelliteUnlinkApiTest(APITestCase):
         )
         response = self.client.post(url)
 
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertEqual(response.content, b"")  # the groupe (not managed by the user) is not returned
         self.canteen_satellite_11.refresh_from_db()
         self.assertIsNone(self.canteen_satellite_11.groupe_id)
 
@@ -273,7 +274,7 @@ class CanteenGroupeSatelliteUnlinkApiTest(APITestCase):
             )
             response = self.client.post(url)
 
-            self.assertEqual(response.status_code, status.HTTP_200_OK)
+            self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
             self.canteen_satellite_11.refresh_from_db()
             self.assertIsNone(self.canteen_satellite_11.groupe)
 
@@ -289,9 +290,8 @@ class CanteenGroupeSatelliteUnlinkApiTest(APITestCase):
         )
         response = self.client.post(url)
 
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        body = response.json()
-        self.assertEqual(body["id"], self.canteen_groupe_1.id)
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertEqual(response.content, b"")
         self.canteen_satellite_11.refresh_from_db()
         self.assertIsNone(self.canteen_satellite_11.groupe_id)
 
@@ -310,7 +310,7 @@ class CanteenGroupeSatelliteUnlinkApiTest(APITestCase):
             kwargs={"canteen_pk": self.canteen_groupe_1.id, "satellite_pk": self.canteen_satellite_11.id},
         )
         response = self.client.post(url)
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
         diagnostic.refresh_from_db()
         self.assertNotIn(
             self.canteen_satellite_11.id, [item["id"] for item in diagnostic.satellites_nombre_repas_an_list]
@@ -340,7 +340,7 @@ class CanteenGroupeSatelliteUnlinkApiTest(APITestCase):
         )
         response = self.client.post(url)
 
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
         diagnostic.refresh_from_db()
         self.assertEqual(
             diagnostic.satellites_nombre_repas_an_list,
@@ -360,8 +360,7 @@ class CanteenGroupeSatelliteUnlinkApiTest(APITestCase):
         )
         response = self.client.post(url)
 
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        body = response.json()
-        self.assertEqual(body["id"], self.canteen_groupe_1.id)
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertEqual(response.content, b"")
         self.canteen_satellite_11.refresh_from_db()
         self.assertIsNone(self.canteen_satellite_11.groupe_id)
