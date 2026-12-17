@@ -17,7 +17,7 @@ defineProps(["text", "mention", "value", "errorMessage", "tooltip"])
         <div class="ma-cantine--flex-grow">
           <TunnelTeledeclarationLockedInput :value="value" :label="text" :error-message="errorMessage" />
         </div>
-        <AppTooltipHover v-if="tooltip" :content="tooltip" class="fr-ml-1w fr-mt-3v ma-cantine--flex-shrink-0" />
+        <AppTooltipHover v-if="tooltip" :content="tooltip" class="fr-ml-1w fr-mt-1v ma-cantine--flex-shrink-0" />
       </div>
     </div>
   </DsfrCallout>

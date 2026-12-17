@@ -10,6 +10,7 @@ defineProps(["value", "label", "errorMessage"])
       :label-visible="false"
       :error-message="errorMessage"
       wrapper-class="fr-mb-0"
+      class="fr-mt-0"
       readonly
     />
     <VIcon name="ri-lock-fill" color="var(--text-title-blue-france)" class="tunnel-teledeclaration-locked-input__icon" />
