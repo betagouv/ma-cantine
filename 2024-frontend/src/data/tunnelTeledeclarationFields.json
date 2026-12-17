@@ -507,6 +507,7 @@
     ]
   },
   "plastiqueContenantEmporterRemplace": {
+    "forceRequired": true,
     "type": "radio",
     "inline": true,
     "options": [
