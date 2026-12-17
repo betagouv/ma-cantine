@@ -1,128 +1,25 @@
 <script setup>
 import documentation from "@/data/documentation.json"
+import tunnelTeledeclarationService from "@/services/tunnelTeledeclaration.js"
 import TunnelTeledeclarationField from "@/components/TunnelTeledeclarationField.vue"
 import TunnelTeledeclarationGroupTitle from "@/components/TunnelTeledeclarationGroupTitle.vue"
 
-const totalAchatsFields = [
-  "valeurViandesVolailles",
-  "valeurProduitsDeLaMer",
-  "valeurCharcuterie",
-  "valeurFruitsEtLegumes",
-  "valeurProduitsLaitiers",
-  "valeurBoulangerie",
-  "valeurAutres",
-  "valeurBoissons",
-]
-const bioFields = [
-  ["valeurViandesVolaillesBio", "valeurViandesVolaillesBioDontCommerceEquitable"],
-  ["valeurProduitsDeLaMerBio", "valeurProduitsDeLaMerBioDontCommerceEquitable"],
-  ["valeurCharcuterieBio", "valeurCharcuterieBioDontCommerceEquitable"],
-  ["valeurFruitsEtLegumesBio", "valeurFruitsEtLegumesBioDontCommerceEquitable"],
-  ["valeurProduitsLaitiersBio", "valeurProduitsLaitiersBioDontCommerceEquitable"],
-  ["valeurBoulangerieBio", "valeurBoulangerieBioDontCommerceEquitable"],
-  ["valeurAutresBio", "valeurAutresBioDontCommerceEquitable"],
-  ["valeurBoissonsBio", "valeurBoissonsBioDontCommerceEquitable"],
-]
-const labelRougeFields = [
-  "valeurViandesVolaillesLabelRouge",
-  "valeurProduitsDeLaMerLabelRouge",
-  "valeurCharcuterieLabelRouge",
-  "valeurFruitsEtLegumesLabelRouge",
-  "valeurProduitsLaitiersLabelRouge",
-  "valeurBoulangerieLabelRouge",
-  "valeurAutresLabelRouge",
-]
-const aocaopFields = [
-  "valeurViandesVolaillesAocaop",
-  "valeurProduitsDeLaMerAocaop",
-  "valeurCharcuterieAocaop",
-  "valeurFruitsEtLegumesAocaop",
-  "valeurProduitsLaitiersAocaop",
-  "valeurBoulangerieAocaop",
-  "valeurAutresAocaop",
-  "valeurBoissonsAocaop",
-]
-const igpFields = [
-  "valeurViandesVolaillesIgp",
-  "valeurProduitsDeLaMerIgp",
-  "valeurCharcuterieIgp",
-  "valeurFruitsEtLegumesIgp",
-  "valeurProduitsLaitiersIgp",
-  "valeurBoulangerieIgp",
-  "valeurAutresIgp",
-  "valeurBoissonsIgp",
-]
-const stgFields = [
-  "valeurViandesVolaillesStg",
-  "valeurProduitsDeLaMerStg",
-  "valeurCharcuterieStg",
-  "valeurFruitsEtLegumesStg",
-  "valeurProduitsLaitiersStg",
-  "valeurBoulangerieStg",
-  "valeurAutresStg",
-  "valeurBoissonsStg",
-]
-const hveFields = [
-  "valeurViandesVolaillesHve",
-  "valeurProduitsDeLaMerHve",
-  "valeurCharcuterieHve",
-  "valeurFruitsEtLegumesHve",
-  "valeurProduitsLaitiersHve",
-  "valeurBoulangerieHve",
-  "valeurAutresHve",
-  "valeurBoissonsHve",
-]
-const pecheDurableFields = ["valeurProduitsDeLaMerPecheDurable"]
-const rupFields = [
-  "valeurViandesVolaillesRup",
-  "valeurProduitsDeLaMerRup",
-  "valeurCharcuterieRup",
-  "valeurFruitsEtLegumesRup",
-  "valeurProduitsLaitiersRup",
-  "valeurBoulangerieRup",
-  "valeurAutresRup",
-  "valeurBoissonsRup",
-]
-const commerceEquitableFields = [
-  "valeurViandesVolaillesCommerceEquitable",
-  "valeurProduitsDeLaMerCommerceEquitable",
-  "valeurCharcuterieCommerceEquitable",
-  "valeurFruitsEtLegumesCommerceEquitable",
-  "valeurProduitsLaitiersCommerceEquitable",
-  "valeurBoulangerieCommerceEquitable",
-  "valeurAutresCommerceEquitable",
-  "valeurBoissonsCommerceEquitable",
-]
-const fermierFields = [
-  "valeurViandesVolaillesFermier",
-  "valeurProduitsDeLaMerFermier",
-  "valeurCharcuterieFermier",
-  "valeurFruitsEtLegumesFermier",
-  "valeurProduitsLaitiersFermier",
-  "valeurBoulangerieFermier",
-  "valeurAutresFermier",
-  "valeurBoissonsFermier",
-]
-const externalitesFields = [
-  "valeurViandesVolaillesExternalites",
-  "valeurProduitsDeLaMerExternalites",
-  "valeurCharcuterieExternalites",
-  "valeurFruitsEtLegumesExternalites",
-  "valeurProduitsLaitiersExternalites",
-  "valeurBoulangerieExternalites",
-  "valeurAutresExternalites",
-  "valeurBoissonsExternalites",
-]
-const performanceFields = [
-  "valeurViandesVolaillesPerformance",
-  "valeurProduitsDeLaMerPerformance",
-  "valeurCharcuteriePerformance",
-  "valeurFruitsEtLegumesPerformance",
-  "valeurProduitsLaitiersPerformance",
-  "valeurBoulangeriePerformance",
-  "valeurAutresPerformance",
-  "valeurBoissonsPerformance",
-]
+/* Fields */
+const commerceEquitableSuffix = "DontCommerceEquitable"
+const totalAchatsFields = tunnelTeledeclarationService.getFieldsFromGroup("egalimCompleteTotalFamilles")
+const bioFields = tunnelTeledeclarationService.getFieldsFromGroup("egalimCompleteBio")
+const bioMainFields = bioFields.filter((field) => !field.endsWith(commerceEquitableSuffix))
+const labelRougeFields = tunnelTeledeclarationService.getFieldsFromGroup("egalimCompleteLabelRouge")
+const aocaopFields = tunnelTeledeclarationService.getFieldsFromGroup("egalimCompleteAocaop")
+const igpFields = tunnelTeledeclarationService.getFieldsFromGroup("egalimCompleteIgp")
+const stgFields = tunnelTeledeclarationService.getFieldsFromGroup("egalimCompleteStg")
+const hveFields = tunnelTeledeclarationService.getFieldsFromGroup("egalimCompleteHve")
+const pecheDurableFields = tunnelTeledeclarationService.getFieldsFromGroup("egalimCompletePecheDurable")
+const rupFields = tunnelTeledeclarationService.getFieldsFromGroup("egalimCompleteRup")
+const commerceEquitableFields = tunnelTeledeclarationService.getFieldsFromGroup("egalimCompleteCommerceEquitable")
+const fermierFields = tunnelTeledeclarationService.getFieldsFromGroup("egalimCompleteFermier")
+const externalitesFields = tunnelTeledeclarationService.getFieldsFromGroup("egalimCompleteExternalites")
+const performanceFields = tunnelTeledeclarationService.getFieldsFromGroup("egalimCompletePerformance")
 
 /* Logos */
 const logosFolder = "/static/images/quality-labels"
@@ -151,8 +48,9 @@ const rupImage = `${logosFolder}/rup.png`
       :documentation="documentation.commerceEquitable"
     />
     <div class="fr-grid-row fr-grid-row--gutters">
-      <div v-for="group in bioFields" :key="group[0]" class="fr-col-12 fr-col-md-6">
-        <TunnelTeledeclarationField v-for="field in group" :key="field" :name="field" />
+      <div v-for="field in bioMainFields" :key="field" class="fr-col-12 fr-col-md-6">
+        <TunnelTeledeclarationField :name="field" />
+        <TunnelTeledeclarationField :name="`${field}${commerceEquitableSuffix}`" />
       </div>
     </div>
   </div>
