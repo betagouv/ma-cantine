@@ -1,6 +1,7 @@
 import configBackend from "../../../teledeclaration/2026/champs.json"
 import tunnelFields from "@/data/tunnelTeledeclarationFields.json"
 import tunnelStructure from "@/data/tunnelTeledeclarationStructure.json"
+import arraysService from "@/services/arrays.js"
 import { toCamelCase } from "@/utils.js"
 
 /* Fields */
@@ -52,58 +53,51 @@ const generateAdditionalsFields = () => {
 }
 
 /* Data */
-const groups = tunnelStructure.groups
+const { volets, pages, groups } = tunnelStructure
 // additionals last: diagnostic_type is also in champs.json, but is fully customised in the fields file
 const fields = { ...generateBackendFields(), ...generateAdditionalsFields() }
-
-/* Pages */
-const pagesFieldsGroups = {
-  GestionnaireTunnelApproInformations: ["informationsCantine", "informationsGroupe"],
-  GestionnaireTunnelApproCouverts: ["couverts"],
-  GestionnaireTunnelApproCouvertsGroupe: ["couvertsGroupe"],
-  GestionnaireTunnelApproSaisie: ["saisie"],
-  GestionnaireTunnelApproEgalim: ["egalimSimple", "egalimComplete"],
-  GestionnaireTunnelApproOrigine: ["origine"],
-  GestionnaireTunnelApproLocalCircuitCourt: ["localCircuitCourt"],
-  GestionnaireTunnelGaspillage: ["gaspillage"],
-  GestionnaireTunnelConvives: ["information"],
-  GestionnaireTunnelVegetarien: ["diversification"],
-  GestionnaireTunnelPlastique: ["plastique"],
-}
 
 /* Actions */
 const getField = (fieldName) => fields[fieldName]
 const getFieldsWithAutofill = () => Object.keys(fields).filter((field) => fields[field].autofill)
 const getFieldsLocal = () => getFieldsListFromGroup("localCircuitCourt").filter((field) => field.startsWith("valeur") && field.endsWith("Local"))
+const getFieldsFromGroup = (groupName) => groups[groupName] || []
+const getPagesFromVolet = (voletName) => volets[voletName] || []
+
+const getGroupsFromPage = (pageName, pageFilters) => {
+  const page = pages[pageName] || []
+  if (Array.isArray(page)) return page
+  if (!pageFilters) return arraysService.removeDuplicate(Object.values(page))
+  if (page.site) return pageFilters.isGroupe ? page.groupe : page.site
+  return pageFilters.isSimple ? page.simple : page.complete
+}
+
+const getFieldsFromPage = (pageName, pageFilters) => {
+  const pageGroups = getGroupsFromPage(pageName, pageFilters)
+  const groupsFields = pageGroups.map(getFieldsFromGroup)
+  return arraysService.removeDuplicate(groupsFields)
+}
+
+const getFieldsFromVolet = (voletName) => {
+  const voletPages = getPagesFromVolet(voletName)
+  const pagesFields = voletPages.map((pageName) => getFieldsFromPage(pageName))
+  return arraysService.removeDuplicate(pagesFields)
+}
 
 const getFieldError = (fieldName, errors) => {
   const hasError = errors.find(error => error.field === fieldName)
   return hasError ? hasError.message : null
 }
 
+// TODO: replace by getFieldsFromPage
 const getFieldsListFromPage = (pageName, canteenIsGroupe, diagnosticIsSimple) => {
-  let fieldsGroups = pagesFieldsGroups[pageName] || []
-  if (canteenIsGroupe) fieldsGroups = fieldsGroups.filter((group) => group !== "informationsCantine")
-  if (!canteenIsGroupe) fieldsGroups = fieldsGroups.filter((group) => group !== "informationsGroupe")
-  if (diagnosticIsSimple) fieldsGroups = fieldsGroups.filter((group) => group !== "egalimComplete")
-  if (!diagnosticIsSimple) fieldsGroups = fieldsGroups.filter((group) => group !== "egalimSimple")
-  return groups[fieldsGroups[0]] || []
+  return getFieldsFromPage(pageName, { isGroupe: canteenIsGroupe, isSimple: diagnosticIsSimple })
 }
 
+// TODO: replace by getFieldsFromGroup / getFieldsFromVolet
 const getFieldsListFromGroup = (groupName) => {
-  if (groupName !== "approvisionnement") return groups[groupName]
-
-  return [
-    ...groups.informationsCantine,
-    ...groups.informationsGroupe,
-    ...groups.couverts,
-    ...groups.couvertsGroupe,
-    ...groups.saisie,
-    ...groups.egalimSimple,
-    ...groups.egalimComplete,
-    ...groups.origine,
-    ...groups.localCircuitCourt
-  ]
+  if (volets[groupName]) return getFieldsFromVolet(groupName)
+  return getFieldsFromGroup(groupName)
 }
 
 const getGroupeCanteenMealCountError = (canteen, errors) => {
@@ -112,12 +106,18 @@ const getGroupeCanteenMealCountError = (canteen, errors) => {
   return messages.find((message) => message.includes(`« ${canteen.name ?? canteen.id} »`)) || null
 }
 
+// TODO: remove when the récapitulatif accordions are built from pages
 const getPageFromFieldsGroup = (groupName) => {
-  return Object.keys(pagesFieldsGroups).find((pageName) => pagesFieldsGroups[pageName].includes(groupName))
+  return Object.keys(pages).find((pageName) => getGroupsFromPage(pageName).includes(groupName))
 }
 
 export default {
   getField,
+  getFieldsFromGroup,
+  getGroupsFromPage,
+  getFieldsFromPage,
+  getPagesFromVolet,
+  getFieldsFromVolet,
   getFieldError,
   getFieldsListFromPage,
   getFieldsListFromGroup,
