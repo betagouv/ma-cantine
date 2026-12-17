@@ -47,6 +47,7 @@
       "verbose_name": "Type de bilan (simplifié, détaillé). À partir de 2026, détaillé obligatoire pour une cantine rattachée à un groupe"
     },
     "nombre_repas_an": {
+      "description": "Nombre de couverts par an. À partir de 2026, pour une cantine rattachée à un groupe : couverts additionnels (en plus de ceux déclarés par le groupe), 0 possible",
       "diagnostic_type": {
         "COMPLETE": {
           "is_present": true,

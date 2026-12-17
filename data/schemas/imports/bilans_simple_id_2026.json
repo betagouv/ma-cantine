@@ -18,7 +18,7 @@
       "constraints": {
         "required": true
       },
-      "description": "Minimum 3.",
+      "description": "Minimum 3 (0 possible pour une cantine rattachée à un groupe : couverts additionnels).",
       "example": "1234",
       "name": "nombre_repas_an",
       "title": "Nombre de couverts par an",

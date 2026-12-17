@@ -1418,6 +1418,24 @@ class DiagnosticCanteenFieldsValidatorTest(TestCase):
                     self.assertEqual(list(errors.keys()), ["nombre_repas_an"])
                     self.assertIn("au moins égal à 3", str(errors["nombre_repas_an"]))
 
+    def test_nombre_repas_an_canteen_in_groupe(self):
+        """
+        Canteen in a groupe: nombre_repas_an is the "couverts additionnels", required but 0 is allowed
+        """
+        canteen_groupe = CanteenFactory(production_type=Canteen.ProductionType.GROUPE)
+        canteen_satellite = CanteenFactory(
+            production_type=Canteen.ProductionType.ON_SITE_CENTRAL, groupe=canteen_groupe
+        )
+        for value, is_valid in [(None, False), (0, True), (2, True), (1000, True)]:
+            with self.subTest(value=value):
+                diagnostic = Diagnostic(canteen=canteen_satellite, year=2026, nombre_repas_an=value)
+                errors = diagnostic_validators.validate_canteen_fields(diagnostic)
+                if is_valid:
+                    self.assertEqual(errors, {})
+                else:
+                    self.assertEqual(list(errors.keys()), ["nombre_repas_an"])
+                    self.assertIn("obligatoire", str(errors["nombre_repas_an"]))
+
     def test_is_clean_returns_the_errors(self):
         diagnostic = DiagnosticFactory(**{**VALID_DIAGNOSTIC_SIMPLE_2026, "nombre_repas_an": 2})
         is_clean, errors = diagnostic._is_clean()
@@ -1969,6 +1987,9 @@ class DiagnosticIsFilledQuerySetAndFieldTest(TestCase):
 
         self.diagnostic_2026_simple_not_filled.refresh_from_db()
         self.assertTrue(self.diagnostic_2026_simple_not_filled.is_empty)  # nombre_repas_an is missing
+
+        self.diagnostic_2026_simple_not_filled.nombre_repas_an = 0
+        self.assertFalse(self.diagnostic_2026_simple_not_filled.is_empty)  # 0 is a value (only None is empty)
 
     def test_filled_queryset(self):
         self.assertEqual(Diagnostic.objects.all().count(), 9)
