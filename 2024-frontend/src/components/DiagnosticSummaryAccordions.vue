@@ -16,6 +16,7 @@ const showCancelModal = ref(false)
 
 /* Sentence */
 const getSentence = (volet) => {
+  if (volet.isFilled && !volet.hasErrors && !volet.isAppro) return "Volet complété mais non télédéclaré."
   if (volet.isFilled && !volet.hasErrors) return "Volet non télédéclaré."
   if (volet.isFilled && volet.hasErrors && !volet.isAppro) return "Volet en attente de finalisation."
   if (volet.isFilled && volet.hasErrors) return "Volet en attente de correction."
@@ -33,7 +34,8 @@ const getBadge = (volet) => {
   if (isVoletTeledeclared(volet)) return { label: volet.isAppro ? "Télédéclaré" : "Volet télédéclaré", type: "success" }
   if (volet.hasErrors && volet.isAppro) return { label: "Erreurs", type: "error" }
   if (volet.hasErrors) return { label: "Volet non finalisé", type: "error" }
-  return { label: volet.isAppro ? "Non télédéclaré" : "Volet non télédéclaré", type: "neutral" }
+  if (volet.isFilled && !volet.isAppro) return { label: "Volet complété", type: "neutral" }
+  return { label: volet.isAppro ? "Non télédéclaré" : "Volet non renseigné", type: "neutral" }
 }
 </script>
 <template>
