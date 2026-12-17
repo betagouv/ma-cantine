@@ -317,6 +317,14 @@ const useStoreTeledeclaration = defineStore("teledeclaration", () => {
     diagnosticErrors.value = diagnosticErrors.value.filter((error) => error.field !== field)
   }
 
+  /* Remove the error message of one canteen of the groupe */
+  function clearErrorNombreRepasAnList(errorCell) {
+    const errorField = "satellitesNombreRepasAnList"
+    const allMessageErrors = tunnelTeledeclaration.getFieldError(errorField, diagnosticErrors.value) || []
+    const removedMessageErrors = allMessageErrors.filter((message) => message !== errorCell)
+    replaceErrors([{ field: errorField, message: removedMessageErrors }])
+  }
+
   /* Keep only the errors related to the fields displayed on the given page */
   function getErrorsPage(pageName, canteenIsGroupe) {
     const fieldsList = tunnelTeledeclaration.getFieldsFromPage(pageName, { isGroupe: canteenIsGroupe, isSimple: isSimple.value })
@@ -384,6 +392,7 @@ const useStoreTeledeclaration = defineStore("teledeclaration", () => {
     addErrorsFromCheck,
     clearErrors,
     clearError,
+    clearErrorNombreRepasAnList,
     getErrorsPage,
     isFieldError,
     getErrorMessage,
