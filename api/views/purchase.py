@@ -298,7 +298,7 @@ class PurchaseFactureView(APIView):
 
 
 class CanteenPurchasesSummaryView(APIView):
-    permission_classes = [IsCanteenManagerUrlParam]
+    permission_classes = [IsAuthenticated, IsCanteenManagerUrlParam]
 
     def _get_canteen(self):
         # IsCanteenManagerUrlParam will raise a 404 if the canteen doesn't exist
@@ -311,7 +311,7 @@ class CanteenPurchasesSummaryView(APIView):
 
 
 class CanteenPurchasesSummaryForYearView(APIView):
-    permission_classes = [IsCanteenManagerUrlParam]
+    permission_classes = [IsAuthenticated, IsCanteenManagerUrlParam]
 
     def _get_canteen(self):
         # IsCanteenManagerUrlParam will raise a 404 if the canteen doesn't exist
