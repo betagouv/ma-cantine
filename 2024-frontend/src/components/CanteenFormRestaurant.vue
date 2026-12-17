@@ -426,7 +426,6 @@ if (props.establishmentData) {
           rows="6"
           class="ma-cantine--textarea"
           :optional="true"
-          :optional-no-margin="true"
         />
       </fieldset>
       <fieldset v-if="showCheckboxNoSiret" class="fr-py-0 fr-my-3w fr-mb-md-3w">
