@@ -67,6 +67,7 @@ const tableRows = computed(() => {
 const updateMealCount = async (cell, value) => {
   const { id, error } = cell
   if (error) teledeclarationStore.clearErrorNombreRepasAnList(error)
+  teledeclarationStore.clearError("nombreRepasAn")
   const nombreRepasAn = value === "" ? null : Number(value)
   const response = await teledeclarationStore.updateGroupCanteenMealCount(id, nombreRepasAn)
   errors.value[id] = response?.status === "error" ? response.message : null
