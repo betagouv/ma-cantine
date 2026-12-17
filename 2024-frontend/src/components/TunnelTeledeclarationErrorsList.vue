@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import tunnelTeledeclarationService from '@/services/tunnelTeledeclaration.js'
+import cantines from '@/data/cantines.json'
 
 const props = defineProps(["errors"])
 const badge = computed(() => {
@@ -8,9 +9,20 @@ const badge = computed(() => {
   const sentence = count > 1 ? 'erreurs détectées' : 'erreur détectée'
   return `${count} ${sentence}`
 })
-const getFieldLabel = (fieldName) => {
+
+/* Labels */
+const getTeledeclarationFieldLabel = (fieldName) => {
   const field = tunnelTeledeclarationService.getField(fieldName)
-  return field?.labelRecap || fieldName
+  return field?.labelRecap || null
+}
+
+const getCanteenFieldLabel = (fieldName) => {
+  const label = cantines[`${fieldName}Name`] ?? cantines[fieldName]
+  return label || null
+}
+
+const getFieldLabel = (fieldName) => {
+  return getTeledeclarationFieldLabel(fieldName) || getCanteenFieldLabel(fieldName) || fieldName
 }
 </script>
 
