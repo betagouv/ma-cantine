@@ -90,7 +90,6 @@ const getFieldError = (fieldName, errors) => {
 }
 
 const getGroupeCanteenMealCountError = (canteen, errors) => {
-  if (canteen.nombreRepasAn != null) return null
   const messages = [].concat(getFieldError("satellitesNombreRepasAnList", errors) || [])
   return messages.find((message) => message.includes(`« ${canteen.name ?? canteen.id} »`)) || null
 }
