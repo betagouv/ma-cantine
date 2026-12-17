@@ -247,7 +247,7 @@ const useStoreTeledeclaration = defineStore("teledeclaration", () => {
   }
 
   /* Empty the fields of a page */
-  function resetPage(pageName) {
+  function resetPageFields(pageName) {
     const fields = tunnelTeledeclaration.getFieldsFromPage(pageName, { isSimple: isSimple.value })
     fields.forEach((field) => setValue(field, null))
     forceRenderRefresh.value++
@@ -371,7 +371,7 @@ const useStoreTeledeclaration = defineStore("teledeclaration", () => {
     setDiagnostic,
     setValue,
     resetPageProgression,
-    resetPage,
+    resetPageFields,
     saveDiagnostic,
     saveMealCost,
     updateGroupCanteenMealCount,

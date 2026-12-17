@@ -13,7 +13,7 @@ const showModal = ref(false)
 /* Reset */
 const resetPage = () => {
   storeTeledeclaration.resetPageProgression(route.meta)
-  storeTeledeclaration.resetPage(route.name)
+  storeTeledeclaration.resetPageFields(route.name)
   showModal.value = false
 }
 </script>
