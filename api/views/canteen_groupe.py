@@ -12,7 +12,7 @@ from api.permissions import (
     IsCanteenManagerUrlParam,
     IsSatelliteManagerUrlParam,
 )
-from api.serializers import SatelliteCanteenSerializer, FullCanteenSerializer
+from api.serializers import SatelliteCanteenSerializer
 from data.models import Canteen
 from data.models.diagnostic_teledeclaration_dates import (
     get_current_campaign_year,
@@ -45,7 +45,9 @@ class CanteenGroupeSatellitesListView(ListAPIView):
 
 
 @extend_schema_view(
-    post=extend_schema(summary="Enlever un restaurant satellite d'un groupe.", tags=["Cantines"]),
+    post=extend_schema(
+        summary="Enlever un restaurant satellite d'un groupe.", tags=["Cantines"], request=None, responses={204: None}
+    ),
 )
 class CanteenGroupeSatelliteUnlinkView(APIView):
     # the groupe manager, or the satellite manager (to unlink their own satellite)
@@ -54,7 +56,6 @@ class CanteenGroupeSatelliteUnlinkView(APIView):
         IsCanteenManagerUrlParam | IsSatelliteManagerUrlParam,
     ]
     required_scopes = ["canteen"]
-    serializer_class = FullCanteenSerializer
 
     def _get_canteen(self):
         # IsCanteenManagerUrlParam will raise a 404 if the canteen doesn't exist
@@ -87,4 +88,4 @@ class CanteenGroupeSatelliteUnlinkView(APIView):
                 ).strftime("%d/%m/%Y")
                 error = f"Vous ne pouvez pas quitter le groupe car sa télédéclaration a été validée et les données de votre cantine ont été prises en compte. Vous pouvez demander à votre groupe d'annuler sa télédéclaration, ou alors vous pourrez renouveler votre demande à la fin de la campagne à partir du {correction_end_date}"
             return JsonResponse({"error": error}, status=status.HTTP_400_BAD_REQUEST)
-        return Response(FullCanteenSerializer(canteen_groupe).data, status=status.HTTP_200_OK)
+        return Response(status=status.HTTP_204_NO_CONTENT)
