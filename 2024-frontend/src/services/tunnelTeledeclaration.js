@@ -60,7 +60,7 @@ const fields = { ...generateBackendFields(), ...generateAdditionalsFields() }
 /* Actions */
 const getField = (fieldName) => fields[fieldName]
 const getFieldsWithAutofill = () => Object.keys(fields).filter((field) => fields[field].autofill)
-const getFieldsLocal = () => getFieldsFromGroup("localCircuitCourt").filter((field) => field.startsWith("valeur") && field.endsWith("Local"))
+const getFieldsLocal = () => getFieldsFromGroup("local")
 const getFieldsFromGroup = (groupName) => groups[groupName] || []
 const getPagesFromVolet = (voletName) => volets[voletName] || []
 

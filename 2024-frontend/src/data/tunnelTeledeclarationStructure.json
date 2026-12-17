@@ -25,8 +25,11 @@
     "egalimCompleteFermier": ["valeurViandesVolaillesFermier", "valeurProduitsDeLaMerFermier", "valeurCharcuterieFermier", "valeurFruitsEtLegumesFermier", "valeurProduitsLaitiersFermier", "valeurBoulangerieFermier", "valeurAutresFermier", "valeurBoissonsFermier"],
     "egalimCompleteExternalites": ["valeurViandesVolaillesExternalites", "valeurProduitsDeLaMerExternalites", "valeurCharcuterieExternalites", "valeurFruitsEtLegumesExternalites", "valeurProduitsLaitiersExternalites", "valeurBoulangerieExternalites", "valeurAutresExternalites", "valeurBoissonsExternalites"],
     "egalimCompletePerformance": ["valeurViandesVolaillesPerformance", "valeurProduitsDeLaMerPerformance", "valeurCharcuteriePerformance", "valeurFruitsEtLegumesPerformance", "valeurProduitsLaitiersPerformance", "valeurBoulangeriePerformance", "valeurAutresPerformance", "valeurBoissonsPerformance"],
-    "origine": ["valeurViandesVolailles", "valeurProduitsDeLaMer", "valeurCharcuterie", "valeurFruitsEtLegumes", "valeurProduitsLaitiers", "valeurBoulangerie", "valeurAutres", "valeurBoissons", "valeurFrance", "valeurViandesVolaillesFrance", "valeurProduitsDeLaMerFrance", "valeurCharcuterieFrance", "valeurFruitsEtLegumesFrance", "valeurProduitsLaitiersFrance", "valeurBoulangerieFrance", "valeurAutresFrance", "valeurBoissonsFrance", "valeurEurope", "valeurViandesVolaillesEurope", "valeurProduitsDeLaMerEurope", "valeurCharcuterieEurope", "valeurFruitsEtLegumesEurope", "valeurProduitsLaitiersEurope", "valeurBoulangerieEurope", "valeurAutresEurope", "valeurBoissonsEurope"],
-    "localCircuitCourt": ["valeurCircuitCourt", "valeurViandesVolaillesCircuitCourt", "valeurProduitsDeLaMerCircuitCourt", "valeurCharcuterieCircuitCourt", "valeurFruitsEtLegumesCircuitCourt", "valeurProduitsLaitiersCircuitCourt", "valeurBoulangerieCircuitCourt", "valeurAutresCircuitCourt", "valeurBoissonsCircuitCourt", "valeurLocal", "definitionLocal", "definitionLocalKm", "valeurViandesVolaillesLocal", "valeurProduitsDeLaMerLocal", "valeurCharcuterieLocal", "valeurFruitsEtLegumesLocal", "valeurProduitsLaitiersLocal", "valeurBoulangerieLocal", "valeurAutresLocal", "valeurBoissonsLocal", "valeurViandesVolailles", "valeurProduitsDeLaMer", "valeurCharcuterie", "valeurFruitsEtLegumes", "valeurProduitsLaitiers", "valeurBoulangerie", "valeurAutres", "valeurBoissons"],
+    "origineFrance": ["valeurFrance", "valeurViandesVolaillesFrance", "valeurProduitsDeLaMerFrance", "valeurCharcuterieFrance", "valeurFruitsEtLegumesFrance", "valeurProduitsLaitiersFrance", "valeurBoulangerieFrance", "valeurAutresFrance", "valeurBoissonsFrance"],
+    "origineEurope": ["valeurEurope", "valeurViandesVolaillesEurope", "valeurProduitsDeLaMerEurope", "valeurCharcuterieEurope", "valeurFruitsEtLegumesEurope", "valeurProduitsLaitiersEurope", "valeurBoulangerieEurope", "valeurAutresEurope", "valeurBoissonsEurope"],
+    "circuitCourt": ["valeurCircuitCourt", "valeurViandesVolaillesCircuitCourt", "valeurProduitsDeLaMerCircuitCourt", "valeurCharcuterieCircuitCourt", "valeurFruitsEtLegumesCircuitCourt", "valeurProduitsLaitiersCircuitCourt", "valeurBoulangerieCircuitCourt", "valeurAutresCircuitCourt", "valeurBoissonsCircuitCourt"],
+    "local": ["valeurLocal", "valeurViandesVolaillesLocal", "valeurProduitsDeLaMerLocal", "valeurCharcuterieLocal", "valeurFruitsEtLegumesLocal", "valeurProduitsLaitiersLocal", "valeurBoulangerieLocal", "valeurAutresLocal", "valeurBoissonsLocal"],
+    "localDefinition": ["definitionLocal", "definitionLocalKm"],
     "information": ["informationAffichagePermanent", "informationElectroniqueAnnuelle", "informationPartEgalim", "informationPartPat", "informationConsultationQualite"],
     "plastique": ["plastiqueBouteilleBoissonRemplace", "plastiqueBouteilleRemplace", "plastiqueUstensileRemplace", "plastiqueVaisselleJetableRemplace", "plastiqueContenantRemplace", "venteEmporter", "plastiqueContenantEmporterRemplace"],
     "gaspillage": ["diagnosticGaspillageRealise", "planGaspillageEnPlace", "actionsGaspillageRealisees", "actionsGaspillageAutre", "donsConvention", "donsFrequence", "donsQuantite", "donsTypeDenrees"],
@@ -44,8 +47,14 @@
       "simple": ["egalimTotal", "egalimSimpleBio", "egalimSimpleSiqo", "egalimSimpleViandes", "egalimSimplePoissons", "egalimSimpleAutres", "egalimSimpleExternalites"],
       "complete": ["egalimTotal", "egalimCompleteTotalFamilles", "egalimCompleteBio", "egalimCompleteLabelRouge", "egalimCompleteAocaop", "egalimCompleteIgp", "egalimCompleteStg", "egalimCompleteHve", "egalimCompletePecheDurable", "egalimCompleteRup", "egalimCompleteCommerceEquitable", "egalimCompleteFermier", "egalimCompleteExternalites", "egalimCompletePerformance"]
     },
-    "GestionnaireTunnelApproOrigine": ["origine"],
-    "GestionnaireTunnelApproLocalCircuitCourt": ["localCircuitCourt"],
+    "GestionnaireTunnelApproOrigine": {
+      "simple": ["origineFrance", "origineEurope", "egalimCompleteTotalFamilles"],
+      "complete": ["origineFrance", "origineEurope"]
+    },
+    "GestionnaireTunnelApproLocalCircuitCourt": {
+      "simple": ["circuitCourt", "local", "localDefinition", "egalimCompleteTotalFamilles"],
+      "complete": ["circuitCourt", "local", "localDefinition"]
+    },
     "GestionnaireTunnelConvives": ["information"],
     "GestionnaireTunnelGaspillage": ["gaspillage"],
     "GestionnaireTunnelVegetarien": ["diversification"],
