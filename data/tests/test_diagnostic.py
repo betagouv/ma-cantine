@@ -1025,7 +1025,8 @@ class Diagnostic2026ModelSaveTest(TransactionTestCase):
         self.assertIsNone(diagnostic.valeur_totale)  # not populated (not covered)
         self.assertEqual(diagnostic.valeur_viandes_volailles, 0)  # populated
         self.assertEqual(diagnostic.valeur_viandes_volailles_bio, 10)  # not overriden
-        self.assertIsNone(diagnostic.valeur_viandes_volailles_igp)  # not populated (not required)
+        self.assertEqual(diagnostic.valeur_viandes_volailles_igp, 0)  # populated
+        self.assertIsNone(diagnostic.valeur_viandes_volailles_france)  # not populated (not required)
         self.assertIsNone(diagnostic.nombre_repas_an)  # not populated (not covered)
 
     def test_diagnostic_2026_simple_populate_origine_stats_values(self):
