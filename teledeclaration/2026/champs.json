@@ -115,7 +115,7 @@
       "diagnostic_type": {
         "COMPLETE": {
           "is_present": true,
-          "is_required": false
+          "is_required": true
         },
         "SIMPLE": {
           "is_present": false,
@@ -265,7 +265,7 @@
       "diagnostic_type": {
         "COMPLETE": {
           "is_present": true,
-          "is_required": false
+          "is_required": true
         },
         "SIMPLE": {
           "is_present": false,
@@ -340,7 +340,7 @@
       "diagnostic_type": {
         "COMPLETE": {
           "is_present": true,
-          "is_required": false
+          "is_required": true
         },
         "SIMPLE": {
           "is_present": false,
@@ -400,7 +400,7 @@
       "diagnostic_type": {
         "COMPLETE": {
           "is_present": true,
-          "is_required": false
+          "is_required": true
         },
         "SIMPLE": {
           "is_present": false,
@@ -550,7 +550,7 @@
       "diagnostic_type": {
         "COMPLETE": {
           "is_present": true,
-          "is_required": false
+          "is_required": true
         },
         "SIMPLE": {
           "is_present": false,
@@ -610,7 +610,7 @@
       "diagnostic_type": {
         "COMPLETE": {
           "is_present": true,
-          "is_required": false
+          "is_required": true
         },
         "SIMPLE": {
           "is_present": false,
@@ -640,7 +640,7 @@
       "diagnostic_type": {
         "COMPLETE": {
           "is_present": true,
-          "is_required": false
+          "is_required": true
         },
         "SIMPLE": {
           "is_present": false,
@@ -790,7 +790,7 @@
       "diagnostic_type": {
         "COMPLETE": {
           "is_present": true,
-          "is_required": false
+          "is_required": true
         },
         "SIMPLE": {
           "is_present": false,
@@ -865,7 +865,7 @@
       "diagnostic_type": {
         "COMPLETE": {
           "is_present": true,
-          "is_required": false
+          "is_required": true
         },
         "SIMPLE": {
           "is_present": false,
@@ -895,7 +895,7 @@
       "diagnostic_type": {
         "COMPLETE": {
           "is_present": true,
-          "is_required": false
+          "is_required": true
         },
         "SIMPLE": {
           "is_present": false,
@@ -1045,7 +1045,7 @@
       "diagnostic_type": {
         "COMPLETE": {
           "is_present": true,
-          "is_required": false
+          "is_required": true
         },
         "SIMPLE": {
           "is_present": false,
@@ -1120,7 +1120,7 @@
       "diagnostic_type": {
         "COMPLETE": {
           "is_present": true,
-          "is_required": false
+          "is_required": true
         },
         "SIMPLE": {
           "is_present": false,
@@ -1240,7 +1240,7 @@
       "diagnostic_type": {
         "COMPLETE": {
           "is_present": true,
-          "is_required": false
+          "is_required": true
         },
         "SIMPLE": {
           "is_present": false,
@@ -1390,7 +1390,7 @@
       "diagnostic_type": {
         "COMPLETE": {
           "is_present": true,
-          "is_required": false
+          "is_required": true
         },
         "SIMPLE": {
           "is_present": false,
@@ -1465,7 +1465,7 @@
       "diagnostic_type": {
         "COMPLETE": {
           "is_present": true,
-          "is_required": false
+          "is_required": true
         },
         "SIMPLE": {
           "is_present": false,
@@ -1510,7 +1510,7 @@
       "diagnostic_type": {
         "COMPLETE": {
           "is_present": true,
-          "is_required": false
+          "is_required": true
         },
         "SIMPLE": {
           "is_present": false,
@@ -1675,7 +1675,7 @@
       "diagnostic_type": {
         "COMPLETE": {
           "is_present": true,
-          "is_required": false
+          "is_required": true
         },
         "SIMPLE": {
           "is_present": false,
@@ -1765,7 +1765,7 @@
       "diagnostic_type": {
         "COMPLETE": {
           "is_present": true,
-          "is_required": false
+          "is_required": true
         },
         "SIMPLE": {
           "is_present": false,
@@ -1795,7 +1795,7 @@
       "diagnostic_type": {
         "COMPLETE": {
           "is_present": true,
-          "is_required": false
+          "is_required": true
         },
         "SIMPLE": {
           "is_present": false,
@@ -1945,7 +1945,7 @@
       "diagnostic_type": {
         "COMPLETE": {
           "is_present": true,
-          "is_required": false
+          "is_required": true
         },
         "SIMPLE": {
           "is_present": false,
@@ -2020,7 +2020,7 @@
       "diagnostic_type": {
         "COMPLETE": {
           "is_present": true,
-          "is_required": false
+          "is_required": true
         },
         "SIMPLE": {
           "is_present": false,
@@ -2080,7 +2080,7 @@
       "diagnostic_type": {
         "COMPLETE": {
           "is_present": true,
-          "is_required": false
+          "is_required": true
         },
         "SIMPLE": {
           "is_present": false,
@@ -2245,7 +2245,7 @@
       "diagnostic_type": {
         "COMPLETE": {
           "is_present": true,
-          "is_required": false
+          "is_required": true
         },
         "SIMPLE": {
           "is_present": false,
@@ -2320,7 +2320,7 @@
       "diagnostic_type": {
         "COMPLETE": {
           "is_present": true,
-          "is_required": false
+          "is_required": true
         },
         "SIMPLE": {
           "is_present": false,
