@@ -64,7 +64,10 @@ const tableRows = computed(() => {
 })
 
 /* Actions */
-const updateMealCount = async (id, value) => {
+const updateMealCount = async (cell, value) => {
+  const { id, error } = cell
+  if (error) teledeclarationStore.clearErrorNombreRepasAnList(error)
+  teledeclarationStore.clearError("nombreRepasAn")
   const nombreRepasAn = value === "" ? null : Number(value)
   const response = await teledeclarationStore.updateGroupCanteenMealCount(id, nombreRepasAn)
   errors.value[id] = response?.status === "error" ? response.message : null
@@ -100,7 +103,7 @@ const updateMealCount = async (id, value) => {
           type="number"
           min="0"
           :error-message="cell.error"
-          @change="(event) => updateMealCount(cell.id, event.target.value)"
+          @change="(event) => updateMealCount(cell, event.target.value)"
         />
       </template>
       <template v-else>
