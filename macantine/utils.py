@@ -11,7 +11,7 @@ logger = logging.getLogger(__name__)
 # increment this when the teledeclaration format changes
 # and update docs/teledeclaration_versions.md
 TELEDECLARATION_CURRENT_VERSION = 16
-YEARS_WITH_1TD1SITE = [2024, 2025]
+YEARS_WITH_1TD1SITE = [2024, 2025, 2026]
 
 
 def get_axes_username(request, credentials=None) -> str:
