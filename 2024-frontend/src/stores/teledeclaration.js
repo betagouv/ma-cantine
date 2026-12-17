@@ -144,7 +144,7 @@ const useStoreTeledeclaration = defineStore("teledeclaration", () => {
   async function saveVolet(canteenId, volet) {
     const isApprovisionnement = volet === "approvisionnement"
     const extraFields = isApprovisionnement ? ["generatedFromPurchases"] : []
-    const fields = [...tunnelTeledeclaration.getFieldsListFromGroup(volet), voletTunnelProgressionFields[volet], ...extraFields]
+    const fields = [...tunnelTeledeclaration.getFieldsFromVolet(volet), voletTunnelProgressionFields[volet], ...extraFields]
     const voletValues = Object.fromEntries(fields.map((field) => [field, diagnostic.value[field]]))
     return await diagnosticService.updateVolet(canteenId, diagnostic.value.id, volet, voletValues)
   }
@@ -153,11 +153,9 @@ const useStoreTeledeclaration = defineStore("teledeclaration", () => {
   async function saveMealCost() {
     if (!diagnostic.value) return
     const canteenId = diagnostic.value.canteenId
-    const valeurTotalFieldName = tunnelTeledeclaration.getFieldsListFromGroup("valeurTotale")[0]
-    const coutRepasFieldName = tunnelTeledeclaration.getFieldsListFromGroup("coutRepas")[0]
-    const response = await diagnosticService.updateDiagnostic(canteenId, diagnostic.value.id, { [valeurTotalFieldName]: diagnostic.value[valeurTotalFieldName] })
+    const response = await diagnosticService.updateDiagnostic(canteenId, diagnostic.value.id, { valeurTotale: diagnostic.value.valeurTotale })
     if (response.status === "error") replaceErrors(response.list)
-    else setValue(coutRepasFieldName, response[coutRepasFieldName])
+    else setValue("coutRepas", response.coutRepas)
     return response
   }
 
@@ -244,7 +242,7 @@ const useStoreTeledeclaration = defineStore("teledeclaration", () => {
 
   /* Empty the fields of a volet */
   function resetVolet(volet) {
-    const fields = tunnelTeledeclaration.getFieldsListFromGroup(volet)
+    const fields = tunnelTeledeclaration.getFieldsFromVolet(volet)
     fields.forEach((field) => setValue(field, null))
     diagnostic.value[voletTunnelProgressionFields[volet]] = null
     forceRenderRefresh.value++
@@ -316,13 +314,7 @@ const useStoreTeledeclaration = defineStore("teledeclaration", () => {
 
   /* Keep only the errors related to the fields displayed on the given page */
   function getErrorsPage(pageName, canteenIsGroupe) {
-    const fieldsList = tunnelTeledeclaration.getFieldsListFromPage(pageName, canteenIsGroupe, isSimple.value)
-    return diagnosticErrors.value.filter((error) => fieldsList.includes(error.field))
-  }
-
-  /* Keep only the errors related to the fields displayed on the given page */
-  function getErrorsGroup(fieldsGroupName) {
-    const fieldsList = tunnelTeledeclaration.getFieldsListFromGroup(fieldsGroupName)
+    const fieldsList = tunnelTeledeclaration.getFieldsFromPage(pageName, { isGroupe: canteenIsGroupe, isSimple: isSimple.value })
     return diagnosticErrors.value.filter((error) => fieldsList.includes(error.field))
   }
 
@@ -338,7 +330,7 @@ const useStoreTeledeclaration = defineStore("teledeclaration", () => {
 
   /* Check if a volet has errors */
   function hasVoletErrors(volet) {
-    const fields = tunnelTeledeclaration.getFieldsListFromGroup(volet)
+    const fields = tunnelTeledeclaration.getFieldsFromVolet(volet)
     return diagnosticErrors.value.some(error => fields.includes(error.field))
   }
 
@@ -387,7 +379,6 @@ const useStoreTeledeclaration = defineStore("teledeclaration", () => {
     clearErrors,
     clearError,
     getErrorsPage,
-    getErrorsGroup,
     isFieldError,
     getErrorMessage,
     hasVoletErrors,

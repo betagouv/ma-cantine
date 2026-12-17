@@ -1,19 +1,12 @@
 <script setup>
 import { ref, computed } from 'vue'
-import { useRoute } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { useStoreCanteen } from '@/stores/canteen'
-import { useStoreTeledeclaration } from '@/stores/teledeclaration'
 import TunnelTeledeclarationAccordionItem from '@/components/TunnelTeledeclarationAccordionItem.vue'
-
-/* Router */
-const route = useRoute()
 
 /* Stores */
 const canteenStore = useStoreCanteen()
-const teledeclarationStore = useStoreTeledeclaration()
 const { canteenInformations } = storeToRefs(canteenStore)
-const { isSimple } = storeToRefs(teledeclarationStore)
 
 /* Accordions */
 const activeAccordion = ref()
@@ -22,34 +15,28 @@ const accordions = computed(() => {
   return [
     {
       title: isGroupe ? "Informations du groupe" : "Informations de la cantine",
-      to: { name: isGroupe ? 'GestionnaireCantineGroupeModifier' : 'GestionnaireCantineRestaurantModifier', query: { redirection: route.fullPath } },
       isCanteenFields: true,
-      fieldsGroupName: isGroupe ? "informationsGroupe" : "informationsCantine"
+      pageName: "GestionnaireTunnelApproInformations"
     },
     {
       title: "Couverts annuels",
-      to: { name: 'GestionnaireTunnelApproCouverts' },
-      fieldsGroupName: isGroupe ? "couvertsGroupe" : "couverts"
+      pageName: isGroupe ? "GestionnaireTunnelApproCouvertsGroupe" : "GestionnaireTunnelApproCouverts"
     },
     {
       title: "Mode de saisie",
-      to: { name: 'GestionnaireTunnelApproSaisie' },
-      fieldsGroupName: "saisie"
+      pageName: "GestionnaireTunnelApproSaisie"
     },
     {
       title: "EGalim",
-      to: { name: 'GestionnaireTunnelApproEgalim' },
-      fieldsGroupName: isSimple.value ? "egalimSimple" : "egalimComplete"
+      pageName: "GestionnaireTunnelApproEgalim"
     },
     {
       title: "Origine France et Europe",
-      to: { name: 'GestionnaireTunnelApproOrigine' },
-      fieldsGroupName: "origine"
+      pageName: "GestionnaireTunnelApproOrigine"
     },
     {
       title: "« Local » et circuit court",
-      to: { name: 'GestionnaireTunnelApproLocalCircuitCourt' },
-      fieldsGroupName: "localCircuitCourt"
+      pageName: "GestionnaireTunnelApproLocalCircuitCourt"
     }
   ]
 })
