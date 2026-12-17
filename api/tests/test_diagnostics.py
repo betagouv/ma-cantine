@@ -1335,9 +1335,6 @@ class DiagnosticListRecapApiTest(APITestCase):
         canteen_satellite = CanteenFactory(
             production_type=Canteen.ProductionType.ON_SITE_CENTRAL, groupe=canteen_groupe, managers=[authenticate.user]
         )
-        diagnostic_groupe = DiagnosticFactory(
-            canteen=canteen_groupe, year=2026, diagnostic_type=Diagnostic.DiagnosticType.COMPLETE
-        )
         url = reverse("diagnostic_list_recap", kwargs={"canteen_pk": canteen_satellite.id})
 
         # own diagnostic only
@@ -1353,13 +1350,17 @@ class DiagnosticListRecapApiTest(APITestCase):
         self.assertEqual(recap_2026["canteenDiagnosticNombreRepasAn"], 0)
         self.assertIsNone(recap_2026["generatedFromGroupeDiagnosticNombreRepasAn"])
 
-        # with a generated diagnostic (1TD1Site)
-        diagnostic_satellite_generated = DiagnosticFactory(
-            canteen=canteen_satellite,
+        # the groupe teledeclares, then 1TD1Site generates the canteen's diagnostic (its share of the groupe)
+        diagnostic_groupe = DiagnosticFactory(
+            canteen=canteen_groupe,
             year=2026,
             diagnostic_type=Diagnostic.DiagnosticType.COMPLETE,
-            generated_from_groupe_diagnostic=True,
-            nombre_repas_an=500,
+            satellites_nombre_repas_an_list=[{"id": canteen_satellite.id, "nombre_repas_an": 500}],
+        )
+        diagnostic_groupe.teledeclare(applicant=authenticate.user, skip_validations=True)
+        call_command("teledeclaration_generate_1td1site", year=2026, apply=True)
+        diagnostic_satellite_generated = Diagnostic.all_objects.get(
+            canteen=canteen_satellite, year=2026, generated_from_groupe_diagnostic=True
         )
 
         response = self.client.get(url)
