@@ -86,6 +86,6 @@ class CanteenGroupeSatelliteUnlinkView(APIView):
                 correction_end_date = timezone.localtime(
                     get_year_correction_end_date_or_campaign_end_date_or_today_date(get_current_campaign_year())
                 ).strftime("%d/%m/%Y")
-                error = f"Vous ne pouvez pas quitter le groupe car sa télédéclaration a été validée et les données de votre cantine ont été prises en compte. Vous pouvez demander à votre groupe d'annuler sa télédéclaration, ou alors vous pourrez renouveler votre demande à la fin de la campagne à partir du {correction_end_date}"
+                error = f"Votre groupe a déjà télédéclaré pour le compte de votre cantine. Vous pourrez le quitter dès la clôture de la campagne le {correction_end_date} sans incidence sur votre télédéclaration. Vous ne souhaitez plus bénéficier de la télédéclaration de votre groupe cette année ? Contactez son gestionnaire afin qu'il annule la télédéclaration du groupe et retire votre cantine. Vous pourrez alors télédéclarer par vos propres moyens."
             return JsonResponse({"error": error}, status=status.HTTP_400_BAD_REQUEST)
         return Response(status=status.HTTP_204_NO_CONTENT)
