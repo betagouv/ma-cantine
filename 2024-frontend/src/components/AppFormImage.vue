@@ -52,7 +52,6 @@ const deleteImage = () => {
           label-visible
           hint="Cette description permet de fournir aux personnes malvoyantes une alternative textuelle à l'image. Si cette dernière contient du texte, pensez à le répéter ici."
           :optional="true"
-          :optional-no-margin="true"
         />
         <DsfrButton
           v-if="altChanged"
