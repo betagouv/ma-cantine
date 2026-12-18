@@ -50,7 +50,10 @@ jobs:
           npm ci --ignore-scripts
 
       # only on the files changed by the PR
+      # talisman-commit only checks staged changes: nothing to check in CI (secrets are covered by GitGuardian on PRs)
       - name: Run pre-commit
+        env:
+          SKIP: talisman-commit
         run: |
           uv run --no-sync pre-commit run --show-diff-on-failure --color=always \
             --from-ref origin/${{ github.base_ref }} --to-ref HEAD
