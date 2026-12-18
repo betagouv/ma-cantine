@@ -115,39 +115,13 @@ repos:
       - id: gitlab-ci-linter
 
   # JS (Vue 3 app)
-  - repo: https://github.com/pre-commit/mirrors-eslint
-    rev: v9.38.0
+  # uses the eslint of 2024-frontend/node_modules (run `npm ci` in 2024-frontend/ first),
+  # because eslint.config.js imports its plugins from there
+  - repo: local
     hooks:
       - id: eslint
         name: vue3-eslint
-        additional_dependencies:
-          - eslint@9.39.3
-          - vue-eslint-parser@latest
-          - eslint-plugin-vue@latest
-          - eslint-plugin-jquery@latest
-          - eslint-plugin-eslint-plugin@latest
-          - prettier@latest
-          - eslint-config-prettier@latest
-          - eslint-plugin-prettier@latest
-          - babel-eslint
-        args: [-c=2024-frontend/eslint.config.js, --fix]
-        types:
-          - vue
-        files: ^2024-frontend/
-  - repo: https://github.com/pre-commit/mirrors-eslint
-    rev: v9.38.0
-    hooks:
-      - id: eslint
-        name: js-eslint-v3
-        additional_dependencies:
-          - eslint@9.39.3
-          - vue-eslint-parser@latest
-          - eslint-plugin-vue@latest
-          - eslint-plugin-jquery@latest
-          - eslint-plugin-eslint-plugin@latest
-          - prettier@latest
-          - eslint-config-prettier@latest
-          - eslint-plugin-prettier@latest
-          - babel-eslint
-        args: [-c=2024-frontend/eslint.config.js, --fix]
+        language: system
+        entry: 2024-frontend/node_modules/.bin/eslint -c 2024-frontend/eslint.config.js --fix --no-warn-ignored
+        types_or: [javascript, vue]
         files: ^2024-frontend/
