@@ -1,0 +1,129 @@
+name: "ma cantine: cache warm-up"
+
+# Saves the dependency caches of the PR workflows (uv, npm, pre-commit hooks) on staging.
+# A PR can only restore caches from its own scope or from the default branch (staging):
+# without this workflow, the first run of each PR is a cache miss, and each PR saves its own copy.
+# The setup steps below must stay identical to the ones of the PR workflows, to get the same cache keys.
+
+on:
+  push:
+    branches: [staging]
+    paths:
+      - "uv.lock"
+      - "frontend/package-lock.json"
+      - "2024-frontend/package-lock.json"
+      - ".pre-commit-config.yaml"
+      - ".github/workflows/cache-warmup.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # same as backend.yml (Python from setup-python: key with the full version, e.g. 3.12.16)
+  uv-backend:
+    name: "uv (backend)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.0
+        with:
+          version: "latest"
+          enable-cache: true
+
+      - name: Install dependencies
+        run: |
+          uv sync
+
+  # same as dbt.yml & pre-commit.yml (python-version: key with 3.12)
+  # full `uv sync` (dbt), which also covers the dev group only (pre-commit)
+  uv-dbt-pre-commit:
+    name: "uv (dbt, pre-commit) & pre-commit hooks"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.0
+        with:
+          version: "latest"
+          enable-cache: true
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          uv sync
+
+      - name: Cache pre-commit hooks
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}
+
+      # installs the environments of the hooks run in CI (same SKIP as pre-commit.yml),
+      # running them on a single file (`pre-commit install-hooks` would also install the skipped ones)
+      - name: Install pre-commit hooks
+        env:
+          SKIP: talisman-commit
+        run: |
+          uv run --no-sync pre-commit run --files .pre-commit-config.yaml
+
+  # same as frontend.yml
+  npm-frontend:
+    name: "npm (frontend)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version: "20.x"
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            2024-frontend/package-lock.json
+
+      - name: Vue 2 install
+        working-directory: ./frontend
+        run: |
+          npm ci --ignore-scripts
+
+      - name: Vue 3 install
+        working-directory: ./2024-frontend
+        run: |
+          npm ci --ignore-scripts
+
+  # same as pre-commit.yml
+  npm-pre-commit:
+    name: "npm (pre-commit)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version: "20.x"
+          cache: npm
+          cache-dependency-path: 2024-frontend/package-lock.json
+
+      - name: Vue 3 install
+        working-directory: ./2024-frontend
+        run: |
+          npm ci --ignore-scripts

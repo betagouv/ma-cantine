@@ -9,6 +9,12 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-python@v7.1.0'
         - 'astral-sh/setup-uv@v10.4.0'
+    '.github/workflows/cache-warmup.yml':
+        - 'actions/cache@v6.1.0'
+        - 'actions/checkout@v7.0.1'
+        - 'actions/setup-node@v7.1.0'
+        - 'actions/setup-python@v7.1.0'
+        - 'astral-sh/setup-uv@v10.4.0'
     '.github/workflows/clever-cloud-review-app.yml':
         - 'actions/checkout@v7.0.1'
         - 'clevercloud/clever-cloud-review-app@v2.0.2'
