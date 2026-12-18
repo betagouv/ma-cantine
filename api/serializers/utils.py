@@ -28,7 +28,7 @@ INVOICE_ALLOWED_FORMATS = {
     "jpeg": b"\xff\xd8\xff",
 }
 INVOICE_FORMAT_ERROR = "Format de fichier non accepté : merci d'envoyer un PDF ou une image (JPEG, PNG)."
-INVOICE_PDF_UNREADABLE_ERROR = "Ce PDF n'a pas pu être lu"
+INVOICE_PDF_UNREADABLE_ERROR = "Ce PDF n'a pas pu être lu (fichier corrompu ou protégé par un mot de passe) : merci d'envoyer un autre PDF ou une image (JPEG, PNG)."
 
 
 def get_invoice_extension(file):
