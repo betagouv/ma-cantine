@@ -1845,7 +1845,7 @@ requires-dist = [
     { name = "ipython", specifier = ">=9.5.0" },
     { name = "nh3", specifier = "==0.3.8" },
     { name = "openpyxl", specifier = "==3.1.5" },
-    { name = "pikepdf", specifier = ">=10.18.4" },
+    { name = "pikepdf", specifier = "==10.18.4" },
     { name = "pillow", specifier = "==13.0.0" },
     { name = "psycopg2-binary", specifier = ">=2.9.10" },
     { name = "python-disposable", specifier = ">=0.0.106" },
