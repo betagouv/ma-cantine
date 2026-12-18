@@ -1,7 +1,11 @@
+import io
 import logging
 
+import pikepdf
 from django.conf import settings
+from django.core.files.uploadedfile import SimpleUploadedFile
 from drf_base64.fields import Base64FileField
+from pikepdf.sanitize import remove_javascript
 from rest_framework import serializers
 
 from common.utils.antivirus import AntivirusUnavailable, FileInfected, scan
@@ -24,6 +28,11 @@ INVOICE_ALLOWED_FORMATS = {
     "jpeg": b"\xff\xd8\xff",
 }
 INVOICE_FORMAT_ERROR = "Format de fichier non accepté : merci d'envoyer un PDF ou une image (JPEG, PNG)."
+INVOICE_PDF_UNREADABLE_ERROR = "Ce PDF n'a pas pu être lu"
+
+
+def get_invoice_extension(file):
+    return file.name.rsplit(".", 1)[-1].lower() if "." in file.name else ""
 
 
 def validate_invoice_file(file):
@@ -36,7 +45,7 @@ def validate_invoice_file(file):
         raise serializers.ValidationError(
             f"Le fichier dépasse la taille maximale de {settings.UPLOAD_MAX_SIZE_PRETTY}."
         )
-    extension = file.name.rsplit(".", 1)[-1].lower() if "." in file.name else ""
+    extension = get_invoice_extension(file)
     if extension not in INVOICE_ALLOWED_FORMATS:
         raise serializers.ValidationError(INVOICE_FORMAT_ERROR)
     signature = INVOICE_ALLOWED_FORMATS[extension]
@@ -45,6 +54,20 @@ def validate_invoice_file(file):
     file.seek(0)
     if header != signature:
         raise serializers.ValidationError(INVOICE_FORMAT_ERROR)
+
+
+def remove_javascript_from_invoice_file(file):
+    if get_invoice_extension(file) != "pdf":
+        return file
+    try:
+        file.seek(0)
+        with pikepdf.open(file) as pdf:
+            remove_javascript(pdf)
+            sanitized_file = io.BytesIO()
+            pdf.save(sanitized_file)
+    except pikepdf.PikepdfError:
+        raise serializers.ValidationError(INVOICE_PDF_UNREADABLE_ERROR)
+    return SimpleUploadedFile(file.name, sanitized_file.getvalue(), content_type="application/pdf")
 
 
 class InvoiceFileField(Base64FileField):
@@ -58,7 +81,7 @@ class InvoiceFileField(Base64FileField):
         except AntivirusUnavailable as e:
             logger.error("Facture refusée, analyse antivirus impossible : %s", e)
             raise serializers.ValidationError("Le fichier n'a pas pu être vérifié, merci de réessayer.") from e
-        return file
+        return remove_javascript_from_invoice_file(file)
 
 
 # Set all the serializer fields as read_only (declared fields & ModelSerializer generated fields)
