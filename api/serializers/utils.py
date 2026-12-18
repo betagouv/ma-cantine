@@ -63,6 +63,8 @@ def remove_javascript_from_invoice_file(file):
         file.seek(0)
         with pikepdf.open(file) as pdf:
             remove_javascript(pdf)
+            # we could also neutralize the actions that reach the network or filesystem (/Launch, /SubmitForm, /URI…)
+            # with pikepdf.sanitize.remove_external_access(pdf): not done for now (it would also disable the links)
             sanitized_file = io.BytesIO()
             pdf.save(sanitized_file)
     except pikepdf.PikepdfError:
