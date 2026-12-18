@@ -24,4 +24,4 @@
 |modification_date (Date de modification)|chaîne de caractères|Date de dernière modification de la cantine au format ISO 8601|2018-01-01||
 |logo (Logo)|chaîne de caractères|Logo de la cantine|https://www.mangerlocal.fr/static/img/logo.png||
 |sectors (Secteurs)|liste|Liste définissant les secteurs d'activités de la cantine. Chaque élément de cette liste est défini par quatre paramètres :  id, name, category, has_line_ministry (ministère de tutelle).|["{'id': 12, 'name': 'Ecole primaire (maternelle et élémentaire)', 'category': 'education', 'has_line_ministry': false}"]||
-|active_on_ma_cantine (Actif sur Ma Cantine)|booléen|A un gestionnaire sur (email) et a fais au moins une action (à définir) - Indique si la cantine est active sur l'apllication Ma Cantine ou si elle a été importée via une source de données externe|true||
+|active_on_ma_cantine (Actif sur Ma Cantine)|booléen|Indique si la cantine a au moins un gestionnaire sur Ma Cantine (faux par exemple pour une cantine importée depuis une source de données externe et jamais rattachée à un gestionnaire)|true||
