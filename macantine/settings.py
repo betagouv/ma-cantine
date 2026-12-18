@@ -562,7 +562,7 @@ CSP_CONNECT_SRC = (
     "wss://client.relay.crisp.chat",
     "entreprise.data.gouv.fr",
     "plateforme.adresse.data.gouv.fr",
-    "raw.githubusercontent.com/betagouv/ma-cantine/",  # data/schemas/imports/
+    "raw.githubusercontent.com/betagouv/ma-cantine/",  # imports/schemas/
     "api.iconify.design",  # dsfr icon
     "api-adresse.data.gouv.fr",  # search "Trouver une cantine"
 )

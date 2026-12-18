@@ -1170,6 +1170,6 @@
   ],
   "homepage": "https://github.com/betagouv/ma-cantine",
   "name": "import-bilans-detaille-siret",
-  "path": "https://raw.githubusercontent.com/betagouv/ma-cantine/refs/heads/main/data/schemas/imports/bilans_detaille_siret.json",
+  "path": "https://raw.githubusercontent.com/betagouv/ma-cantine/refs/heads/main/imports/schemas/bilans_detaille_siret.json",
   "title": "Schema import des bilans (detaille) par SIRET"
 }

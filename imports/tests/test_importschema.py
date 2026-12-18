@@ -21,9 +21,9 @@ from imports.views.diagnostic import (
 class ImportSchemaTest(SimpleTestCase):
     def test_schema_path_url_header(self):
         schema = ImportSchema("bilans_simple_id.json")
-        self.assertEqual(schema.path, "data/schemas/imports/bilans_simple_id.json")
+        self.assertEqual(schema.path, "imports/schemas/bilans_simple_id.json")
         self.assertTrue(schema.url.startswith("https://raw.githubusercontent.com/betagouv/ma-cantine/refs/heads/"))
-        self.assertTrue(schema.url.endswith("/data/schemas/imports/bilans_simple_id.json"))
+        self.assertTrue(schema.url.endswith("/imports/schemas/bilans_simple_id.json"))
         self.assertEqual(schema.header[:3], ["cantine_id", "année_bilan", "valeur_totale"])
         self.assertEqual(schema.titles["valeur_totale"], "Valeur totale annuelle HT")
         self.assertEqual(list(schema.titles), schema.header)
