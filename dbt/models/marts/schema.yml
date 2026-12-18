@@ -3,7 +3,7 @@ version: 2
 models:
   - name: mart_cantines
     description: >
-      Une ligne par cantine active (hors supprimées). Aligné sur trois références :
+      Une ligne par cantine non supprimée. Aligné sur trois références :
       le Registre national des cantines (RNC, open data data.gouv, `CanteenOpenDataSerializer`
       dans api/serializers/canteen.py), l'observatoire (api/views/statistics.py) et le rapport
       au parlement (mart_teledeclarations). Les noms de colonnes reprennent ceux du modèle
@@ -154,8 +154,8 @@ models:
       - name: active_sur_ma_cantine
         description: >
           Vrai si la cantine a au moins un gestionnaire. = `active_on_ma_cantine` dans le RNC
-          (api/serializers/canteen.py:802) : le code ne vérifie que la présence d'un gestionnaire,
-          malgré la description du schéma data.gouv.
+          (`get_active_on_ma_cantine` dans api/serializers/canteen.py) : seule la présence d'un
+          gestionnaire compte, pas l'activité sur la plateforme.
       - name: nb_gestionnaires
         description: >
           Nombre de gestionnaires de la cantine (0 sans gestionnaire), comptes de l'équipe ma cantine

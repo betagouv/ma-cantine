@@ -1,8 +1,8 @@
--- Statut de télédéclaration de chaque cantine active, pour chaque année de données.
+-- Statut de télédéclaration de chaque cantine non supprimée, pour chaque année de données.
 -- Une ligne par (canteen_id, annee), toutes cantines : sert au pilotage SPE et servira au
 -- pilotage général de la campagne.
 -- Années : toutes celles des diagnostics, aucune écrite en dur ; une nouvelle année apparaît
--- dès son premier brouillon. Population : cantines actives aujourd'hui, pour toutes les années.
+-- dès son premier brouillon. Population : cantines non supprimées aujourd'hui, pour toutes les années.
 -- Statut, dans cet ordre :
 --   Télédéclaré : TD retenue dans mart_teledeclarations (mêmes règles que l'observatoire ; couvre
 --                 les satellites dont la TD a été générée par leur groupe ou leur cuisine centrale) ;
