@@ -196,7 +196,6 @@ class PurchaseFactureUploadApiTest(APITestCase):
         )
         pdf.save(content)
         file = SimpleUploadedFile("facture.pdf", content.getvalue(), content_type="application/pdf")
-        file.seek(0)
 
         response = self.client.post(self.url, {"facture": file}, format="multipart")
 
