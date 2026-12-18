@@ -1,0 +1,34 @@
+# https://github.com/thoughtworks/talisman#ignoring-files
+allowed_patterns:
+- 'class[^:]*:'  # Allow python classes
+- '(from|import)[\w\s\.]+'  # Allow python imports
+- '(models\.)?ForeignKey\(.+\)?'
+- 'ValidationError\(.+\)?'
+- 'Object.keys\(.+\)?'
+- 'url("[^"]*")'  # Allow css' url() function
+- 'key=lambda'  # Allow python sort keys
+# sans checksum, pour ne pas devoir le regénérer à chaque modification du fichier
+fileignoreconfig:
+# lock files : hashes des paquets / actions
+- filename: uv.lock
+  ignore_detectors: [filecontent]
+- filename: .github/workflows/actions.lock
+  ignore_detectors: [filecontent]
+- filename: dbt/package-lock.yml
+  ignore_detectors: [filecontent]
+# fichiers générés ou de données
+- filename: CHANGELOG.md
+  ignore_detectors: [filecontent]
+- filename: web/static/documents/*
+  ignore_detectors: [filecontent]
+# signalés en "high" pour leur nom
+- filename: dbt/models/staging/stg_oauth_access_tokens.sql
+  ignore_detectors: [filename]
+- filename: dbt/models/staging/stg_oauth_refresh_tokens.sql
+  ignore_detectors: [filename]
+scopeconfig:
+- scope: node  # package-lock.json
+# seuls les "medium" et "high" bloquent le commit (les "low" sont affichés)
+# https://github.com/thoughtworks/talisman#configuring-severity-threshold
+threshold: medium
+version: "1.0"

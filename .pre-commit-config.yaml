@@ -34,6 +34,10 @@ repos:
       - id: pretty-format-json
         args: [--autofix, --no-ensure-ascii]
         exclude: ^2024-frontend/src/data/.*\.json$
+  - repo: https://github.com/thoughtworks/talisman
+    rev: 'v1.37.0'
+    hooks:
+      - id: talisman-commit
 
   # UV
   - repo: https://github.com/astral-sh/uv-pre-commit
