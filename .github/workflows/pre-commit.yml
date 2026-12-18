@@ -1,0 +1,59 @@
+name: "ma cantine: pre-commit"
+
+on:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pre-commit:
+    name: "pre-commit"
+    runs-on: ubuntu-latest
+    # Skip if PR is in draft
+    if: ${{ !github.event.pull_request.draft }}
+    timeout-minutes: 15  # default: 360 (6 hours)
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0  # needed to diff against the base branch
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.0
+        with:
+          version: "latest"
+          enable-cache: true
+          python-version: "3.12"
+
+      - name: Install pre-commit
+        run: |
+          uv sync --only-group dev
+
+      # the eslint hook uses 2024-frontend/node_modules (like locally)
+      - name: Setup Node
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version: "20.x"
+          cache: npm
+          cache-dependency-path: 2024-frontend/package-lock.json
+
+      - name: Vue 3 install
+        working-directory: ./2024-frontend
+        run: |
+          npm ci --ignore-scripts
+
+      # only on the files changed by the PR
+      # talisman-commit only checks staged changes: nothing to check in CI (secrets are covered by GitGuardian on PRs)
+      - name: Run pre-commit
+        env:
+          SKIP: talisman-commit
+        run: |
+          uv run --no-sync pre-commit run --show-diff-on-failure --color=always \
+            --from-ref origin/${{ github.base_ref }} --to-ref HEAD
