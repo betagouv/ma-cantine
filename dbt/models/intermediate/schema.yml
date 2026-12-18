@@ -51,10 +51,10 @@ models:
 
   - name: int_campagne_statut
     description: >
-      Une ligne par cantine active et par année de données, toutes cantines : statut de
+      Une ligne par cantine non supprimée et par année de données, toutes cantines : statut de
       télédéclaration de l'année. Sert au pilotage SPE (mart_spe_pilotage) et servira au pilotage
       général de la campagne. Années : toutes celles des diagnostics, aucune écrite en dur ; une
-      nouvelle année apparaît dès son premier brouillon. Population : cantines actives aujourd'hui
+      nouvelle année apparaît dès son premier brouillon. Population : cantines non supprimées aujourd'hui
       (mart_cantines), pour toutes les années. Statut, dans cet ordre : Télédéclaré si une TD est
       retenue dans mart_teledeclarations (mêmes règles que l'observatoire ; couvre les satellites
       dont la TD a été générée par leur groupe ou leur cuisine centrale) ; En cours si un
@@ -104,7 +104,7 @@ models:
 
   - name: int_spe_perimetre
     description: >
-      Une ligne par restaurant du périmètre État (cantine active). Périmètre = cantines avec une
+      Une ligne par restaurant du périmètre État (cantine non supprimée). Périmètre = cantines avec une
       administration de tutelle (tutelle actuelle de mart_cantines, Justice éclatée en
       justice_pjj / justice_hors_pjj), corrigé par les corrections téléversées par la DGAL dans
       Metabase (SIRET exclus, ou forcés sur une tutelle ; une correction s'applique à toutes les
