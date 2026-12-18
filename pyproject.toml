@@ -36,6 +36,7 @@ dependencies = [
     "ipython>=9.5.0",
     "nh3==0.3.8",
     "openpyxl==3.1.5",
+    "pikepdf==10.18.4",
     "pillow==13.0.0",
     "psycopg2-binary>=2.9.10",
     "python-disposable>=0.0.106",
