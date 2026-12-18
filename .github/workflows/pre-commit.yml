@@ -49,6 +49,13 @@ jobs:
         run: |
           npm ci --ignore-scripts
 
+      # hook environments (ruff, sqlfluff, safety…): reinstalled on each run otherwise (~40s)
+      - name: Cache pre-commit hooks
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}
+
       # only on the files changed by the PR
       # talisman-commit only checks staged changes: nothing to check in CI (secrets are covered by GitGuardian on PRs)
       - name: Run pre-commit
