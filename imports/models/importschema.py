@@ -5,12 +5,12 @@ from django.conf import settings
 
 from common.utils import file_import
 
-SCHEMAS_FOLDER_PATH = "data/schemas/imports"
+SCHEMAS_FOLDER_PATH = "imports/schemas"
 
 
 class ImportSchema:
     """
-    A JSON Table Schema accepted by an import (stored in data/schemas/imports/)
+    A JSON Table Schema accepted by an import (stored in imports/schemas/)
     """
 
     def __init__(self, file_name):

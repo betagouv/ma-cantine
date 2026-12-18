@@ -7,12 +7,12 @@
         "required": true,
         "unique": true
       },
-      "description": "",
-      "example": "949",
+      "description": "L'établissement avec ce SIRET doit être déjà enregistré sur notre plateforme",
+      "example": "49463556926130",
       "format": "default",
-      "name": "cantine_id",
-      "title": "Numéro ID de l'établissement pour lequel créer ou modifier le bilan",
-      "type": "number"
+      "name": "siret",
+      "title": "SIRET de l'établissement",
+      "type": "any"
     },
     {
       "constraints": {
@@ -1346,7 +1346,7 @@
     }
   ],
   "homepage": "https://github.com/betagouv/ma-cantine",
-  "name": "import-bilans-detaille-id-2026",
-  "path": "https://raw.githubusercontent.com/betagouv/ma-cantine/refs/heads/main/data/schemas/imports/bilans_detaille_id_2026.json",
-  "title": "Schema import des bilans (detaille) par ID (format 2026)"
+  "name": "import-bilans-detaille-siret-2026",
+  "path": "https://raw.githubusercontent.com/betagouv/ma-cantine/refs/heads/main/imports/schemas/bilans_detaille_siret_2026.json",
+  "title": "Schema import des bilans (detaille) par SIRET (format 2026)"
 }

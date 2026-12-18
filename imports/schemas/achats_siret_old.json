@@ -133,6 +133,6 @@
   ],
   "homepage": "https://github.com/betagouv/ma-cantine",
   "name": "import-achats-siret-ancien-format",
-  "path": "https://raw.githubusercontent.com/betagouv/ma-cantine/refs/heads/main/data/schemas/imports/achats_siret_old.json",
+  "path": "https://raw.githubusercontent.com/betagouv/ma-cantine/refs/heads/main/imports/schemas/achats_siret_old.json",
   "title": "Schema import des achats via le SIRET de la cantine (ancien format)"
 }

@@ -493,6 +493,6 @@
   ],
   "homepage": "https://github.com/betagouv/ma-cantine",
   "name": "import-bilans-simple-siret-2026",
-  "path": "https://raw.githubusercontent.com/betagouv/ma-cantine/refs/heads/main/data/schemas/imports/bilans_simple_siret_2026.json",
+  "path": "https://raw.githubusercontent.com/betagouv/ma-cantine/refs/heads/main/imports/schemas/bilans_simple_siret_2026.json",
   "title": "Schema import des bilans (simple) par SIRET (format 2026)"
 }
