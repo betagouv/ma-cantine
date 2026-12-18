@@ -6,6 +6,47 @@ Ressources :
 - [release-please](https://github.com/google-github-actions/release-please-action) (automated releases)
 - [Semantic Versioning](https://semver.org/) & [Calendar Versioning](https://calver.org/)
 
+## [2026.69.1](https://github.com/betagouv/ma-cantine/compare/v2026.69.0...v2026.69.1) (2026-12-18)
+
+
+### Améliorations
+
+* **Bilans:** à partir de 2026, une cantine rattachée à un groupe peut déclarer 0 couverts (couverts additionnels) ([#7959](https://github.com/betagouv/ma-cantine/issues/7959)) ([ca85439](https://github.com/betagouv/ma-cantine/commit/ca85439c80809f31ff4d8cc57badbada665729f6))
+* **Couvers groupes:** rend la somme des couverts du groupe obligatoire et même minimum que les autres ([#7966](https://github.com/betagouv/ma-cantine/issues/7966)) ([3c6ec75](https://github.com/betagouv/ma-cantine/commit/3c6ec7598255b0771db4f17928498f347c5cd6b6))
+* **Invitations groupe:** change un message d'erreur ([#7961](https://github.com/betagouv/ma-cantine/issues/7961)) ([e5295a7](https://github.com/betagouv/ma-cantine/commit/e5295a770f1430503b575c95ac7e9ffe5922a88b))
+* **Télédéclaration:** affiche le logo du commerce équitable ([#7954](https://github.com/betagouv/ma-cantine/issues/7954)) ([999f4ee](https://github.com/betagouv/ma-cantine/commit/999f4eedcb2867fad0dadde622f79db4f294118d))
+* **Télédéclaration:** ajoute des groupes pour les volets thématiques ([#7952](https://github.com/betagouv/ma-cantine/issues/7952)) ([386a4e5](https://github.com/betagouv/ma-cantine/commit/386a4e5d3b263c2377b5be44565c6b82da1075e5))
+* **Télédéclaration:** améliore l'affichage du badge optionnel et du composant coût repas ([#7973](https://github.com/betagouv/ma-cantine/issues/7973)) ([18b33a4](https://github.com/betagouv/ma-cantine/commit/18b33a4dfa09dd211f5bc5f23ffa150c7a3d0800))
+* **Télédéclaration:** créé des groupes pour les étapes local + origine ([#7951](https://github.com/betagouv/ma-cantine/issues/7951)) ([15f8c39](https://github.com/betagouv/ma-cantine/commit/15f8c39f2f262886829fefa5cc0ada2d6701f954))
+* **Télédéclaration:** déplace les groupes de champs approvisionnement dans la config json ([#7950](https://github.com/betagouv/ma-cantine/issues/7950)) ([79143ce](https://github.com/betagouv/ma-cantine/commit/79143ce6309d9b2b599c364438ceada6ef7a587a))
+* **Télédéclaration:** diverses corrections suite à la nouvelle configuration ([#7968](https://github.com/betagouv/ma-cantine/issues/7968)) ([24625bc](https://github.com/betagouv/ma-cantine/commit/24625bcf68fb45f2e5b29cbbafd2af0229b250fb))
+* **Télédéclaration:** permet de réinitialiser des étapes des approvisionnements ([#7953](https://github.com/betagouv/ma-cantine/issues/7953)) ([43417e8](https://github.com/betagouv/ma-cantine/commit/43417e8ef6cb0f597a5876e299a7ca6f8725be71))
+* **Télédéclaration:** simplifie le code avec la nouvelle structure ([#7949](https://github.com/betagouv/ma-cantine/issues/7949)) ([77810d3](https://github.com/betagouv/ma-cantine/commit/77810d37e6d1bffb1c0fc78ccfae3ac5c47d25b3))
+
+
+### Corrections (bugs, typos...)
+
+* **Sécurité:** API: initialData réservé à la session web (pas de contournement des scopes OAuth) ([#7944](https://github.com/betagouv/ma-cantine/issues/7944)) ([d5bb86e](https://github.com/betagouv/ma-cantine/commit/d5bb86e54e7aefdd64d66f09f6353bdeaa584e47))
+* **Sécurité:** API: réserver les actions anti-gaspi à l'application web ([#7942](https://github.com/betagouv/ma-cantine/issues/7942)) ([0f9844b](https://github.com/betagouv/ma-cantine/commit/0f9844b5d9f0a1a56cbb13de6103d22a37a8ec72))
+* **Sécurité:** API: réserver les avis à l'application web ([#7943](https://github.com/betagouv/ma-cantine/issues/7943)) ([2f394b1](https://github.com/betagouv/ma-cantine/commit/2f394b146d73552e8e8ef27d8486e1260d7ac919))
+* **Sécurité:** API: réserver les résumés d'achats à l'application web ([#7941](https://github.com/betagouv/ma-cantine/issues/7941)) ([b81ef7b](https://github.com/betagouv/ma-cantine/commit/b81ef7b58d4b76fb33c5abbb39363ab85a0b752f))
+* **Sécurité:** API: unlink satellite ne renvoie plus la fiche complète du groupe (204) ([#7957](https://github.com/betagouv/ma-cantine/issues/7957)) ([cf2d8a2](https://github.com/betagouv/ma-cantine/commit/cf2d8a2748161c2fb2085de4622b2dd26e192416))
+* **Sécurité:** Factures: retirer le JavaScript des PDF avant stockage ([#7976](https://github.com/betagouv/ma-cantine/issues/7976)) ([837a20f](https://github.com/betagouv/ma-cantine/commit/837a20fb23e89f35033ac2faa282ce2e023442b9))
+* **Télédéclaration:** corrige l'affichage des erreurs de l'étape "Couvert groupe" ([#7958](https://github.com/betagouv/ma-cantine/issues/7958)) ([29ea22a](https://github.com/betagouv/ma-cantine/commit/29ea22a2d61d3b004398063030c954c89d3ed407))
+
+
+### Technique
+
+* **Cache:** pré-remplit les caches des dépendances sur staging, réutilisables par toutes les PR ([#7979](https://github.com/betagouv/ma-cantine/issues/7979)) ([54e18d7](https://github.com/betagouv/ma-cantine/commit/54e18d702131719113150aecbf4b83ac47c400b5))
+* **Migrations:** vérifie qu'aucune migration ne manque ([#7962](https://github.com/betagouv/ma-cantine/issues/7962)) ([857d84a](https://github.com/betagouv/ma-cantine/commit/857d84ab00c08a12f3afa2e6cc6b7b100d83bdd4))
+* **pre-commit:** eslint utilise le eslint de 2024-frontend/node_modules ([#7964](https://github.com/betagouv/ma-cantine/issues/7964)) ([b55bf0d](https://github.com/betagouv/ma-cantine/commit/b55bf0df1adc32faf0354b7c86fc6a6c8c317145))
+* **pre-commit:** lance les hooks pre-commit sur les fichiers modifiés des PR ([#7963](https://github.com/betagouv/ma-cantine/issues/7963)) ([0784333](https://github.com/betagouv/ma-cantine/commit/078433362aee35369086c0bdf483f637883d7367))
+* **pre-commit:** met en cache les environnements des hooks ([#7978](https://github.com/betagouv/ma-cantine/issues/7978)) ([f533e58](https://github.com/betagouv/ma-cantine/commit/f533e588b12948b73c9349136de4d2d3adb160cb))
+* **pre-commit:** Sécurité: ajoute `Talisman` pour inspecter les commits ([#7965](https://github.com/betagouv/ma-cantine/issues/7965)) ([c2a1c02](https://github.com/betagouv/ma-cantine/commit/c2a1c021ed3adb4cd7061ed51a85c0913f2f01d9))
+* **release-please:** le check des titres de PR passe de pull_request_target à pull_request ([#7980](https://github.com/betagouv/ma-cantine/issues/7980)) ([8d5c42f](https://github.com/betagouv/ma-cantine/commit/8d5c42fdd94356e0ecf12516cda2754a60b26c21))
+* **Télédéclaration:** détaille la structure du tunnel et ajoute le conditionnel ([#7947](https://github.com/betagouv/ma-cantine/issues/7947)) ([ce58172](https://github.com/betagouv/ma-cantine/commit/ce5817224490cbed7d0339143c57a2e95b63dfab))
+* **Télédéclaration:** sépare la structure du tunnel et la surcouche des champs en 2 fichiers ([#7946](https://github.com/betagouv/ma-cantine/issues/7946)) ([29eacba](https://github.com/betagouv/ma-cantine/commit/29eacbacee3610585cba0d61cf49d9d580edcc5b))
+
 ## [2026.69.0](https://github.com/betagouv/ma-cantine/compare/v2026.68.0...v2026.69.0) (2026-12-14)
 
 
