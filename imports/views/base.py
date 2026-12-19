@@ -12,8 +12,8 @@ from rest_framework.views import APIView
 
 from api.permissions import IsAuthenticated
 from common.api import validata
-from common.utils import file_import
 from data.models import EventLog, ImportFailure
+from imports.utils import file_import
 
 logger = logging.getLogger(__name__)
 
