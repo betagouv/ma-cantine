@@ -39,7 +39,7 @@ Bilans : dans les messages d'erreur, le nom des champs est celui de `teledeclara
 ## Ce qui reste ailleurs
 
 - `ImportFailure` : `data/models/importfailure.py` (`ImportType` est dans `imports/models/importtype.py`)
-- utilitaires : `common/utils/file_import.py` & `common/api/validata.py` (aussi utilisés hors imports)
+- utilitaires : `common/api/validata.py` (aussi utilisé par l'export open data)
 
 ## À faire
 

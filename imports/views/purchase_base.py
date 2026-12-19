@@ -10,7 +10,7 @@ from rest_framework.exceptions import PermissionDenied
 from api.serializers import PurchaseSerializer
 from imports.views.base import BaseImportView
 from common.utils import siret as utils_siret
-from common.utils import file_import
+from imports.utils import file_import
 from data.models import Canteen, Purchase
 from imports.models import ImportType
 from data.models.creation_source import CreationSource

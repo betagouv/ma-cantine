@@ -3,7 +3,7 @@ from functools import cached_property
 
 from django.conf import settings
 
-from common.utils import file_import
+from imports.utils import file_import
 
 SCHEMAS_FOLDER_PATH = "imports/schemas"
 
