@@ -1,10 +1,8 @@
 import logging
 
-from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError
 from django.db.models import Exists, OuterRef
-from django.http import HttpResponse, HttpResponseBadRequest, HttpResponseServerError
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework.generics import ListAPIView, ListCreateAPIView, RetrieveUpdateAPIView, get_object_or_404
 from rest_framework.pagination import LimitOffsetPagination
@@ -26,7 +24,6 @@ from api.serializers import (
     DiagnosticSatelliteNombreRepasAnUpdateSerializer,
 )
 from api.views.utils import get_oauth_application, update_change_reason_with_auth
-from common.utils import file_import, send_mail
 from data.models import Canteen, Teledeclaration
 from data.models.creation_source import CreationSource
 from data.models.diagnostic import Diagnostic
@@ -314,42 +311,6 @@ class DiagnosticSatellitesNombreRepasAnView(APIView):
         diagnostic.save()  # also syncs the list with the satellites of the groupe
         update_change_reason_with_auth(self, diagnostic)
         return self._get_response(diagnostic)
-
-
-class EmailDiagnosticImportFileView(APIView):
-    permission_classes = [IsAuthenticated]
-
-    def post(self, request):
-        try:
-            self.file = request.data["file"]
-            file_import.validate_file_size(self.file)
-            file_import.validate_file_format(self.file)
-            email = request.data.get("email", request.user.email).strip()
-            context = {
-                "from": email,
-                "name": request.data.get("name", request.user.get_full_name()),
-                "message": request.data.get("message", ""),
-            }
-            send_mail(
-                subject="Fichier pour l'import de diagnostics massif",
-                to=[settings.CONTACT_EMAIL],
-                reply_to=[email],
-                template="unusual_diagnostic_import_file",
-                attachments=[(self.file.name, self.file.read(), self.file.content_type)],
-                context=context,
-            )
-        except ValidationError as e:
-            logger.warning(
-                f"{request.user.id} tried to upload a file that is too large (over {settings.UPLOAD_MAX_SIZE}):\n{e}"
-            )
-            return HttpResponseBadRequest()
-        except Exception as e:
-            logger.exception(
-                f"User {request.user.id} encountered an error when trying to email a diagnostic import file:\n{e}"
-            )
-            return HttpResponseServerError()
-
-        return HttpResponse()
 
 
 class DiagnosticsToTeledeclareListView(ListAPIView):

@@ -31,7 +31,6 @@ from api.views import (
     DiagnosticTeledeclarationCancelView,
     DiagnosticTeledeclarationCreateView,
     DiagnosticTeledeclarationPdfView,
-    EmailDiagnosticImportFileView,
     InitialDataView,
     InquiryView,
     LoggedUserView,
@@ -275,7 +274,6 @@ urlpatterns = {
         name="remove_manager",
     ),
     path("", include("imports.urls")),
-    path("emailDiagnosticImportFile/", EmailDiagnosticImportFileView.as_view(), name="email_diagnostic_file"),
     path("campaignDates/", TeledeclarationCampaignDatesListView.as_view(), name="list_teledeclaration_campaign_dates"),
     path(
         "campaignDates/<int:year>/",
