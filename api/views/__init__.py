@@ -42,7 +42,6 @@ from .diagnostic import (  # noqa: F401
     DiagnosticRetrieveUpdateView,
     DiagnosticSatellitesNombreRepasAnView,
     DiagnosticsToTeledeclareListView,
-    EmailDiagnosticImportFileView,
 )
 from .diagnostic_v2 import (  # noqa: F401
     DiagnosticV2ListCreateView,
