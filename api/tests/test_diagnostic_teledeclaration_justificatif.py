@@ -604,7 +604,7 @@ class DiagnosticTeledeclarationJustificatif2026Test(APITestCase):
 
         html = self._render(diagnostic)
 
-        self.assertIn("jusqu'à la clôture de la télédéclaration, 31 mars 2027", html)
+        self.assertIn("jusqu'à la clôture de la télédéclaration, 30 avril 2027", html)
 
     def test_display_a_sentence_if_volet_is_empty(self):
         volets = ["GASPILLAGE", "DIVERSIFICATION", "PLASTIQUE", "INFORMATION"]

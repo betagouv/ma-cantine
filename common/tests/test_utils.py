@@ -33,14 +33,15 @@ class CampaignDatesTest(TestCase):
                 self.assert_campaign_state(year, True, False)
 
     def test_date_between_campaign_and_correction(self):
-        with freeze_time(date_between_campaign_and_campaign_correction(2024)):
-            self.assert_campaign_state(2024, False, False)
+        for year in [2024, 2026]:
+            with self.subTest(year=year), freeze_time(date_between_campaign_and_campaign_correction(year)):
+                self.assert_campaign_state(year, False, False)
         for year in [2022, 2025]:  # no correction, or no gap
             with self.subTest(year=year), self.assertRaises(AssertionError):
                 date_between_campaign_and_campaign_correction(year)
 
     def test_date_in_correction(self):
-        for year in [2023, 2024, 2025]:
+        for year in [2023, 2024, 2025, 2026]:
             with self.subTest(year=year), freeze_time(date_in_campaign_correction(year)):
                 self.assert_campaign_state(year, False, True)
         with self.assertRaises(AssertionError):
