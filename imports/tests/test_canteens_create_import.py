@@ -7,11 +7,12 @@ from freezegun import freeze_time
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from api.tests.utils import assert_import_failure_created, assert_import_success_created, authenticate
+from api.tests.utils import authenticate
 from common.tests.utils import date_after_campaign, date_in_campaign
 from data.factories import CanteenFactory, DiagnosticFactory, UserFactory
 from data.models import Canteen, Sector
 from imports.models import ImportType
+from imports.tests.utils import assert_import_failure_created, assert_import_success_created
 from data.models.creation_source import CreationSource
 
 
