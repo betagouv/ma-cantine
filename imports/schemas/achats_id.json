@@ -206,6 +206,6 @@
   ],
   "homepage": "https://github.com/betagouv/ma-cantine",
   "name": "import-achats-id",
-  "path": "https://raw.githubusercontent.com/betagouv/ma-cantine/refs/heads/main/data/schemas/imports/achats_id.json",
+  "path": "https://raw.githubusercontent.com/betagouv/ma-cantine/refs/heads/main/imports/schemas/achats_id.json",
   "title": "Schema import des achats via l'ID de la cantine"
 }
