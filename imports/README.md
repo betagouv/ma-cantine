@@ -26,7 +26,7 @@ Toutes les vues héritent de `BaseImportView` (`imports/views/base.py`) :
 
 ## Schémas
 
-Chaque import déclare le schéma contre lequel valider le fichier (`_get_schema()`, qui renvoie un `ImportSchema`, dans `imports/models/importschema.py`). Le fichier du schéma est dans `imports/schemas/` : Validata le lit depuis GitHub, sur la branche `GIT_BRANCH` (de même que le frontend, pour afficher les colonnes attendues).
+Chaque import déclare le schéma contre lequel valider le fichier (`_get_schema()`, qui renvoie un `ImportSchema`, dans `imports/models/importschema.py`). Le fichier du schéma est dans `imports/schemas/` : Validata le lit depuis GitHub, sur la branche `GIT_BRANCH` (de même que le frontend, pour afficher les colonnes attendues). Les schémas des bilans et des gestionnaires sont générés par la commande `generate_import_schema` (`imports/management/commands/generate_import_schema.py`).
 
 Les valeurs d'une ligne sont lues par nom de colonne (`_get_row_dict()`, avec les colonnes du schéma), et non par position.
 
@@ -38,7 +38,6 @@ Bilans : dans les messages d'erreur, le nom des champs est celui de `teledeclara
 
 ## Ce qui reste ailleurs
 
-- génération des schémas de bilans : `macantine/management/commands/generate_import_schema.py`
 - `ImportFailure` : `data/models/importfailure.py` (`ImportType` est dans `imports/models/importtype.py`)
 - utilitaires : `common/utils/file_import.py` & `common/api/validata.py` (aussi utilisés hors imports)
 
