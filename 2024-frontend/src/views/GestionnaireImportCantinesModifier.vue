@@ -9,9 +9,9 @@ const exampleFile = {
   size: "6 ko",
 }
 const filePreviews = {
-  success: "importer_des_cantines_modifier_exemple_fichier_accepte.jpg",
+  success: "importer_des_cantines_modifier_exemple_fichier_accepte.jpg?v=2",
   altSuccess: "Exemple de fichier accepté pour modifier des cantines, qui contient les bons noms de colonnes et les bonnes valeurs",
-  error: "importer_des_cantines_modifier_exemple_fichier_rejete.jpg",
+  error: "importer_des_cantines_modifier_exemple_fichier_rejete.jpg?v=2",
   altError: "Exemple de fichier rejeté pour modifier des cantines, qui contient des erreurs dans les colonnes ou les valeurs",
 }
 const links = [
