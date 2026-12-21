@@ -15,7 +15,10 @@ class TeledeclarationQuerySetTest(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.valid_canteen_1 = CanteenFactory(
-            siret="92341284500011", production_type=Canteen.ProductionType.CENTRAL, skip_validations=True
+            siret="92341284500011",
+            production_type=Canteen.ProductionType.CENTRAL,
+            yearly_meal_count=1000,
+            skip_validations=True,
         )
         cls.valid_canteen_2 = CanteenFactory(siret=None, siren_unite_legale="123456789")
         cls.valid_canteen_3 = CanteenFactory(siret=None, siren_unite_legale="123456789")

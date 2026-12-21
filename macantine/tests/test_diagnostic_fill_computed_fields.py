@@ -149,7 +149,9 @@ class DiagnosticFillComputedFieldsCommandGeneratedFromGroupeTest(TestCase):
     def test_run_on_diagnostic_generated_from_groupe_diagnostic(self):
         user = UserFactory()
         canteen_groupe = CanteenFactory(production_type=Canteen.ProductionType.GROUPE, managers=[user])
-        CanteenFactory(production_type=Canteen.ProductionType.ON_SITE_CENTRAL, groupe=canteen_groupe)
+        CanteenFactory(
+            production_type=Canteen.ProductionType.ON_SITE_CENTRAL, groupe=canteen_groupe, yearly_meal_count=1000
+        )
         diagnostic_groupe = DiagnosticFactory(
             canteen=canteen_groupe,
             year=2025,
