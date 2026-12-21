@@ -139,7 +139,7 @@ class CanteensUpdateImportView(BaseImportView):
             else None
         )
         daily_meal_count = row_dict["nombre_repas_jour"]
-        yearly_meal_count = row_dict["nombre_repas_an"]
+        yearly_meal_count = row_dict["nombre_repas_an"] or None
         sector_list = [
             next(value for value, label in Sector.choices if label == sector.strip().replace("’", "'"))
             for sector in row_dict["secteurs"].strip().split(",")
