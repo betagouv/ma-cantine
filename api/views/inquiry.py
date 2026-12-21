@@ -6,7 +6,7 @@ from rest_framework import status
 from rest_framework.exceptions import ValidationError
 from rest_framework.views import APIView
 
-import common.utils as utils
+from common.utils import mail as utils_mail
 
 logger = logging.getLogger(__name__)
 
@@ -31,7 +31,7 @@ class InquiryView(APIView):
                 "details": meta.items(),
             }
 
-            utils.send_mail(
+            utils_mail.send_mail(
                 template="email_contact", context=context, subject=title, to=[settings.CONTACT_EMAIL], reply_to=[email]
             )
 
