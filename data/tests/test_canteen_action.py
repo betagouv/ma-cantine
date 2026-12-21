@@ -28,9 +28,9 @@ class CanteenActionTestCase(TestCase):
 
     @freeze_time(date_in_campaign(2024))
     def test_canteen_missing_data_actions(self):
-        # has diagnostic, but missing data (yearly_meal_count)
+        # has diagnostic, but missing data (daily_meal_count)
         DiagnosticFactory(canteen=self.canteen_site, year=2024, valeur_totale=100)
-        self.canteen_site.yearly_meal_count = None
+        self.canteen_site.daily_meal_count = None
         self.canteen_site.save(skip_validations=True)
 
         canteen_qs = Canteen.objects.annotate_with_action_for_year(2024)
@@ -41,7 +41,7 @@ class CanteenActionTestCase(TestCase):
         )
 
         # has diagnostic, but still missing data (line_ministry)
-        self.canteen_site.yearly_meal_count = 1000
+        self.canteen_site.daily_meal_count = 12
         self.canteen_site.economic_model = Canteen.EconomicModel.PUBLIC
         self.canteen_site.sector_list = [Sector.ADMINISTRATION_ARMEE]
         self.canteen_site.line_ministry = None
@@ -243,7 +243,7 @@ class CanteenActionTestCase(TestCase):
         # add satellite, no diagnostic, canteen missing data
         self.canteen_satellite.groupe = self.canteen_groupe_2_without_satellites
         self.canteen_satellite.save(skip_validations=True)
-        self.canteen_groupe_2_without_satellites.yearly_meal_count = None
+        self.canteen_groupe_2_without_satellites.daily_meal_count = None
         self.canteen_groupe_2_without_satellites.save(skip_validations=True)
 
         canteen_qs = Canteen.objects.annotate_with_action_for_year(2024)
@@ -290,12 +290,12 @@ class CanteenActionTestCase(TestCase):
         )
 
         # has satellite, diagnostic filled (2024), canteen data filled, new satellite missing data
-        self.canteen_groupe_2_without_satellites.yearly_meal_count = 1000
+        self.canteen_groupe_2_without_satellites.daily_meal_count = 12
         self.canteen_groupe_2_without_satellites.save(skip_validations=True)
         new_canteen_satellite = CanteenFactory(
             production_type=Canteen.ProductionType.ON_SITE_CENTRAL,
             groupe=self.canteen_groupe_2_without_satellites,
-            yearly_meal_count=None,
+            daily_meal_count=None,
             skip_validations=True,
         )
 
@@ -307,7 +307,7 @@ class CanteenActionTestCase(TestCase):
         )
 
         # has satellites filled, diagnostic filled (2024), canteen data filled
-        new_canteen_satellite.yearly_meal_count = 1000
+        new_canteen_satellite.daily_meal_count = 12
         new_canteen_satellite.save(skip_validations=True)
 
         canteen_qs = Canteen.objects.annotate_with_action_for_year(2024)
@@ -373,7 +373,7 @@ class CanteenActionTestCase(TestCase):
         canteen_satellite_incorrect = CanteenFactory(
             production_type=Canteen.ProductionType.ON_SITE_CENTRAL,
             groupe=canteen_groupe_with_satellites_incorrect,
-            yearly_meal_count=None,  # missing data
+            daily_meal_count=None,  # missing data
             skip_validations=True,
         )
         DiagnosticFactory(

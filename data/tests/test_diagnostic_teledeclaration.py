@@ -119,7 +119,7 @@ class DiagnosticModelTeledeclareMethodTest(TestCase):
 
     @freeze_time(date_in_campaign(2024))
     def test_cannot_teledeclare_a_diagnostic_if_canteen_missing_data(self):
-        self.canteen_site.yearly_meal_count = None  # missing data
+        self.canteen_site.daily_meal_count = None  # missing data
         self.canteen_site.save(skip_validations=True)
         self.canteen_site.refresh_from_db()
         self.assertRaises(ValidationError, self.diagnostic_site.teledeclare, applicant=self.user)
@@ -134,7 +134,7 @@ class DiagnosticModelTeledeclareMethodTest(TestCase):
 
     @freeze_time(date_in_campaign(2024))
     def test_cannot_teledeclare_a_diagnostic_if_canteen_groupe_has_satellite_missing_data(self):
-        self.canteen_satellite.yearly_meal_count = None  # missing data
+        self.canteen_satellite.daily_meal_count = None  # missing data
         self.canteen_satellite.save(skip_validations=True)
         self.canteen_satellite.refresh_from_db()
         # fill the diagnostic
