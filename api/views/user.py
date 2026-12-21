@@ -14,7 +14,7 @@ from rest_framework.response import Response
 
 from api.permissions import IsAuthenticated, IsProfileOwner
 from api.serializers import LoggedUserSerializer, PasswordSerializer, UserInfoSerializer
-from common.utils import send_mail
+from common.utils import mail as utils_mail
 
 logger = logging.getLogger(__name__)
 
@@ -95,7 +95,7 @@ class UpdateUserView(UpdateAPIView):
             "protocol": settings.PROTOCOL,
             "domain": settings.HOSTNAME,
         }
-        send_mail(
+        utils_mail.send_mail(
             subject="Confirmation de votre changement d'adresse email - ma cantine",
             template="auth/account_activate_email",
             context=context,

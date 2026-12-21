@@ -11,14 +11,13 @@ from django.http import HttpResponse, HttpResponseRedirect
 from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 from django.utils.cache import patch_response_headers
-from django.utils.encoding import force_bytes
-from django.utils.http import url_has_allowed_host_and_scheme, urlsafe_base64_decode, urlsafe_base64_encode
+from django.utils.http import url_has_allowed_host_and_scheme, urlsafe_base64_decode
 from django.views.decorators.clickjacking import xframe_options_exempt
 from django.views.generic import FormView, TemplateView, View
 from magicauth.views import LoginView as MagicauthLoginView
 
 from common.cache.utils import CACHE_TIMEOUT_1_day, get_or_set_cache
-from common.utils import send_mail
+from common.utils import mail as utils_mail
 from web.forms import LoginUserForm, RegisterUserForm
 from web.sitemaps import BlogPostSitemap, CanteenSitemap, PartnerSitemap, WebSitemap
 
@@ -119,7 +118,7 @@ class RegisterUserView(FormView):
         login(self.request, user, backend=settings.DEFAULT_AUTH_BACKEND)
         email = form.cleaned_data["email"]
         try:
-            _send_activation_email(email)
+            utils_mail.send_activation_email(email)
         except Exception:
             self.success_url = reverse_lazy("registration_email_sent_error", kwargs={"email": email})
             return super().form_valid(form)
@@ -146,7 +145,7 @@ class ActivationTokenView(View):
     def post(self, request, *args, **kwargs):
         email = request.POST.get("email")
         try:
-            _send_activation_email(email)
+            utils_mail.send_activation_email(email)
         except Exception:
             return redirect(reverse_lazy("registration_email_sent_error", kwargs={"email": email}))
         # same redirect whether or not this email is actually registered/unconfirmed: avoid leaking that
@@ -213,35 +212,6 @@ class AccountActivationView(View):
             return redirect(reverse_lazy("app"))
         else:
             return redirect(reverse_lazy("invalid_token"))
-
-
-def _send_activation_email(email):
-    # NOTE: must never log the requester in here — this is reachable unauthenticated
-    # (ActivationTokenView.post) with an attacker-supplied email and no credential check.
-    if not email:
-        return
-    try:
-        user = get_user_model().objects.get(email=email, email_confirmed=False)
-    except get_user_model().DoesNotExist:
-        # Don't reveal whether this email is registered or already confirmed: the caller
-        # must treat this exactly like a successful send (same redirect either way).
-        return
-    try:
-        token = tokens.default_token_generator.make_token(user)
-        context = {
-            "token": token,
-            "uid": urlsafe_base64_encode(force_bytes(user.pk)),
-            "protocol": settings.PROTOCOL,
-            "domain": settings.HOSTNAME,
-        }
-        send_mail(
-            subject="Confirmation de votre adresse email - ma cantine",
-            template="auth/account_activate_email",
-            context=context,
-            to=[user.email],
-        )
-    except Exception:
-        raise Exception("Error occurred : the mail could not be sent.")
 
 
 class OIDCLoginView(View):

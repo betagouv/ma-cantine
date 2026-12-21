@@ -4,7 +4,7 @@ from django.conf import settings
 from django.db import models
 from django.utils.timezone import now
 
-from common.utils import send_mail
+from common.utils import mail as utils_mail
 from data.models import Canteen
 
 logger = logging.getLogger(__name__)
@@ -60,7 +60,7 @@ class Message(models.Model):
         }
 
         try:
-            send_mail(
+            utils_mail.send_mail(
                 subject=f"Un message pour {self.canteen_name}",
                 to=recipients,
                 reply_to=reply_to,

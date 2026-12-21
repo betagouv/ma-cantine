@@ -24,7 +24,7 @@ from api.serializers import (
     ManagingTeamSerializer,
     MinimalCanteenSerializer,
 )
-from common.utils import send_mail
+from common.utils import mail as utils_mail
 from data.models import Canteen, ManagerInvitation
 
 logger = logging.getLogger(__name__)
@@ -129,7 +129,7 @@ class AddManagerView(APIView):
                 "protocol": settings.PROTOCOL,
                 "domain": settings.HOSTNAME,
             }
-            send_mail(
+            utils_mail.send_mail(
                 subject="Invitation à gérer une cantine sur ma cantine",
                 template="auth/manager_invitation",
                 context=context,
@@ -154,7 +154,7 @@ class AddManagerView(APIView):
                 "canteen": canteen.name,
                 "canteen_url": f"{protocol}://{domain}{canteen_path}",
             }
-            send_mail(
+            utils_mail.send_mail(
                 subject=f"Vous pouvez gérer la cantine « {canteen.name} »",
                 template="auth/manager_add_notification",
                 context=context,
@@ -232,7 +232,7 @@ class TeamJoinRequestView(APIView):
             if not recipients:
                 recipients.append(settings.CONTACT_EMAIL)
 
-            send_mail(
+            utils_mail.send_mail(
                 subject=f"{name} voudrait rejoindre l'équipe de gestion de la cantine {canteen.name}",
                 to=recipients,
                 reply_to=[email],
