@@ -1297,6 +1297,8 @@ class DiagnosticListRecapApiTest(APITestCase):
         self.assertIsNone(body[0]["canteenDiagnosticApproStats"])
         self.assertIsNone(body[0]["generatedFromGroupeDiagnosticApproStats"])
         self.assertIsNone(body[0]["canteenDiagnosticThematiquesStats"])
+        self.assertIsNone(body[0]["canteenDiagnosticNombreRepasAn"])
+        self.assertIsNone(body[0]["generatedFromGroupeDiagnosticNombreRepasAn"])
         # 2025
         self.assertEqual(body[1]["year"], 2025)
         self.assertEqual(body[1]["isTeledeclared"], True)
@@ -1320,6 +1322,62 @@ class DiagnosticListRecapApiTest(APITestCase):
         self.assertIn("objectifsPlastiqueAtteints", thematiques_stats)
         self.assertIn("objectifsGaspillageAtteints", thematiques_stats)
         self.assertTrue(thematiques_stats["objectifsInformationAtteints"])
+        self.assertIsNone(body[1]["canteenDiagnosticNombreRepasAn"])  # new in 2026
+
+    @freeze_time(date_in_campaign(2026))
+    @authenticate
+    def test_list_recap_diagnostics_nombre_repas_an(self):
+        """
+        [NEW in 2026] raw values: the canteen's own diagnostic (canteen in a groupe: the "couverts additionnels")
+        & the generated diagnostic (the canteen's share, declared by the groupe)
+        """
+        canteen_groupe = CanteenFactory(production_type=Canteen.ProductionType.GROUPE, managers=[authenticate.user])
+        canteen_satellite = CanteenFactory(
+            production_type=Canteen.ProductionType.ON_SITE_CENTRAL, groupe=canteen_groupe, managers=[authenticate.user]
+        )
+        url = reverse("diagnostic_list_recap", kwargs={"canteen_pk": canteen_satellite.id})
+
+        # own diagnostic only
+        diagnostic_satellite = DiagnosticFactory(
+            canteen=canteen_satellite, year=2026, diagnostic_type=Diagnostic.DiagnosticType.COMPLETE, nombre_repas_an=0
+        )
+
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        recap_2026 = next(recap for recap in response.json() if recap["year"] == 2026)
+        self.assertEqual(recap_2026["canteenDiagnosticId"], diagnostic_satellite.id)
+        self.assertEqual(recap_2026["canteenDiagnosticNombreRepasAn"], 0)
+        self.assertIsNone(recap_2026["generatedFromGroupeDiagnosticNombreRepasAn"])
+
+        # the groupe teledeclares, then 1TD1Site generates the canteen's diagnostic (its share of the groupe)
+        diagnostic_groupe = DiagnosticFactory(
+            canteen=canteen_groupe,
+            year=2026,
+            diagnostic_type=Diagnostic.DiagnosticType.COMPLETE,
+            satellites_nombre_repas_an_list=[{"id": canteen_satellite.id, "nombre_repas_an": 500}],
+        )
+        diagnostic_groupe.teledeclare(applicant=authenticate.user, skip_validations=True)
+        call_command("teledeclaration_generate_1td1site", year=2026, apply=True)
+        diagnostic_satellite_generated = Diagnostic.all_objects.get(
+            canteen=canteen_satellite, year=2026, generated_from_groupe_diagnostic=True
+        )
+
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        recap_2026 = next(recap for recap in response.json() if recap["year"] == 2026)
+        self.assertEqual(recap_2026["canteenDiagnosticNombreRepasAn"], 0)
+        self.assertEqual(recap_2026["generatedFromGroupeDiagnosticId"], diagnostic_satellite_generated.id)
+        self.assertEqual(recap_2026["generatedFromGroupeDiagnosticNombreRepasAn"], 500)
+
+        # groupe: raw value (empty, the sum of its canteens is used instead)
+        response = self.client.get(reverse("diagnostic_list_recap", kwargs={"canteen_pk": canteen_groupe.id}))
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        recap_2026 = next(recap for recap in response.json() if recap["year"] == 2026)
+        self.assertEqual(recap_2026["canteenDiagnosticId"], diagnostic_groupe.id)
+        self.assertIsNone(recap_2026["canteenDiagnosticNombreRepasAn"])
 
     @freeze_time(date_in_campaign(2025))
     @authenticate
