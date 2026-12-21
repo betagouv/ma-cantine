@@ -417,6 +417,7 @@ MAGICAUTH_ENABLE_2FA = False
 MAGICAUTH_EMAIL_UNKNOWN_CALLBACK = "macantine.magicauth.ignore_unknown_email"
 
 OAUTH2_PROVIDER = {
+    "OAUTH2_VALIDATOR_CLASS": "macantine.oauth2.MaCantineOAuth2Validator",
     "PKCE_REQUIRED": False,
     "SCOPES": {
         "user:read": "Lire votre profil utilisateur",
