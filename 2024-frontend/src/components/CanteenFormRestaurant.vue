@@ -149,7 +149,6 @@ const resetFields = () => {
   form.sectorList = []
   form.lineMinistry = null
   form.dailyMealCount = null
-  form.yearlyMealCount = null
   form.centralProducerSiret = null
   form.postalCode = null
   form.citySelector = null
@@ -171,7 +170,6 @@ const prefillFields = () => {
   form.sectorList = props.establishmentData.sectorList
   form.lineMinistry = props.establishmentData.lineMinistry
   form.dailyMealCount = props.establishmentData.dailyMealCount
-  form.yearlyMealCount = props.establishmentData.yearlyMealCount
   form.centralProducerSiret = props.establishmentData.centralProducerSiret
   form.postalCode = props.establishmentData.postalCode
   form.city = props.establishmentData.city
@@ -207,9 +205,7 @@ const changeProductionMode = () => {
 }
 
 /* Fields verification */
-const { required, integer, minValue, maxValue, requiredIf, minLength, maxLength } = useValidators()
-const yearlyMealMinValue = computed(() => Math.max(form.dailyMealCount, 420))
-const dailyMealMaxValue = computed(() => form.yearlyMealCount)
+const { required, integer, minValue, requiredIf, minLength, maxLength } = useValidators()
 const siretIsRequired = computed(() => form.hasSiret === "has-siret")
 const sirenIsRequired = computed(() => form.hasSiret === "no-siret")
 
@@ -240,8 +236,7 @@ const rules = {
     ),
   },
   lineMinistry: { required: requiredIf(showLineMinistry) },
-  dailyMealCount: { required, integer, minValue: minValue(3), maxValue: maxValue(dailyMealMaxValue) },
-  yearlyMealCount: { required, integer, minValue: minValue(yearlyMealMinValue) },
+  dailyMealCount: { required, integer, minValue: minValue(3) },
   noSiret: {
     beChecked: helpers.withMessage("La case doit être cochée", (value) => !showCheckboxNoSiret.value || value),
   },
@@ -399,15 +394,6 @@ if (props.establishmentData) {
               :label-visible="true"
               type="number"
               :error-message="formatError(v$.dailyMealCount)"
-            />
-          </div>
-          <div class="fr-col-12 fr-col-md-6">
-            <DsfrInputGroup
-              v-model="form.yearlyMealCount"
-              label="Par an"
-              :label-visible="true"
-              type="number"
-              :error-message="formatError(v$.yearlyMealCount)"
             />
           </div>
         </div>
