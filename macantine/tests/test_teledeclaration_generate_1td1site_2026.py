@@ -141,3 +141,17 @@ class Teledeclaration1Td1Site2026Test(TestCase):
         satellite_3_diagnostic = self._get_generated_diagnostic(satellite_3)
         self.assertIsNone(satellite_3_diagnostic.nombre_repas_an)
         self.assertIsNone(satellite_3_diagnostic.valeur_totale)
+
+    def test_valid_td_site_by_year_uses_generated_diagnostics(self):
+        """
+        The stats (Observatoire) use the diagnostics generated for the satellites, instead of the groupe's one
+        """
+        groupe_diagnostic = self._teledeclare_groupe_diagnostic(valeur_totale=10000, valeur_bio=2000)
+
+        call_command("teledeclaration_generate_1td1site", year=2026, apply=True)
+
+        diagnostics = Diagnostic.all_objects.valid_td_site_by_year(2026)
+        self.assertEqual(diagnostics.count(), 2)
+        self.assertNotIn(groupe_diagnostic, diagnostics)
+        self.assertIn(self._get_generated_diagnostic(self.satellite_1), diagnostics)
+        self.assertIn(self._get_generated_diagnostic(self.satellite_2), diagnostics)
