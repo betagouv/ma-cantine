@@ -71,6 +71,12 @@ class MaCanteenUserAdmin(UserAdmin):
     fieldsets = (
         (None, {"fields": ("email", "password")}),
         (
+            "Confirmation de l'adresse email",
+            {
+                "fields": ("email_confirmed",),
+            },
+        ),
+        (
             "MonComptePro",
             {
                 "fields": (
@@ -99,7 +105,6 @@ class MaCanteenUserAdmin(UserAdmin):
             {
                 "fields": (
                     "is_active",
-                    "email_confirmed",
                     "is_staff",
                     "is_superuser",
                     "has_totp_device",
