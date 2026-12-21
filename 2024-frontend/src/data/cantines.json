@@ -1,4 +1,17 @@
 {
+  "actions": {
+    "addSatellites": "10_add_satellites",
+    "prefillDiagnostic": "18_prefill_diagnostic",
+    "createDiagnostic": "20_create_diagnostic",
+    "fillDiagnostic": "30_fill_diagnostic",
+    "fillCanteenData": "35_fill_canteen_data",
+    "fillSatelliteCanteenData": "36_fill_satellite_canteen_data",
+    "teledeclare": "40_teledeclare",
+    "didNotTeledeclare": "45_did_not_teledeclare",
+    "nothingSatellite": "90_nothing_satellite",
+    "nothingSatelliteTeledeclared": "91_nothing_satellite_teledeclared",
+    "nothing": "95_nothing"
+  },
   "centralProducerSiret": "SIRET de la cuisine centrale",
   "city": "Commune",
   "cityInseeCode": "Code Insee",
