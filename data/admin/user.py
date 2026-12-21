@@ -56,6 +56,7 @@ class MaCanteenUserAdmin(UserAdmin):
         "groups",
         "is_superuser",
         HasTOTPDeviceFilter,
+        "created_with_mcp",
     )
     search_fields = (
         "id__exact",
@@ -69,6 +70,16 @@ class MaCanteenUserAdmin(UserAdmin):
     inlines = (CanteenInline, UserDiagnosticInline)
     fieldsets = (
         (None, {"fields": ("email", "password")}),
+        (
+            "MonComptePro",
+            {
+                "fields": (
+                    "created_with_mcp",
+                    "mcp_id",
+                    "mcp_organizations_pretty",
+                ),
+            },
+        ),
         (
             _("Personal info"),
             {
@@ -121,6 +132,9 @@ class MaCanteenUserAdmin(UserAdmin):
         ("Metadonnées", {"fields": ("last_login", "date_joined")}),
     )
     readonly_fields = (
+        "created_with_mcp",
+        "mcp_id",
+        "mcp_organizations_pretty",
         "brevo_last_update_date",
         *User.MATOMO_FIELDS,
         "data_pretty",
@@ -154,6 +168,11 @@ class MaCanteenUserAdmin(UserAdmin):
         return json_pretty(obj.data)
 
     data_pretty.short_description = User._meta.get_field("data").verbose_name
+
+    def mcp_organizations_pretty(self, obj):
+        return json_pretty(obj.mcp_organizations)
+
+    mcp_organizations_pretty.short_description = User._meta.get_field("mcp_organizations").verbose_name
 
 
 class UserInline(admin.TabularInline):

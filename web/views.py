@@ -242,6 +242,9 @@ class OIDCAuthorizeView(View):
         try:
             user = get_user_model().objects.get(mcp_id=mcp_id)
             user.mcp_organizations = mcp_data.get("organizations")
+            # the email may have been changed in ma cantine since: only confirm the one MonComptePro verified
+            if mcp_email and user.email.lower() == mcp_email.lower():
+                user.email_confirmed = True
             user.save()
             logger.info(f"MonComptePro user {mcp_id} (ID Ma Cantine: {user.id}) was found.")
             return user
@@ -253,6 +256,7 @@ class OIDCAuthorizeView(View):
             user = get_user_model().objects.get(email=mcp_email)
             user.mcp_id = mcp_data.get("sub")
             user.mcp_organizations = mcp_data.get("organizations")
+            user.email_confirmed = True
             user.save()
             logger.info(f"MonComptePro user {mcp_id} was already registered in MaCantine with email {mcp_email}.")
             return user
@@ -269,6 +273,7 @@ class OIDCAuthorizeView(View):
             phone_number=mcp_data.get("phone_number"),
             mcp_organizations=mcp_data.get("organizations"),
             created_with_mcp=True,
+            email_confirmed=True,
         )
         return user
 
