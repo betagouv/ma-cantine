@@ -9,12 +9,19 @@ def validate_purchase_date(instance):
     - clean_fields() (called by full_clean()) already checks that the value is empty or a date
     - extra validation:
         - date cannot be in the future
+        - date cannot be in 2027 or later (temporarily, until the feature is revamped)
     """
     errors = {}
     field_name = "date"
     value = getattr(instance, field_name)
     if value and str(value) > str(date.today()):
         utils_utils.add_validation_error(errors, field_name, "La date ne peut pas être dans le futur.")
+    if isinstance(value, date) and value.year >= 2027:
+        utils_utils.add_validation_error(
+            errors,
+            field_name,
+            "Les achats 2027 sont temporairement indisponibles, le temps d'effectuer quelques changements.",
+        )
     return errors
 
 

@@ -3,6 +3,7 @@ from datetime import date
 
 from django.test import TransactionTestCase, TestCase
 from django.core.exceptions import ValidationError
+from freezegun import freeze_time
 
 from data.factories import PurchaseFactory, CanteenFactory, UserFactory
 from data.models import Purchase
@@ -21,13 +22,30 @@ class PurchaseModelSaveTest(TransactionTestCase):
         - field is mandatory
         - cannot be in the future
         """
-        for TUPLE_OK in [("2024-01-01", "2024-01-01"), (str(date.today()), str(date.today()))]:
+        today = min(date.today(), date(2026, 12, 31))  # 2027 purchases are temporarily blocked
+        for TUPLE_OK in [("2024-01-01", "2024-01-01"), (str(today), str(today))]:
             with self.subTest(date=TUPLE_OK[0]):
                 purchase = PurchaseFactory(date=TUPLE_OK[0])
                 self.assertEqual(str(purchase.date), TUPLE_OK[1])
         for VALUE_NOT_OK in [None, "", "  ", "invalid", "123", "3000-01-01"]:
             with self.subTest(date=VALUE_NOT_OK):
                 self.assertRaises(ValidationError, PurchaseFactory, date=VALUE_NOT_OK)
+
+    @freeze_time("2027-02-15")
+    def test_purchase_date_validation_2027(self):
+        """
+        Temporarily, purchases cannot be in 2027
+        """
+        purchase = PurchaseFactory(date="2026-12-31")
+        self.assertEqual(str(purchase.date), "2026-12-31")
+        for VALUE_NOT_OK in ["2027-01-01", "2027-02-15"]:
+            with self.subTest(date=VALUE_NOT_OK):
+                with self.assertRaises(ValidationError) as context:
+                    PurchaseFactory(date=VALUE_NOT_OK)
+                self.assertEqual(
+                    context.exception.message_dict["date"],
+                    ["Les achats 2027 sont temporairement indisponibles, le temps d'effectuer quelques changements."],
+                )
 
     # def test_purchase_category_validation(self):  # not used anymore
 
