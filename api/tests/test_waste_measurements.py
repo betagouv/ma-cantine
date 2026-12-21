@@ -356,6 +356,30 @@ class WasteMeasurementsCreateApiTest(APITestCase):
         self.assertEqual(response.json()["periodEndDate"][0], "La date de fin ne peut pas être dans le futur")
 
     @authenticate
+    @freeze_time("2027-02-15")
+    def test_cannot_create_measurement_in_2027(self):
+        """
+        Temporarily, measurements cannot be created in 2027 (period end date in 2027 or later)
+        """
+        self.canteen.managers.add(authenticate.user)
+
+        for period_start_date, period_end_date in [("2027-02-01", "2027-02-10"), ("2026-12-20", "2027-01-10")]:
+            with self.subTest(period_start_date=period_start_date, period_end_date=period_end_date):
+                payload = {"period_start_date": period_start_date, "period_end_date": period_end_date}
+                response = self.client.post(self.url, payload)
+
+                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertEqual(
+                    response.json()["periodEndDate"][0],
+                    "Les évaluations du gaspillage alimentaire 2027 sont temporairement indisponibles, le temps d'effectuer quelques changements.",
+                )
+
+        # 2026 measurements can still be created
+        payload = {"period_start_date": "2026-12-01", "period_end_date": "2026-12-31"}
+        response = self.client.post(self.url, payload)
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+
+    @authenticate
     def test_start_date_must_be_before_end_date(self):
         """
         The period start date must be before end date
@@ -694,6 +718,33 @@ class WasteMeasurementsUpdateApiTest(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEqual(response.json()["periodEndDate"][0], "La date de fin ne peut pas être dans le futur")
+
+    @authenticate
+    @freeze_time("2027-02-15")
+    def test_cannot_update_date_to_2027(self):
+        """
+        Temporarily, measurements cannot be moved to 2027, but 2026 measurements can still be updated
+        """
+        self.canteen.managers.add(authenticate.user)
+        measurement = WasteMeasurementFactory(
+            canteen=self.canteen, period_start_date="2026-12-01", period_end_date="2026-12-15"
+        )
+        url = reverse("canteen_waste_measurement_detail", kwargs={"canteen_pk": self.canteen.id, "pk": measurement.id})
+
+        response = self.client.patch(url, {"period_end_date": "2027-01-10"})
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(
+            response.json()["periodEndDate"][0],
+            "Les évaluations du gaspillage alimentaire 2027 sont temporairement indisponibles, le temps d'effectuer quelques changements.",
+        )
+
+        response = self.client.patch(url, {"period_end_date": "2026-12-31", "total_mass": 100})
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        measurement.refresh_from_db()
+        self.assertEqual(measurement.period_end_date, datetime.date(2026, 12, 31))
+        self.assertEqual(measurement.total_mass, 100)
 
     @authenticate
     def test_start_date_must_be_before_end_date_in_update(self):

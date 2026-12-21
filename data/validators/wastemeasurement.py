@@ -8,6 +8,7 @@ def validate_dates(instance):
     - clean_fields() (called by full_clean()) already checks that the date fields are the correct format
     - extra validation:
         - period_end_date cannot be in the futur
+        - period_end_date cannot be in 2027 or later (temporarily, until the feature is revamped)
         - period_start_date must be before period_end_date
         - period_start_date and period_end_date cannot overlap with other WasteMeasurement for the same canteen
     """
@@ -19,6 +20,13 @@ def validate_dates(instance):
         if instance.period_end_date > datetime.now().date():
             utils_utils.add_validation_error(
                 errors, "period_end_date", "La date de fin ne peut pas être dans le futur"
+            )
+
+        if instance.period_end_date.year >= 2027:
+            utils_utils.add_validation_error(
+                errors,
+                "period_end_date",
+                "Les évaluations du gaspillage alimentaire 2027 sont temporairement indisponibles, le temps d'effectuer quelques changements.",
             )
 
         if instance.period_start_date:
