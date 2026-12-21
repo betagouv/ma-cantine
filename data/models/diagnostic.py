@@ -38,6 +38,7 @@ from data.validators import diagnostic_volet_plastique as diagnostic_volet_plast
 from data.validators import diagnostic_teledeclaration as diagnostic_teledeclaration_validators
 from data.models.diagnostic_teledeclaration_dates import (
     CAMPAIGN_DATES,
+    YEARS_WITH_1TD1SITE,
     is_in_correction,
 )
 from data.models.diagnostic_teledeclaration_fields import (
@@ -55,10 +56,7 @@ from data.models.diagnostic_teledeclaration_egalim_objectives import (
     get_egalim_objectives,
     objectifs_egalim_atteints,
 )
-from macantine.utils import (
-    TELEDECLARATION_CURRENT_VERSION,
-    YEARS_WITH_1TD1SITE,
-)
+from macantine.utils import TELEDECLARATION_CURRENT_VERSION
 
 
 def in_teledeclaration_campaign_query(year):

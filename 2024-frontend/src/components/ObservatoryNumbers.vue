@@ -1,6 +1,8 @@
 <script setup>
 import { ref, computed, watch } from "vue"
+import { storeToRefs } from "pinia"
 import { useStoreFilters } from "@/stores/filters"
+import { useStoreCampaignDates } from "@/stores/campaignDates"
 
 /* Props */
 const props = defineProps(["canteensCount", "canteensDescription", "teledeclarationsCount"])
@@ -15,9 +17,9 @@ const canteenTitle = computed(() => {
 })
 
 /* 1TD1SITE */
+const { allCampaignsInformations } = storeToRefs(useStoreCampaignDates())
 const is1td1siteYear = computed(() => {
-  const yearsWith1td1site = [2024, 2025, 2026]
-  return filtersParams.year && yearsWith1td1site.includes(filtersParams.year)
+  return allCampaignsInformations.value[filtersParams.year]?.with1td1site || false
 })
 
 /* Teledeclaration */

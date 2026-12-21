@@ -95,6 +95,7 @@ const routes = [
     meta: {
       title: "Observatoire EGalim en restauration collective",
       siteMap: law,
+      storesRequired: ["campaignDates"],
     },
   },
   {

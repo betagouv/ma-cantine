@@ -5,5 +5,6 @@
   "rapport_parlement_url": null,
   "teledeclaration_end_date": "2026-04-15",
   "teledeclaration_pdf_version": "justificatif_2023",
-  "teledeclaration_start_date": "2026-01-12"
+  "teledeclaration_start_date": "2026-01-12",
+  "with_1td1site": true
 }
