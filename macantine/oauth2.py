@@ -8,6 +8,7 @@ class MaCantineOAuth2Validator(OAuth2Validator):
     """
     Check user.is_active before validating the token.
     Errors inspired from OAuth2Validator.validate_bearer_token
+    https://github.com/django-oauth/django-oauth-toolkit/blob/3.4.1/oauth2_provider/oauth2_validators.py#L669-L676
     """
 
     @staticmethod
