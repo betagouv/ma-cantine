@@ -12,6 +12,9 @@ class LastSeenMiddleware:
     Update User.last_seen at most once a day (on the first request of the day),
     for the web app (session) and the API (OAuth2 token)
 
+    On that same request, renew the session (sliding expiry: an active user stays logged in),
+    instead of SESSION_SAVE_EVERY_REQUEST which would write the session in DB on every request
+
     DRF propagates request.user to the Django request once the view has authenticated it (OAuth2):
     so it can only be read after the response
     """
@@ -35,5 +38,8 @@ class LastSeenMiddleware:
             # update() rather than save(): a single column, without the User post_save signals
             User.objects.filter(pk=user.pk).update(last_seen=now)
             user.last_seen = now
+            # sliding expiry: the SessionMiddleware (after this one) saves the session & renews the cookie
+            if hasattr(request, "session") and not request.session.is_empty():
+                request.session.modified = True
         except Exception:
             logger.exception(f"LastSeen: could not update User.last_seen ({request.method} {request.path})")
