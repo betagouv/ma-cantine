@@ -109,20 +109,14 @@ if (props.establishmentData) {
       </fieldset>
       <fieldset class="fr-mb-4w">
         <legend class="fr-h5 fr-mb-1w">2. Nombre de repas</legend>
-        <div class="fr-grid-row fr-grid-row--gutters">
-          <div class="fr-col-12">
-            <p class="fr-mb-0 fr-hint-text">Pour bien calculer son nombre de couverts retrouvez <a :href="documentation.calculerNombreCouverts" target="_blank">notre documentation</a></p>
-          </div>
-          <div class="fr-col-12 fr-col-md-6">
-            <DsfrInputGroup
-              v-model="form.dailyMealCount"
-              label="Nombre de repas par jour"
-              :label-visible="true"
-              type="number"
-              :error-message="formatError(v$.dailyMealCount)"
-              />
-          </div>
-        </div>
+        <p class="fr-hint-text">Pour bien calculer son nombre de couverts retrouvez <a :href="documentation.calculerNombreCouverts" target="_blank">notre documentation</a></p>
+        <DsfrInputGroup
+          v-model="form.dailyMealCount"
+          label="Nombre de repas par jour"
+          :label-visible="true"
+          type="number"
+          :error-message="formatError(v$.dailyMealCount)"
+          />
       </fieldset>
       <div class="fr-grid-row fr-grid-row--right fr-grid-row--top">
         <DsfrButton
