@@ -433,8 +433,8 @@ class DiagnosticTeledeclarationCreateApiTest(APITestCase):
         diagnostic.refresh_from_db()
         self.assertTrue(diagnostic.is_teledeclared)
 
-    @authenticate
     @freeze_time(date_in_campaign(2026))
+    @authenticate
     def test_can_teledeclare_without_volet_thematique(self):
         diagnostic = DiagnosticFactory(
             canteen=self.canteen_site, year=2026, diagnostic_type=Diagnostic.DiagnosticType.SIMPLE

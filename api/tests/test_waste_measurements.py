@@ -355,8 +355,8 @@ class WasteMeasurementsCreateApiTest(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEqual(response.json()["periodEndDate"][0], "La date de fin ne peut pas être dans le futur")
 
-    @authenticate
     @freeze_time("2027-02-15")
+    @authenticate
     def test_cannot_create_measurement_in_2027(self):
         """
         Temporarily, measurements cannot be created in 2027 (period end date in 2027 or later)
@@ -719,8 +719,8 @@ class WasteMeasurementsUpdateApiTest(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEqual(response.json()["periodEndDate"][0], "La date de fin ne peut pas être dans le futur")
 
-    @authenticate
     @freeze_time("2027-02-15")
+    @authenticate
     def test_cannot_update_date_to_2027(self):
         """
         Temporarily, measurements cannot be moved to 2027, but 2026 measurements can still be updated

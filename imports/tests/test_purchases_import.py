@@ -288,8 +288,8 @@ class PurchasesImportApiErrorTest(APITestCase):
         self.assertEqual(len(errors), 1)
         self.assertTrue(errors.pop(0)["message"].endswith("doit être un nombre décimal."))
 
-    @authenticate
     @freeze_time("2027-02-15")
+    @authenticate
     def test_purchase_in_2027_error(self):
         """
         Temporarily, purchases cannot be imported in 2027

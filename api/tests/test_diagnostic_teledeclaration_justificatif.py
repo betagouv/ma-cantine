@@ -43,6 +43,7 @@ class DiagnosticTeledeclarationJustificatifTest(APITestCase):
         for year, template_name in expected_templates.items():
             with self.subTest(year=year):
                 with freeze_time(date_in_campaign(year)):
+                    self.client.force_login(authenticate.user)  # login at the frozen date (session expiry)
                     canteen = CanteenFactory(managers=[authenticate.user])
                     diagnostic = DiagnosticFactory(
                         canteen=canteen, year=year, diagnostic_type=Diagnostic.DiagnosticType.SIMPLE

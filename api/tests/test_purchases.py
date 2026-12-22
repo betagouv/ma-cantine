@@ -567,8 +567,8 @@ class PurchaseUpdateApiTest(APITestCase):
             ],
         )
 
-    @authenticate
     @freeze_time("2027-02-15")
+    @authenticate
     def test_cannot_update_purchase_date_to_2027(self):
         """
         Temporarily, purchases cannot be moved to 2027, but 2026 purchases can still be updated
