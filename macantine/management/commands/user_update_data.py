@@ -15,6 +15,7 @@ class Command(MaCantineBaseCommand):
     (used by the Brevo contacts sync, see user_update_brevo_contacts)
     - saved by batches with bulk_update: skips User.save() (validations, avatar optimization...),
       not needed to update a calculated field
+    - only the users whose stats changed are saved (User.data's modification_date: date of the last change)
 
     Usage:
     - python manage.py user_update_data
@@ -28,9 +29,12 @@ class Command(MaCantineBaseCommand):
 
         users_qs = User.objects.with_canteen_stats().with_canteen_diagnostic_stats().only("id", "data")
         users_count = 0
+        users_unchanged_count = 0
         users_batch = []
         for user in users_qs.iterator(chunk_size=BATCH_SIZE):
-            user.update_data(with_save=False)
+            if not user.update_data(with_save=False):
+                users_unchanged_count += 1
+                continue
             users_batch.append(user)
             if len(users_batch) == BATCH_SIZE:
                 User.objects.bulk_update(users_batch, ["data"])
@@ -41,4 +45,4 @@ class Command(MaCantineBaseCommand):
             users_count += len(users_batch)
 
         end = time.time()
-        logger.info(f"Updated {users_count} users in {end - start:.2f} seconds")
+        logger.info(f"Updated {users_count} users ({users_unchanged_count} unchanged) in {end - start:.2f} seconds")
