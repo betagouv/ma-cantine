@@ -1,4 +1,4 @@
--- Restaurants du périmètre État : une ligne par cantine active.
+-- Restaurants du périmètre État : une ligne par cantine non supprimée.
 -- Périmètre = cantines avec une administration de tutelle (tutelle actuelle, Justice éclatée en
 -- justice_pjj / justice_hors_pjj), corrigé par les corrections téléversées par la DGAL dans
 -- Metabase (SIRET exclus, ou forcés sur une tutelle ; une correction s'applique à toutes les

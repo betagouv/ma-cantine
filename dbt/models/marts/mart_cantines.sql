@@ -1,4 +1,4 @@
--- Une ligne par cantine active (non supprimée).
+-- Une ligne par cantine non supprimée.
 -- Aligné sur trois références : le Registre national des cantines (RNC, open data,
 -- `CanteenOpenDataSerializer`), l'observatoire et le rapport au parlement
 -- (`mart_teledeclarations`). Les noms de colonnes reprennent ceux du modèle Metabase 964.
@@ -145,8 +145,8 @@ select
     coalesce(production_type, '') != 'groupe'
     and coalesce(line_ministry, '') != 'armee'          as est_perimetre_rnc,
 
-    -- = `active_on_ma_cantine` dans le RNC (api/serializers/canteen.py:802). Le code ne
-    -- vérifie que la présence d'un gestionnaire, malgré la description du schéma data.gouv.
+    -- = `active_on_ma_cantine` dans le RNC (`get_active_on_ma_cantine` dans
+    -- api/serializers/canteen.py) : présence d'au moins un gestionnaire, rien de plus.
     has_manager                                         as active_sur_ma_cantine,
 
     manager_count                                       as nb_gestionnaires,

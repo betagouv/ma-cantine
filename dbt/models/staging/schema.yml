@@ -29,7 +29,7 @@ models:
 
   - name: stg_canteens
     description: >
-      One row per active canteen (soft-deleted records excluded).
+      One row per non-deleted canteen (soft-deleted records excluded).
       Filter-only layer on top of stg_canteens_all.
     columns:
       - name: canteen_id
