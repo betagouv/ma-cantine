@@ -433,6 +433,12 @@ class DiagnosticRecapSerializer(ReadOnlySerializerMixin, serializers.Serializer)
     generated_from_groupe_diagnostic_nombre_repas_an = serializers.IntegerField(
         source="generated_from_groupe_diagnostic.nombre_repas_an", allow_null=True
     )
+    # [NEW in 2026] canteen in a groupe: its groupe's teledeclared diagnostic (available before 1TD1Site)
+    # appro stats: percentages only (no amounts), the same as the generated diagnostic
+    groupe_diagnostic_id = serializers.IntegerField(source="groupe_diagnostic.id", allow_null=True)
+    groupe_diagnostic_appro_stats = DiagnosticApproStatsSerializer(source="groupe_diagnostic")
+    # the canteen's share, declared by the groupe (see satellites_nombre_repas_an_list)
+    groupe_diagnostic_nombre_repas_an = serializers.IntegerField(allow_null=True)
     notes = serializers.DictField()
 
     def get_canteen_diagnostic_thematiques_stats(self, obj):
