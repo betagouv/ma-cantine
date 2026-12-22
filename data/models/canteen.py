@@ -357,6 +357,9 @@ class CanteenQuerySet(SoftDeletionQuerySet):
                     then=Value(Canteen.Actions.NOTHING_SATELLITE_TELEDECLARED),
                 )
             )
+            conditions.append(
+                When(Q(groupe_id__isnull=False), then=Value(Canteen.Actions.NOTHING_SATELLITE)),
+            )
         conditions.append(
             When(
                 has_diagnostic_teledeclared_for_year=True,
