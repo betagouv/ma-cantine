@@ -133,6 +133,7 @@ class DiagnosticV2CreateApiTest(APITestCase):
             "2026-11-16",  # during the year
         ]:
             with self.subTest(date=date), freeze_time(date):
+                self.client.force_login(authenticate.user)  # login at the frozen date (session expiry)
                 response = self.client.post(self.url, {})
 
                 self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
@@ -193,6 +194,7 @@ class DiagnosticV2CreateApiTest(APITestCase):
         self.canteen.managers.add(authenticate.user)
 
         with freeze_time(date_in_campaign_correction(2025)):
+            self.client.force_login(authenticate.user)  # login at the frozen date (session expiry)
             response = self.client.post(self.url, {})
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
@@ -572,6 +574,7 @@ class DiagnosticV2UpdateCampaignApiTest(APITestCase):
         ]:
             for url_name in self.URL_NAMES:
                 with self.subTest(date=date, url_name=url_name), freeze_time(date):
+                    self.client.force_login(authenticate.user)  # login at the frozen date (session expiry)
                     response = self.client.patch(self._url(url_name, self.diagnostic_2025), {}, format="json")
 
                     self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -587,6 +590,7 @@ class DiagnosticV2UpdateCampaignApiTest(APITestCase):
         ]:
             for url_name in self.URL_NAMES:
                 with self.subTest(date=date, url_name=url_name), freeze_time(date):
+                    self.client.force_login(authenticate.user)  # login at the frozen date (session expiry)
                     response = self.client.patch(self._url(url_name, self.diagnostic_2025), {}, format="json")
 
                     self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
@@ -1014,6 +1018,7 @@ class DiagnosticVoletInformationV2ApiTest(APITestCase):
             (2026, "informationPartEgalim", "informationQualiteDurable"),
         ]:
             with self.subTest(year=year), freeze_time(date_in_campaign(year)):
+                self.client.force_login(authenticate.user)  # login at the frozen date (session expiry)
                 diagnostic = DiagnosticFactory(year=year)
                 diagnostic.canteen.managers.add(authenticate.user)
                 url = reverse(
@@ -1045,6 +1050,7 @@ class DiagnosticVoletPlastiqueV2ApiTest(APITestCase):
             (2026, "plastiqueContenantRemplace", "plastiqueContenantCuissonRemplace"),
         ]:
             with self.subTest(year=year), freeze_time(date_in_campaign(year)):
+                self.client.force_login(authenticate.user)  # login at the frozen date (session expiry)
                 # empty: the factory fills plastique_contenant_cuisson_remplace randomly
                 diagnostic = DiagnosticFactory(year=year, plastique_contenant_cuisson_remplace=None)
                 diagnostic.canteen.managers.add(authenticate.user)
