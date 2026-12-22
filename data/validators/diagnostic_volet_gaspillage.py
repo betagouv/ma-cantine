@@ -7,8 +7,7 @@ def validate_gaspillage_fields_required(instance):
     - extra validation: depending on the year of the diagnostic
         - [NEW in 2026] the volet has required fields
         - [NEW in 2026] the volet is skipped if not started (none of its fields filled)
-        - [NEW in 2026] dons_convention is optional if the canteen serves less than 3000 meals per day
-          (loi EGalim: the obligation only applies above 3000 meals per day)
+        - [NEW in 2026] dons_convention can be "Non concerné" whatever the canteen's daily meal count because we have a possible exception for canteen with more than 3000
     NOTE: not called in clean(): to avoid blocking teledeclaration, but in _is_clean()
     """
     errors = {}
@@ -16,11 +15,8 @@ def validate_gaspillage_fields_required(instance):
         # Skip validation if volet is not filled
         if not instance.is_filled_gaspillage:
             return errors
-        canteen_has_dons_convention_obligation = bool(
-            instance.canteen and instance.canteen.daily_meal_count and instance.canteen.daily_meal_count >= 3000
-        )
         for field in get_teledeclaration_fields_required(instance.year, "GASPILLAGE"):
-            if field == "dons_convention" and not canteen_has_dons_convention_obligation:
+            if field == "dons_convention":
                 continue
             if getattr(instance, field) is None:
                 utils_utils.add_validation_error(
