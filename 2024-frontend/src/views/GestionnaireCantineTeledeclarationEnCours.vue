@@ -136,21 +136,37 @@ const editLinks = [
   { label: "Modifier mes volets thématiques", to: { name: "GestionnaireTunnelConvives" } },
 ]
 
+/* Canteens in a groupe */
+const navCanteenWithGroup = [
+  { label: "Approvisionnements additionnels", emitEvent: "" }, // TODO: add the page name
+  { label: "Volets thématiques", emitEvent: "GestionnaireTunnelConvives" },
+]
+const openTunnelCanteenWithGroup = (pageName) => {
+  console.log(pageName)
+}
+
 /* Cancel teledeclaration */
 const showCancelModal = ref(false)
 </script>
 <template>
   <DsfrAlert class="fr-mb-4w" title="Nouvelle télédéclaration en cours de développement" description="Dans le cadre d'amélioration de la télédéclaration 2027, cette page est en cours de développement et n'est pas encore complète ou stabilisée. Vous pouvez toutefois déjà commencer à l'utiliser mais il est possible que vous rencontriez des bugs ou des fonctionnalités non disponibles." type="warning" />
   <GestionnaireSidebarTitle :title="pageTitle">
+    <AppDropdownMenu
+      v-if="isInGroupe"
+      label="Compléter ma télédéclaration"
+      icon="fr-icon-edit-line"
+      :links="navCanteenWithGroup"
+      @click="openTunnelCanteenWithGroup"
+    />
     <DsfrButton
-      v-if="buttonTop"
+      v-else-if="buttonTop"
       primary
       @click="onClickButtonTop"
       :label="buttonTop.label"
       :icon="buttonTop.icon"
     />
     <AppDropdownMenu
-      v-if="isTeledeclared"
+      v-else-if="isTeledeclared"
       label="Modifier ma télédéclaration"
       icon="fr-icon-edit-line"
       :links="editLinks"
