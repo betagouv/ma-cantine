@@ -3,6 +3,7 @@ import logging
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError
 from django.db.models import Exists, OuterRef
+from django.http import Http404
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework.generics import ListAPIView, ListCreateAPIView, RetrieveUpdateAPIView, get_object_or_404
 from rest_framework.pagination import LimitOffsetPagination
@@ -168,6 +169,31 @@ class DiagnosticRecapView(APIView):
         diagnostic = get_object_or_404(Diagnostic, pk=pk, canteen=canteen)
         canteen_diagnostics = Diagnostic.all_objects.filter(canteen=canteen, year=diagnostic.year)
         result = _get_diagnostic_recap_for_year(canteen, canteen_diagnostics, diagnostic.year)
+        return Response(DiagnosticRecapSerializer(result).data)
+
+
+@extend_schema_view(
+    get=extend_schema(
+        summary="Récupérer le récapitulatif d'une année des bilans d'une cantine.",
+        description="Retourne le récapitulatif de l'année, même si la cantine n'a pas de bilan (même format qu'un élément de l'endpoint /recap).",
+        tags=["Bilans"],
+        responses=DiagnosticRecapSerializer,
+    ),
+)
+class DiagnosticYearRecapView(APIView):
+    permission_classes = [IsAuthenticated, IsCanteenManagerUrlParam]
+
+    def _get_canteen(self):
+        # IsCanteenManagerUrlParam will raise a 404 if the canteen doesn't exist
+        return Canteen.objects.get(pk=self.kwargs["canteen_pk"])
+
+    def get(self, request, canteen_pk, year):
+        canteen = self._get_canteen()
+        # same years as the /recap endpoint (see DiagnosticListRecapView)
+        if year not in CAMPAIGN_DATES or canteen.creation_date > CAMPAIGN_DATES[year]["teledeclaration_end_date"]:
+            raise Http404
+        canteen_diagnostics = Diagnostic.all_objects.filter(canteen=canteen, year=year)
+        result = _get_diagnostic_recap_for_year(canteen, canteen_diagnostics, year)
         return Response(DiagnosticRecapSerializer(result).data)
 
 

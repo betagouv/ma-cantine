@@ -1656,6 +1656,93 @@ class DiagnosticRecapApiTest(APITestCase):
         self.assertEqual(response.json(), list_recap_2025)
 
 
+@freeze_time(date_in_campaign(2026))
+class DiagnosticYearRecapApiTest(APITestCase):
+    @classmethod
+    def setUpTestData(cls):
+        with freeze_time(date_before_campaign(2024)):
+            cls.canteen = CanteenFactory(production_type=Canteen.ProductionType.ON_SITE)
+        cls.url = reverse("diagnostic_year_recap", kwargs={"canteen_pk": cls.canteen.id, "year": 2026})
+
+    def test_cannot_get_year_recap_if_unauthenticated(self):
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    @authenticate
+    def test_cannot_get_year_recap_if_canteen_unknown(self):
+        response = self.client.get(reverse("diagnostic_year_recap", kwargs={"canteen_pk": 9999, "year": 2026}))
+
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+    @authenticate
+    def test_cannot_get_year_recap_if_not_canteen_manager(self):
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_cannot_get_year_recap_via_oauth2(self):
+        user, token = get_oauth2_token("canteen:read")
+        self.canteen.managers.add(user)
+
+        self.client.credentials(Authorization=f"Bearer {token.token}")
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    @authenticate
+    def test_cannot_get_year_recap_if_year_unknown(self):
+        self.canteen.managers.add(authenticate.user)
+
+        for year in [2020, 2099]:
+            with self.subTest(year=year):
+                response = self.client.get(
+                    reverse("diagnostic_year_recap", kwargs={"canteen_pk": self.canteen.id, "year": year})
+                )
+
+                self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+    @authenticate
+    def test_cannot_get_year_recap_if_before_canteen_creation(self):
+        canteen = CanteenFactory(managers=[authenticate.user])  # created during the 2026 campaign
+
+        response = self.client.get(reverse("diagnostic_year_recap", kwargs={"canteen_pk": canteen.id, "year": 2024}))
+
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+    @authenticate
+    def test_get_year_recap_without_diagnostic(self):
+        self.canteen.managers.add(authenticate.user)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        body = response.json()
+        self.assertEqual(body["year"], 2026)
+        self.assertEqual(body["isTeledeclared"], False)
+        self.assertIsNone(body["canteenDiagnosticId"])
+        self.assertIsNone(body["generatedFromGroupeDiagnosticId"])
+        self.assertIn("notes", body)
+
+    @authenticate
+    def test_get_year_recap_matches_list_recap(self):
+        self.canteen.managers.add(authenticate.user)
+        DiagnosticFactory(canteen=self.canteen, year=2026, diagnostic_type=Diagnostic.DiagnosticType.SIMPLE)
+
+        for year in [2024, 2025, 2026]:
+            with self.subTest(year=year):
+                response = self.client.get(
+                    reverse("diagnostic_year_recap", kwargs={"canteen_pk": self.canteen.id, "year": year})
+                )
+                list_response = self.client.get(
+                    reverse("diagnostic_list_recap", kwargs={"canteen_pk": self.canteen.id})
+                )
+
+                self.assertEqual(response.status_code, status.HTTP_200_OK)
+                list_recap = next(recap for recap in list_response.json() if recap["year"] == year)
+                self.assertEqual(response.json(), list_recap)
+
+
 @freeze_time(date_in_campaign(2025))
 class DiagnosticDetailCheckApiTest(APITestCase):
     @classmethod
