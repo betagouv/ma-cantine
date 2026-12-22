@@ -565,3 +565,23 @@ class CanteensImportApiSuccessTest(APITestCase):
 
         canteen2 = Canteen.objects.get(siret="21010034300016")
         self.assertEqual(canteen2.line_ministry, Canteen.Ministries.AGRICULTURE)
+
+    @authenticate
+    def test_import_without_yearly_meal_count(self):
+        """
+        Should be able to import canteens without yearly meal count (optional)
+        """
+        self.assertEqual(Canteen.objects.count(), 0)
+
+        file_path = "./imports/tests/files/canteens/canteens_good_without_yearly_meal_count.csv"
+        with open(file_path) as canteen_file:
+            response = self.client.post(self.url, {"file": canteen_file})
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        body = response.json()
+        errors = body["errors"]
+        self.assertEqual(len(errors), 0, errors)
+        self.assertEqual(body["count"], 1)
+
+        canteen = Canteen.objects.get(siret="21340172201787")
+        self.assertIsNone(canteen.yearly_meal_count)

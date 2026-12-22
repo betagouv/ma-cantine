@@ -572,3 +572,29 @@ class CanteensUpdateImportApiSuccessTest(APITestCase):
 
         canteen.refresh_from_db()
         self.assertEqual(canteen.name, "Test Canteen")
+
+    @authenticate
+    def test_update_canteen_without_yearly_meal_count(self):
+        """
+        Should be able to update a canteen without yearly meal count (optional)
+        """
+        canteen = CanteenFactory(
+            id=9999999998,
+            siret="21340172201787",
+            name="Ma cantine",
+            yearly_meal_count=1000,
+        )
+        canteen.managers.add(authenticate.user)
+
+        file_path = "./imports/tests/files/canteens/canteens_update_good_without_yearly_meal_count.csv"
+        with open(file_path) as canteen_file:
+            response = self.client.post(self.url, {"file": canteen_file})
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        body = response.json()
+        errors = body["errors"]
+        self.assertEqual(len(errors), 0, errors)
+        self.assertEqual(body["count"], 1)
+
+        canteen.refresh_from_db()
+        self.assertIsNone(canteen.yearly_meal_count)
