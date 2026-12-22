@@ -38,6 +38,7 @@ from .diagnostic import (  # noqa: F401
     DiagnosticListCreateView,
     DiagnosticListRecapView,
     DiagnosticRecapView,
+    DiagnosticYearRecapView,
     DiagnosticCheckView,
     DiagnosticRetrieveUpdateView,
     DiagnosticSatellitesNombreRepasAnView,

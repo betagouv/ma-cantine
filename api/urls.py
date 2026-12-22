@@ -25,6 +25,7 @@ from api.views import (
     DiagnosticListCreateView,
     DiagnosticListRecapView,
     DiagnosticRecapView,
+    DiagnosticYearRecapView,
     DiagnosticRetrieveUpdateView,
     DiagnosticSatellitesNombreRepasAnView,
     DiagnosticsToTeledeclareListView,
@@ -182,6 +183,11 @@ urlpatterns = {
         "canteens/<int:canteen_pk>/diagnostics/recap",
         DiagnosticListRecapView.as_view(),
         name="diagnostic_list_recap",
+    ),
+    path(
+        "canteens/<int:canteen_pk>/diagnostics/recap/<int:year>",
+        DiagnosticYearRecapView.as_view(),
+        name="diagnostic_year_recap",
     ),
     path(
         "canteens/<int:canteen_pk>/diagnostics/<int:pk>",
