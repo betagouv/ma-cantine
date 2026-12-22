@@ -58,17 +58,17 @@ const buttonTop = computed(() => {
 const onClickButtonTop = () => openTunnel(buttonTop.value.pageName)
 
 const openTunnel = (pageName) => {
-  if (!pageName) createDiagnostic()
+  if (!pageName) createDiagnostic({ year, diagnosticType: "SIMPLE" }, "GestionnaireTunnelApproInformations")
   else goToTunnel(pageName)
 }
 
-const createDiagnostic = () => {
-  diagnosticService.createDiagnostic(canteenInformations.value.id, { year, diagnosticType: "SIMPLE" })
+const createDiagnostic = (payload, pageName) => {
+  diagnosticService.createDiagnostic(canteenInformations.value.id, payload)
     .then((response) => {
       if(response.status === "error") showError(response.message)
       else {
         teledeclarationStore.setDiagnostic(response)
-        goToTunnel("GestionnaireTunnelApproInformations")
+        goToTunnel(pageName)
       }
     })
     .catch((error) => showError(error.message))
@@ -142,7 +142,8 @@ const navCanteenWithGroup = [
   { label: "Volets thématiques", emitEvent: "GestionnaireTunnelConvives" },
 ]
 const openTunnelCanteenWithGroup = (pageName) => {
-  console.log(pageName)
+  if (hasDiagnostic.value) goToTunnel(pageName)
+  else createDiagnostic({ year, diagnosticType: "COMPLETE", teledeclarationMode: "SATELLITE_WITHOUT_APPRO" }, pageName)
 }
 
 /* Cancel teledeclaration */
