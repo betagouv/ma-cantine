@@ -243,7 +243,7 @@ class PurchaseOldListFilterApiTest(APITestCase):
             canteen=canteen_2, famille_produits=Purchase.Family.AUTRES, caracteristiques=[Purchase.Characteristic.BIO]
         )
 
-        with self.assertNumQueries(7):
+        with self.assertNumQueries(7 + 1):  # + 1: User.last_seen update (first request of the day)
             response = self.client.get(self.url)
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)

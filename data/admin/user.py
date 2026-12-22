@@ -134,7 +134,7 @@ class MaCanteenUserAdmin(UserAdmin):
             },
         ),
         ("Données calculées", {"fields": ("data_pretty",)}),
-        ("Metadonnées", {"fields": ("last_login", "date_joined")}),
+        ("Metadonnées", {"fields": ("last_login", "last_seen", "date_joined")}),
     )
     readonly_fields = (
         "created_with_mcp",
@@ -145,6 +145,7 @@ class MaCanteenUserAdmin(UserAdmin):
         "data_pretty",
         "has_totp_device",
         "last_login",
+        "last_seen",
         "date_joined",
     )
 
