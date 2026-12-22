@@ -55,7 +55,7 @@ const getNavApprovisionnementsAdditionnels = () => [
 
 const nav = computed(() => {
   const isGroupe = canteenInformations.value?.isGroupe
-  const isInGroupe = !!canteenInformations.value?.groupe // satellite or site
+  const isInGroupe = !!canteenInformations.value?.groupe
   return {
     approvisionnements: isInGroupe ? getNavApprovisionnementsAdditionnels() : getNavApprovisionnements(isGroupe),
     thematiques: [
