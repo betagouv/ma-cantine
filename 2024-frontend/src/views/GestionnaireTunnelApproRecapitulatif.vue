@@ -16,6 +16,7 @@ const { diagnostic, canBeTeledeclared, hasSatellitesErrors } = storeToRefs(teled
 const canteenStore = useStoreCanteen()
 const { canteenInformations } = storeToRefs(canteenStore)
 const isGroupe = computed(() => canteenInformations.value.isGroupe)
+const isInGroupe = computed(() => !!canteenInformations.value.groupe)
 
 /* Introduction */
 const introduction = computed(() => {
@@ -43,7 +44,17 @@ const isModalOpened = ref(false)
       <div class="fr-col-12 fr-col-md-7">
         <h2 class="fr-h5">Votre télédéclaration vous semble-t-elle cohérente ?</h2>
         <p v-if="canBeTeledeclared">Toutes vos données d’approvisionnement sont saisies. Le récapitulatif de vos données est consultable ci-dessous. Vous pouvez donc vérifier vos données avant de soumettre votre télédéclaration.</p>
-        <TunnelTeledeclarationMealCostField>
+        <template v-if="isInGroupe">
+          <p>
+            Les approvisionnements que vous allez télédéclarer viendront compléter ceux déclarés par votre groupe, sans modifier la télédéclaration de ce dernier. Ils seront pris en compte dans votre justificatif de télédéclaration.
+          </p>
+          <DsfrCallout class="tunnel-teledeclaration-callout-field">
+            <p class="fr-mb-0">
+              Vous allez déclarer <span class="fr-text--bold">{{ introduction.valeurTotale }}&nbsp;€&nbsp;HT</span> d’achat additionnels pour <span class="fr-text--bold">{{ introduction.couverts }}</span>.
+            </p>
+          </DsfrCallout>
+        </template>
+        <TunnelTeledeclarationMealCostField v-else>
           <template #introduction>
             <p class="fr-mb-2w">
               Vous allez déclarer <span class="fr-text--bold">{{ introduction.valeurTotale }}&nbsp;€&nbsp;HT d’achat</span>
