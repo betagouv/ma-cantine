@@ -12,33 +12,42 @@ const { canteenInformations } = storeToRefs(canteenStore)
 const activeAccordion = ref()
 const accordions = computed(() => {
   const isGroupe = canteenInformations.value.isGroupe
-  return [
-    {
+  const isInGroupe = !!canteenInformations.value.groupe
+  const list = []
+  if (!isInGroupe) {
+    list.push({
       title: isGroupe ? "Informations du groupe" : "Informations de la cantine",
       isCanteenFields: true,
       pageName: "GestionnaireTunnelApproInformations"
-    },
-    {
+    })
+    list.push({
       title: "Couverts annuels",
       pageName: isGroupe ? "GestionnaireTunnelApproCouvertsGroupe" : "GestionnaireTunnelApproCouverts"
-    },
-    {
+    })
+    list.push({
       title: "Mode de saisie",
       pageName: "GestionnaireTunnelApproSaisie"
-    },
-    {
-      title: "EGalim",
-      pageName: "GestionnaireTunnelApproEgalim"
-    },
-    {
-      title: "Origine France et Europe",
-      pageName: "GestionnaireTunnelApproOrigine"
-    },
-    {
-      title: "« Local » et circuit court",
-      pageName: "GestionnaireTunnelApproLocalCircuitCourt"
-    }
-  ]
+    })
+  }
+  if (isInGroupe) {
+    list.push({
+      title: "Couverts additionnels",
+      pageName: "GestionnaireTunnelApproCouvertsAdditionnels"
+    })
+  }
+  list.push({
+    title: "EGalim",
+    pageName: "GestionnaireTunnelApproEgalim"
+  })
+  list.push({
+    title: "Origine France et Europe",
+    pageName: "GestionnaireTunnelApproOrigine"
+  })
+  list.push({
+    title: "« Local » et circuit court",
+    pageName: "GestionnaireTunnelApproLocalCircuitCourt"
+  })
+  return list
 })
 </script>
 
