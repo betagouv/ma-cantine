@@ -51,7 +51,7 @@
     "GestionnaireTunnelApproCouvertsGroupe": ["couvertsGroupe"],
     "GestionnaireTunnelApproSaisie": ["saisie"],
     "GestionnaireTunnelApproEgalim": {
-      "simple": ["egalimTotal", "egalimSimpleBio", "egalimSimpleSiqo", "egalimSimpleViandes", "egalimSimplePoissons", "egalimSimpleAutres", "egalimSimpleExternalites"],
+      "simple": ["egalimTotal", "egalimSimpleBio", "egalimSimpleSiqo", "egalimSimpleAutres", "egalimSimpleExternalites", "egalimSimpleViandes", "egalimSimplePoissons"],
       "complete": ["egalimTotal", "egalimCompleteTotalFamilles", "egalimCompleteBio", "egalimCompleteLabelRouge", "egalimCompleteAocaop", "egalimCompleteIgp", "egalimCompleteStg", "egalimCompleteHve", "egalimCompletePecheDurable", "egalimCompleteRup", "egalimCompleteCommerceEquitable", "egalimCompleteFermier", "egalimCompleteExternalites", "egalimCompletePerformance"]
     },
     "GestionnaireTunnelApproOrigine": {
