@@ -1,6 +1,7 @@
 from dirtyfields import DirtyFieldsMixin
 from django.contrib.auth.base_user import BaseUserManager
 from django.contrib.auth.models import AbstractUser
+from django.conf import settings
 from django.core.validators import ValidationError
 from django.db import models
 from django.db.models import Count, F, Q, Value, Case, When, BooleanField
@@ -392,3 +393,14 @@ def update_canteen_managers(sender, instance, created, **kwargs):
         for link in canteen_links:
             link.canteen.managers.add(instance)
             link.delete()
+
+
+@receiver(post_save, sender=User)
+def create_brevo_contact_on_creation(sender, instance, created, raw, **kwargs):
+    """
+    Create the Brevo contact right away (for the Brevo automations), instead of waiting for the nightly sync
+    - prod only (like the user_update_brevo_contacts cron)
+    - errors are only logged: the user creation is never blocked (the nightly sync retries)
+    """
+    if created and not raw and settings.ENVIRONMENT == "prod":
+        brevo.create_new_brevo_contact(instance, timezone.now())

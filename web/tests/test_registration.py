@@ -1,4 +1,5 @@
 import re
+from unittest import mock
 
 from django.contrib.auth import tokens
 from django.core import mail
@@ -10,6 +11,7 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 
 from data.factories import UserFactory
+from data.models import User
 from web.forms import RegisterUserForm
 
 
@@ -255,3 +257,23 @@ class ActivationTokenViewTest(APITestCase):
             fetch_redirect_response=False,
         )
         self.assertEqual(len(mail.outbox), 0)
+
+
+class RegistrationBrevoContactTest(APITestCase):
+    @override_settings(ENVIRONMENT="prod")
+    @mock.patch("macantine.brevo.contacts_api_instance.create_contact")
+    def test_register_creates_brevo_contact(self, create_contact_mock):
+        payload = {
+            "first_name": "Test",
+            "last_name": "User",
+            "password1": "testPw1234#!",
+            "password2": "testPw1234#!",
+            "cgu_approved": True,
+            "email": "test-user@example.com",
+            "is_dev": False,
+        }
+        self.client.post(reverse("register"), payload)
+
+        create_contact_mock.assert_called_once()
+        self.assertEqual(create_contact_mock.call_args[0][0].email, "test-user@example.com")
+        self.assertIsNotNone(User.objects.get(email="test-user@example.com").brevo_last_update_date)
