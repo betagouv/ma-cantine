@@ -32,7 +32,13 @@ const button = computed(() => {
       <p class="fr-text-mention--grey">
         Vous pouvez déclarer les achats alimentaires qui ne sont pas inclus dans la télédéclaration de votre groupe (goûters, repas hors prestation groupée, pain, desserts, etc.).
       </p>
-      <AppBannerOSASmall>
+      <DsfrAlert v-if="hasDiagnostic" type="error" small>
+        <p>
+          <span class="fr-text--bold">Attention vous n’avez pas télédéclarés vos approvisionnements additionnels,</span>
+          ils ne s’afficheront pas dans votre page publique.
+        </p>
+      </DsfrAlert>
+      <AppBannerOSASmall v-else>
         Bon à savoir : enregistrez vos achats additionnels au fil de l'année grâce à l'outil de suivi des achats.
       </AppBannerOSASmall>
     </div>
