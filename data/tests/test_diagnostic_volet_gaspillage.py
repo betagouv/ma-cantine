@@ -42,25 +42,14 @@ class DiagnosticVoletGaspillageDonsConventionValidatorTest(TestCase):
                 setattr(diagnostic, field, True)
         return diagnostic
 
-    def test_dons_convention_required_if_canteen_serves_3000_meals_or_more(self):
-        for daily_meal_count in [3000, 5000]:
-            with self.subTest(daily_meal_count=daily_meal_count):
-                diagnostic = self._diagnostic(daily_meal_count=daily_meal_count)
-                errors = diagnostic_volet_gaspillage_validators.validate_gaspillage_fields_required(diagnostic)
-                self.assertEqual(list(errors.keys()), ["dons_convention"])
-
-                diagnostic.dons_convention = False
-                errors = diagnostic_volet_gaspillage_validators.validate_gaspillage_fields_required(diagnostic)
-                self.assertEqual(errors, {})
-
-    def test_dons_convention_optional_if_canteen_serves_less_than_3000_meals(self):
-        for daily_meal_count in [100, 2999]:
+    def test_dons_convention_optional_whatever_the_daily_meal_count(self):
+        for daily_meal_count in [100, 2999, 3000, 5000]:
             with self.subTest(daily_meal_count=daily_meal_count):
                 diagnostic = self._diagnostic(daily_meal_count=daily_meal_count)
                 errors = diagnostic_volet_gaspillage_validators.validate_gaspillage_fields_required(diagnostic)
                 self.assertEqual(errors, {})
 
-    def test_other_fields_still_required_if_canteen_serves_less_than_3000_meals(self):
+    def test_other_fields_still_required(self):
         diagnostic = self._diagnostic(daily_meal_count=100)
         diagnostic.plan_gaspillage_en_place = None
         errors = diagnostic_volet_gaspillage_validators.validate_gaspillage_fields_required(diagnostic)
