@@ -207,8 +207,8 @@ class CanteenQuerySet(SoftDeletionQuerySet):
             central_kitchen_diagnostic_mode__isnull=False
         ).exclude(central_kitchen_diagnostic_mode="")
         diagnostics_teledeclared = diagnostics.teledeclared()
-        # the canteen's own diagnostic (without its groupe's)
-        own_diagnostics = Diagnostic.objects.filter(canteen=OuterRef("pk"), year=year)
+        # the canteen's diagnostic (without its groupe's)
+        canteen_diagnostics = Diagnostic.objects.filter(canteen=OuterRef("pk"), year=year)
         return self.annotate(
             diagnostic_for_year=Subquery(diagnostics.values("id")[:1]),
             diagnostic_for_year_status=Subquery(diagnostics.values("status")[:1]),
@@ -220,8 +220,8 @@ class CanteenQuerySet(SoftDeletionQuerySet):
             ),
             has_diagnostic_teledeclared_for_year=Exists(diagnostics_teledeclared),
             has_groupe_diagnostic_teledeclared_for_year=Exists(groupe_diagnostics.teledeclared()),
-            has_own_diagnostic_filled_for_year=Exists(own_diagnostics.filled_and_clean()),
-            has_own_diagnostic_teledeclared_for_year=Exists(own_diagnostics.teledeclared()),
+            has_canteen_diagnostic_fill_clean_for_year=Exists(canteen_diagnostics.filled_and_clean()),
+            has_canteen_diagnostic_teledeclared_for_year=Exists(canteen_diagnostics.teledeclared()),
         )
 
     def annotate_with_requires_line_ministry(self):
@@ -360,8 +360,8 @@ class CanteenQuerySet(SoftDeletionQuerySet):
                 satellite_can_teledeclare = (
                     Q(
                         groupe_id__isnull=False,
-                        has_own_diagnostic_filled_for_year=True,
-                        has_own_diagnostic_teledeclared_for_year=False,
+                        has_canteen_diagnostic_fill_clean_for_year=True,
+                        has_canteen_diagnostic_teledeclared_for_year=False,
                     )
                     & is_filled_query()
                     & is_clean_query()
