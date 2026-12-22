@@ -114,7 +114,10 @@ class MaCanteenUserAdmin(UserAdmin):
         (
             _("Brevo"),
             {
-                "fields": (*User.BREVO_FIELDS,),
+                "fields": (
+                    *User.BREVO_FIELDS,
+                    "brevo_last_payload_pretty",
+                ),
             },
         ),
         (
@@ -141,6 +144,7 @@ class MaCanteenUserAdmin(UserAdmin):
         "mcp_id",
         "mcp_organizations_pretty",
         "brevo_last_update_date",
+        "brevo_last_payload_pretty",
         *User.MATOMO_FIELDS,
         "data_pretty",
         "has_totp_device",
@@ -174,6 +178,11 @@ class MaCanteenUserAdmin(UserAdmin):
         return json_pretty(obj.data)
 
     data_pretty.short_description = User._meta.get_field("data").verbose_name
+
+    def brevo_last_payload_pretty(self, obj):
+        return json_pretty(obj.brevo_last_payload)
+
+    brevo_last_payload_pretty.short_description = User._meta.get_field("brevo_last_payload").verbose_name
 
     def mcp_organizations_pretty(self, obj):
         return json_pretty(obj.mcp_organizations)
