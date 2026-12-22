@@ -1,4 +1,7 @@
+from unittest import mock
+
 from django.test import TestCase, TransactionTestCase
+from django.test.utils import override_settings
 from django.utils import timezone
 from freezegun import freeze_time
 from django.core.exceptions import ValidationError
@@ -338,3 +341,39 @@ class UserTOTPDeviceTest(TestCase):
 
         device = TOTPDevice.objects.create(user=user, name="test-device")
         self.assertEqual(device.user, user)
+
+
+@override_settings(ENVIRONMENT="prod")
+@mock.patch("macantine.brevo.contacts_api_instance.create_contact")
+class UserBrevoContactCreationTest(TestCase):
+    def test_user_creation_creates_brevo_contact(self, create_contact_mock):
+        user = UserFactory(email="jean@example.com")
+
+        create_contact_mock.assert_called_once()
+        self.assertEqual(create_contact_mock.call_args[0][0].email, "jean@example.com")
+        user.refresh_from_db()
+        self.assertIsNotNone(user.brevo_last_update_date)
+
+    @override_settings(ENVIRONMENT="staging")
+    def test_user_creation_outside_prod_does_not_create_brevo_contact(self, create_contact_mock):
+        user = UserFactory()
+
+        create_contact_mock.assert_not_called()
+        user.refresh_from_db()
+        self.assertIsNone(user.brevo_last_update_date)
+
+    def test_user_creation_brevo_error_does_not_block_creation(self, create_contact_mock):
+        create_contact_mock.side_effect = Exception("Brevo error")
+        user = UserFactory()
+
+        create_contact_mock.assert_called_once()
+        user.refresh_from_db()
+        self.assertIsNone(user.brevo_last_update_date)  # the nightly sync will retry
+
+    def test_user_update_does_not_create_brevo_contact(self, create_contact_mock):
+        user = UserFactory()
+        create_contact_mock.reset_mock()
+
+        user.first_name = "Jean"
+        user.save()
+        create_contact_mock.assert_not_called()

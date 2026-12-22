@@ -1,4 +1,7 @@
+from unittest import mock
+
 from django.contrib.auth import get_user_model
+from django.test.utils import override_settings
 from rest_framework.test import APITestCase
 
 from data.factories import UserFactory
@@ -59,3 +62,16 @@ class MonCompteProEmailConfirmedTest(APITestCase):
         self.assertEqual(user.pk, existing_user.pk)
         user.refresh_from_db()
         self.assertFalse(user.email_confirmed)
+
+
+class MonCompteProBrevoContactTest(APITestCase):
+    @override_settings(ENVIRONMENT="prod")
+    @mock.patch("macantine.brevo.contacts_api_instance.create_contact")
+    def test_new_user_creates_brevo_contact(self, create_contact_mock):
+        mcp_data = {"sub": "12345", "email": "jean@example.com", "given_name": "Jean", "family_name": "Dupont"}
+        user = OIDCAuthorizeView.get_or_create_user(mcp_data)
+
+        create_contact_mock.assert_called_once()
+        self.assertEqual(create_contact_mock.call_args[0][0].email, "jean@example.com")
+        user.refresh_from_db()
+        self.assertIsNotNone(user.brevo_last_update_date)

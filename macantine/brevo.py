@@ -175,15 +175,23 @@ def update_existing_brevo_contacts(users_to_update, today):
     return flagged_user_ids
 
 
-def create_new_brevo_contacts(users_to_create, today):
+def create_new_brevo_contact(user, today):
+    """
+    Create (or update) one Brevo contact
+    - errors are logged, not raised: brevo_last_update_date then stays empty (retried by the next sync)
+    """
     from data.models import User
 
+    try:
+        contact = user_to_brevo_payload(user, bulk=False)
+        contacts_api_instance.create_contact(contact)
+        # direct update: skips User.save() (validations, avatar optimization...)
+        User.objects.filter(id=user.id).update(brevo_last_update_date=today)
+    except Exception as e:
+        logger.exception(f"Error creating/updating an individual Brevo user {e}", stack_info=True)
+
+
+def create_new_brevo_contacts(users_to_create, today):
     for user in users_to_create:
-        try:
-            contact = user_to_brevo_payload(user, bulk=False)
-            contacts_api_instance.create_contact(contact)
-            # direct update: skips User.save() (validations, avatar optimization...)
-            User.objects.filter(id=user.id).update(brevo_last_update_date=today)
-        except Exception as e:
-            logger.exception(f"Error creating/updating an individual Brevo user {e}", stack_info=True)
+        create_new_brevo_contact(user, today)
         time.sleep(0.1)  # API rate limit is 10 req per second
