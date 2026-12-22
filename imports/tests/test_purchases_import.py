@@ -8,6 +8,7 @@ from unittest.mock import patch
 from django.conf import settings
 from django.test.utils import override_settings
 from django.urls import reverse
+from freezegun import freeze_time
 from rest_framework import status
 from rest_framework.test import APITestCase
 
@@ -286,6 +287,32 @@ class PurchasesImportApiErrorTest(APITestCase):
         self.assertEqual(body["count"], 0)
         self.assertEqual(len(errors), 1)
         self.assertTrue(errors.pop(0)["message"].endswith("doit être un nombre décimal."))
+
+    @authenticate
+    @freeze_time("2027-02-15")
+    def test_purchase_in_2027_error(self):
+        """
+        Temporarily, purchases cannot be imported in 2027
+        """
+        CanteenFactory(siret="21010034300016", managers=[authenticate.user])
+        self.assertEqual(Purchase.objects.count(), 0)
+
+        file_path = "./imports/tests/files/achats/purchases_bad_2027.csv"
+        with open(file_path) as purchase_file:
+            response = self.client.post(self.url, {"file": purchase_file, "type": "siret"})
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(Purchase.objects.count(), 0)
+        assert_import_failure_created(self, authenticate.user, ImportType.PURCHASE, file_path)
+        body = response.json()
+        errors = body["errors"]
+        self.assertEqual(body["count"], 0)
+        self.assertEqual(len(errors), 1)
+        self.assertEqual(errors[0]["row"], 3)
+        self.assertIn(
+            "Les achats 2027 sont temporairement indisponibles, le temps d'effectuer quelques changements.",
+            errors[0]["message"],
+        )
 
     @authenticate
     def test_canteen_not_found_with_siret(self):

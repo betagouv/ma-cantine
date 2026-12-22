@@ -1,4 +1,5 @@
 import random
+from datetime import date
 
 import factory
 from factory.fuzzy import FuzzyChoice
@@ -7,6 +8,9 @@ from data.models import Purchase
 from data.models.definitionlocal import DefinitionLocal
 
 from .canteen import CanteenFactory
+
+# purchases in 2027 are temporarily blocked (see validators/purchase.py)
+REFERENCE_DATE = min(date.today(), date(2026, 12, 31))
 
 
 def _random_caracteristiques():
@@ -24,7 +28,7 @@ class PurchaseFactory(factory.django.DjangoModelFactory):
         model = Purchase
 
     canteen = factory.SubFactory(CanteenFactory)
-    date = factory.Faker("date")
+    date = factory.Faker("date", end_datetime=REFERENCE_DATE)
     description = factory.Faker("word")
     fournisseur = factory.Faker("company")
     famille_produits = FuzzyChoice(Purchase.Family.values)

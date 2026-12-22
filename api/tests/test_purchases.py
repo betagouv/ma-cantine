@@ -2,6 +2,7 @@ from decimal import Decimal
 
 from django.urls import reverse
 from django.utils import timezone
+from freezegun import freeze_time
 from rest_framework import status
 from rest_framework.test import APITestCase
 
@@ -94,6 +95,30 @@ class PurchaseCreateApiTest(APITestCase):
         self.assertEqual(purchase.creation_user, user)
         self.assertEqual(purchase.creation_source, CreationSource.API)
         self.assertEqual(purchase.creation_source_api_oauth2_application, token.application)
+
+    @freeze_time("2027-02-15")
+    def test_cannot_create_purchase_in_2027(self):
+        """
+        Temporarily, purchases cannot be created in 2027
+        """
+        user, token = get_oauth2_token("canteen:write")
+        self.canteen.managers.add(user)
+        self.client.credentials(Authorization=f"Bearer {token.token}")
+
+        response = self.client.post(self.url, {**self.PURCHASE_PAYLOAD, "date": "2027-01-05"})
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(
+            response.json()["date"][0],
+            "Les achats 2027 sont temporairement indisponibles, le temps d'effectuer quelques changements.",
+        )
+        self.assertEqual(Purchase.objects.count(), 0)
+
+        # 2026 purchases can still be created
+        response = self.client.post(self.url, {**self.PURCHASE_PAYLOAD, "date": "2026-12-31"})
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(Purchase.objects.count(), 1)
 
     def test_cannot_create_purchase_via_oauth2_without_canteen_write_scope(self):
         user, token = get_oauth2_token("canteen:read")
@@ -541,6 +566,29 @@ class PurchaseUpdateApiTest(APITestCase):
                 Purchase.Characteristic.LOCAL,
             ],
         )
+
+    @authenticate
+    @freeze_time("2027-02-15")
+    def test_cannot_update_purchase_date_to_2027(self):
+        """
+        Temporarily, purchases cannot be moved to 2027, but 2026 purchases can still be updated
+        """
+        self.purchase.canteen.managers.add(authenticate.user)
+
+        response = self.client.patch(self.url, {"date": "2027-01-05"}, format="json")
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(
+            response.json()["date"][0],
+            "Les achats 2027 sont temporairement indisponibles, le temps d'effectuer quelques changements.",
+        )
+
+        response = self.client.patch(self.url, {"date": "2026-12-31", "description": "Saumon"}, format="json")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.purchase.refresh_from_db()
+        self.assertEqual(str(self.purchase.date), "2026-12-31")
+        self.assertEqual(self.purchase.description, "Saumon")
 
     @authenticate
     def test_cannot_empty_famille_produits(self):
