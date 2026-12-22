@@ -217,6 +217,7 @@ class CanteenQuerySet(SoftDeletionQuerySet):
                 groupe_diagnostics_with_cc_mode.values("central_kitchen_diagnostic_mode")[:1]
             ),
             has_diagnostic_teledeclared_for_year=Exists(diagnostics_teledeclared),
+            has_groupe_diagnostic_teledeclared_for_year=Exists(groupe_diagnostics.teledeclared()),
         )
 
     def annotate_with_requires_line_ministry(self):
@@ -324,28 +325,38 @@ class CanteenQuerySet(SoftDeletionQuerySet):
                 )
             )
         # anytime of the year
-        conditions.append(
-            When(
-                Q(groupe_id__isnull=False)
-                & is_filled_query()
-                & is_clean_query()
-                & Q(
-                    diagnostic_for_year_cc_mode=Diagnostic.CentralKitchenDiagnosticMode.ALL,
-                    has_diagnostic_teledeclared_for_year=False,
-                ),
-                then=Value(Canteen.Actions.NOTHING_SATELLITE),
+        if int(year) <= 2025:
+            # until 2025: the groupe declares for its satellites only in central_kitchen_diagnostic_mode ALL
+            conditions.append(
+                When(
+                    Q(groupe_id__isnull=False)
+                    & is_filled_query()
+                    & is_clean_query()
+                    & Q(
+                        diagnostic_for_year_cc_mode=Diagnostic.CentralKitchenDiagnosticMode.ALL,
+                        has_diagnostic_teledeclared_for_year=False,
+                    ),
+                    then=Value(Canteen.Actions.NOTHING_SATELLITE),
+                )
             )
-        )
-        conditions.append(
-            When(
-                Q(groupe_id__isnull=False)
-                & Q(
-                    diagnostic_for_year_cc_mode=Diagnostic.CentralKitchenDiagnosticMode.ALL,
-                    has_diagnostic_teledeclared_for_year=True,
-                ),
-                then=Value(Canteen.Actions.NOTHING_SATELLITE_TELEDECLARED),
+            conditions.append(
+                When(
+                    Q(groupe_id__isnull=False)
+                    & Q(
+                        diagnostic_for_year_cc_mode=Diagnostic.CentralKitchenDiagnosticMode.ALL,
+                        has_diagnostic_teledeclared_for_year=True,
+                    ),
+                    then=Value(Canteen.Actions.NOTHING_SATELLITE_TELEDECLARED),
+                )
             )
-        )
+        else:
+            # from 2026: the groupe always declares for its satellites
+            conditions.append(
+                When(
+                    Q(groupe_id__isnull=False, has_groupe_diagnostic_teledeclared_for_year=True),
+                    then=Value(Canteen.Actions.NOTHING_SATELLITE_TELEDECLARED),
+                )
+            )
         conditions.append(
             When(
                 has_diagnostic_teledeclared_for_year=True,

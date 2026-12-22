@@ -584,6 +584,23 @@ class CanteenActionTestCase(TestCase):
             Canteen.Actions.NOTHING_SATELLITE,
         )
 
+    @freeze_time(date_in_campaign(2026))
+    def test_groupe_satellite_teledeclared_by_groupe_actions_2026(self):
+        canteen_site_in_groupe = CanteenFactory(
+            production_type=Canteen.ProductionType.ON_SITE, groupe=self.canteen_groupe_1_with_satellites
+        )
+        DiagnosticFactory(
+            canteen=self.canteen_groupe_1_with_satellites,
+            year=2026,
+            status=Diagnostic.DiagnosticStatus.SUBMITTED,
+        )
+
+        canteen_qs = Canteen.objects.annotate_with_action_for_year(2026)
+
+        self.assertEqual(canteen_qs.get(id=self.canteen_groupe_1_with_satellites.id).action, Canteen.Actions.NOTHING)
+        for canteen in [self.canteen_satellite_11, canteen_site_in_groupe]:
+            self.assertEqual(canteen_qs.get(id=canteen.id).action, Canteen.Actions.NOTHING_SATELLITE_TELEDECLARED)
+
     def test_canteen_site_cancel_teledeclaration_actions(self):
         with freeze_time(date_in_campaign(2024)):
             diagnostic_site = DiagnosticFactory(canteen=self.canteen_site, year=2024)
