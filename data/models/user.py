@@ -6,7 +6,7 @@ from django.db import models
 from django.db.models import Count, F, Q, Value, Case, When, BooleanField
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
-from django.db.models.signals import pre_save
+from django.db.models.signals import post_save, pre_save
 from django.dispatch import receiver
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
@@ -381,3 +381,14 @@ class User(DirtyFieldsMixin, AbstractUser):
 def validate_totp_device_user_is_staff(sender, instance, **kwargs):
     if instance.user and not instance.user.is_staff:
         raise ValidationError("Seul les utilisateurs staff sont autorisés à configurer un appareil 2FA (TOTP).")
+
+
+@receiver(post_save, sender=User)
+def update_canteen_managers(sender, instance, created, **kwargs):
+    from data.models import ManagerInvitation
+
+    if created:
+        canteen_links = ManagerInvitation.objects.filter(email__iexact=instance.email)
+        for link in canteen_links:
+            link.canteen.managers.add(instance)
+            link.delete()
