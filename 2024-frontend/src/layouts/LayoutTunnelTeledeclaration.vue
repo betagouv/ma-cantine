@@ -46,7 +46,7 @@ const getNavApprovisionnements = (isGroupe) => [
 ]
 
 const getNavApprovisionnementsAdditionnels = () => [
-  { to: { name: "TunnelTeledeclarationCouvertsAdditionnels" }, title: "Couverts additionnels" },
+  { to: { name: "GestionnaireTunnelApproCouvertsAdditionnels" }, title: "Couverts additionnels" },
   { to: { name: "GestionnaireTunnelApproEgalim" }, title: "EGalim" },
   { to: { name: "GestionnaireTunnelApproOrigine" }, title: "Origine France et Europe" },
   { to: { name: "GestionnaireTunnelApproLocalCircuitCourt" }, title: "« Local » et circuit court" },

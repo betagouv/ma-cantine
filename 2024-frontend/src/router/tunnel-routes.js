@@ -2,7 +2,7 @@
 import GestionnaireTunnelApproInformations from "@/views/GestionnaireTunnelApproInformations.vue"
 import GestionnaireTunnelApproCouverts from "@/views/GestionnaireTunnelApproCouverts.vue"
 import GestionnaireTunnelApproCouvertsGroupe from "@/views/GestionnaireTunnelApproCouvertsGroupe.vue"
-import TunnelTeledeclarationCouvertsAdditionnels from "@/views/TunnelTeledeclarationCouvertsAdditionnels.vue"
+import GestionnaireTunnelApproCouvertsAdditionnels from "@/views/GestionnaireTunnelApproCouvertsAdditionnels.vue"
 import GestionnaireTunnelApproSaisie from "@/views/GestionnaireTunnelApproSaisie.vue"
 import GestionnaireTunnelApproEgalim from "@/views/GestionnaireTunnelApproEgalim.vue"
 import GestionnaireTunnelApproOrigine from "@/views/GestionnaireTunnelApproOrigine.vue"
@@ -99,8 +99,8 @@ const tunnelRoutes = {
         },
         {
           path: "couverts-additionnels",
-          name: "TunnelTeledeclarationCouvertsAdditionnels",
-          component: TunnelTeledeclarationCouvertsAdditionnels,
+          name: "GestionnaireTunnelApproCouvertsAdditionnels",
+          component: GestionnaireTunnelApproCouvertsAdditionnels,
           beforeEnter: redirectIfTeledeclared,
           meta: {
             slug: "couverts-additionnels",
