@@ -36,3 +36,34 @@ class UserUpdateDataCommandTest(TestCase):
             call_command("user_update_data")
         save_mock.assert_not_called()
         self.assertEqual(User.objects.filter(data__isnull=True).count(), 0)
+
+    def test_update_data_only_if_changed(self):
+        call_command("user_update_data")
+        user = User.objects.get(id=self.user_with_canteens.id)
+        modification_date = user.data["modification_date"]
+        other_user_modification_date = User.objects.get(id=self.user_other.id).data["modification_date"]
+
+        # nothing changed: the user is not saved again
+        with mock.patch.object(User.objects, "bulk_update") as bulk_update_mock:
+            call_command("user_update_data")
+        bulk_update_mock.assert_not_called()
+        self.assertEqual(User.objects.get(id=self.user_with_canteens.id).data["modification_date"], modification_date)
+
+        # a new canteen: only this user is updated
+        CanteenFactory(production_type=Canteen.ProductionType.ON_SITE, managers=[self.user_with_canteens])
+        call_command("user_update_data")
+        user = User.objects.get(id=self.user_with_canteens.id)
+        self.assertEqual(user.data["nb_cantines"], 3)
+        self.assertNotEqual(user.data["modification_date"], modification_date)
+        other_user = User.objects.get(id=self.user_other.id)
+        self.assertEqual(other_user.data["modification_date"], other_user_modification_date)
+
+    def test_update_data_new_stats_field(self):
+        # e.g. a new campaign year in DATA_CANTEEN_DIAGNOSTIC_FIELDS: missing in the stored data, so updated
+        call_command("user_update_data")
+        user = User.objects.get(id=self.user_without_canteen.id)
+        data = {key: value for key, value in user.data.items() if key != "nb_cantines_td_2025"}
+        User.objects.filter(id=user.id).update(data=data)
+
+        call_command("user_update_data")
+        self.assertEqual(User.objects.get(id=user.id).data["nb_cantines_td_2025"], 0)

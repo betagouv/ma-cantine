@@ -345,13 +345,21 @@ class User(DirtyFieldsMixin, AbstractUser):
             self.save()
 
     def update_data(self, with_save=True):
+        """
+        Only if the stats changed (modification_date is then the date of the last change)
+        Return True if the data was updated
+        """
         # need to have called the user with 'with_canteen_stats' & 'with_canteen_diagnostic_stats' queryset method
-        self.data = {
+        stats = {
             field: getattr(self, field) for field in self.DATA_CANTEEN_FIELDS + self.DATA_CANTEEN_DIAGNOSTIC_FIELDS
         }
-        self.data["modification_date"] = timezone.now().isoformat()
+        current_stats = {key: value for key, value in (self.data or {}).items() if key != "modification_date"}
+        if stats == current_stats:
+            return False
+        self.data = {**stats, "modification_date": timezone.now().isoformat()}
         if with_save:
             self.save(update_fields=["data"])
+        return True
 
     def get_brevo_data(self):
         """
