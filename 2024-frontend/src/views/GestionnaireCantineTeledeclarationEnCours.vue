@@ -33,6 +33,7 @@ const router = useRouter()
 const currentYear = new Date().getFullYear()
 const { canteenInformations } = storeToRefs(canteenStore)
 const isConceded = computed(() => canteenInformations.value.managementType === "conceded")
+const isInGroupe = computed(() => !!canteenInformations.value.groupe) // satellite or site
 const publicPageLink = computed(() => ({ name: "CanteenPage", params: { canteenUrlComponent: urlService.getCanteenUrl(canteenInformations.value) } }))
 
 /* Teledeclaration */
@@ -169,6 +170,9 @@ const showCancelModal = ref(false)
       <p v-if="canteenInformations.isGroupe">
         Vous allez télédéclarer de manière mutualisée au sein d’une même entité de gestion. Les montants d’achats seront répartis automatiquement au prorata du nombre de couverts annuels de chaque cantine du groupe.
         <strong>Les gestionnaires des cantines n’auront pas accès aux montants d’achats, mais uniquement aux résultats (en %).</strong>
+      </p>
+      <p v-else-if="isInGroupe">
+        En complément de la télédéclaration réalisée par votre groupe, vous pouvez renseigner des données propres à votre cantine.
       </p>
       <div v-else>
         <p>
