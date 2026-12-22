@@ -6,6 +6,84 @@ Ressources :
 - [release-please](https://github.com/google-github-actions/release-please-action) (automated releases)
 - [Semantic Versioning](https://semver.org/) & [Calendar Versioning](https://calver.org/)
 
+## [2026.70.0](https://github.com/betagouv/ma-cantine/compare/v2026.69.0...v2026.70.0) (2026-12-22)
+
+
+### Nouveautés
+
+* **Achats:** bloquer temporairement les achats en 2027 ([#7994](https://github.com/betagouv/ma-cantine/issues/7994)) ([0552db9](https://github.com/betagouv/ma-cantine/commit/0552db9ebdb87fef3544b439a854b4e7d89b75b0))
+* **Gaspillage:** bloquer temporairement les évaluations du gaspillage alimentaire en 2027 ([#7991](https://github.com/betagouv/ma-cantine/issues/7991)) ([2d90fb3](https://github.com/betagouv/ma-cantine/commit/2d90fb34e4e0f6eda6dfb7ac2867f98fda8696ae))
+
+
+### Améliorations
+
+* **Bilans:** à partir de 2026, une cantine rattachée à un groupe peut déclarer 0 couverts (couverts additionnels) ([#7959](https://github.com/betagouv/ma-cantine/issues/7959)) ([ca85439](https://github.com/betagouv/ma-cantine/commit/ca85439c80809f31ff4d8cc57badbada665729f6))
+* **Bilans:** récapitulatif : nombre de couverts (brut) du bilan de la cantine et du bilan généré par 1TD1Site ([#7969](https://github.com/betagouv/ma-cantine/issues/7969)) ([39381a0](https://github.com/betagouv/ma-cantine/commit/39381a00962b55d41d772c65ea5d512a01c770c6))
+* **Brevo:** créer le contact dès la création de l'utilisateur (au lieu d'attendre la synchro de la nuit) ([#8010](https://github.com/betagouv/ma-cantine/issues/8010)) ([a648943](https://github.com/betagouv/ma-cantine/commit/a6489434b1185585bd7727c25802a8d8b723bbfc))
+* **Brevo:** ne plus synchroniser les utilisateurs désactivés ([#8011](https://github.com/betagouv/ma-cantine/issues/8011)) ([d9cdb2e](https://github.com/betagouv/ma-cantine/commit/d9cdb2ea5d416f0c3a80ff7fc2b9f43dd115e925))
+* **Brevo:** supprimer le contact à la suppression de l'utilisateur ([#8012](https://github.com/betagouv/ma-cantine/issues/8012)) ([aacd0b9](https://github.com/betagouv/ma-cantine/commit/aacd0b920c8d287598668328001a5fb0739baa2f))
+* **Couvers groupes:** rend la somme des couverts du groupe obligatoire et même minimum que les autres ([#7966](https://github.com/betagouv/ma-cantine/issues/7966)) ([3c6ec75](https://github.com/betagouv/ma-cantine/commit/3c6ec7598255b0771db4f17928498f347c5cd6b6))
+* **Invitations groupe:** change un message d'erreur ([#7961](https://github.com/betagouv/ma-cantine/issues/7961)) ([e5295a7](https://github.com/betagouv/ma-cantine/commit/e5295a770f1430503b575c95ac7e9ffe5922a88b))
+* **Newsletter:** inscription uniquement en prod (formulaire masqué & pas d'appel à Brevo ailleurs) ([#8006](https://github.com/betagouv/ma-cantine/issues/8006)) ([6b7e358](https://github.com/betagouv/ma-cantine/commit/6b7e3582a3e661f44e24e8d66cbbaea41215731e))
+* **Observatoire:** brancher 1TD1Site pour 2026 ([#7970](https://github.com/betagouv/ma-cantine/issues/7970)) ([9dea850](https://github.com/betagouv/ma-cantine/commit/9dea850813b2415581857d7f473abb356637842b))
+* **Télédéclaration:** affiche le logo du commerce équitable ([#7954](https://github.com/betagouv/ma-cantine/issues/7954)) ([999f4ee](https://github.com/betagouv/ma-cantine/commit/999f4eedcb2867fad0dadde622f79db4f294118d))
+* **Télédéclaration:** ajoute des groupes pour les volets thématiques ([#7952](https://github.com/betagouv/ma-cantine/issues/7952)) ([386a4e5](https://github.com/betagouv/ma-cantine/commit/386a4e5d3b263c2377b5be44565c6b82da1075e5))
+* **Télédéclaration:** améliore l'affichage du badge optionnel et du composant coût repas ([#7973](https://github.com/betagouv/ma-cantine/issues/7973)) ([18b33a4](https://github.com/betagouv/ma-cantine/commit/18b33a4dfa09dd211f5bc5f23ffa150c7a3d0800))
+* **Télédéclaration:** Campagne 2026 : dates de correction (12 au 30 avril 2027) ([#7986](https://github.com/betagouv/ma-cantine/issues/7986)) ([3e2e81c](https://github.com/betagouv/ma-cantine/commit/3e2e81c0692c668d795046e807d239ac52f3f0e5))
+* **Télédéclaration:** créé des groupes pour les étapes local + origine ([#7951](https://github.com/betagouv/ma-cantine/issues/7951)) ([15f8c39](https://github.com/betagouv/ma-cantine/commit/15f8c39f2f262886829fefa5cc0ada2d6701f954))
+* **Télédéclaration:** déplace les groupes de champs approvisionnement dans la config json ([#7950](https://github.com/betagouv/ma-cantine/issues/7950)) ([79143ce](https://github.com/betagouv/ma-cantine/commit/79143ce6309d9b2b599c364438ceada6ef7a587a))
+* **Télédéclaration:** diverses corrections suite à la nouvelle configuration ([#7968](https://github.com/betagouv/ma-cantine/issues/7968)) ([24625bc](https://github.com/betagouv/ma-cantine/commit/24625bcf68fb45f2e5b29cbbafd2af0229b250fb))
+* **Télédéclaration:** permet de réinitialiser des étapes des approvisionnements ([#7953](https://github.com/betagouv/ma-cantine/issues/7953)) ([43417e8](https://github.com/betagouv/ma-cantine/commit/43417e8ef6cb0f597a5876e299a7ca6f8725be71))
+* **Télédéclaration:** réordonne les champs de la TD simplifiée ([#8004](https://github.com/betagouv/ma-cantine/issues/8004)) ([d570a95](https://github.com/betagouv/ma-cantine/commit/d570a95b24c8512967c614312e42f5c29f7f639a))
+* **Télédéclaration:** simplifie le code avec la nouvelle structure ([#7949](https://github.com/betagouv/ma-cantine/issues/7949)) ([77810d3](https://github.com/betagouv/ma-cantine/commit/77810d37e6d1bffb1c0fc78ccfae3ac5c47d25b3))
+* **Utilisateurs:** Admin : section dédiée pour la confirmation de l'adresse email ([#7997](https://github.com/betagouv/ma-cantine/issues/7997)) ([d965fba](https://github.com/betagouv/ma-cantine/commit/d965fbabbaa9a4dd021cd553ae72a8f2b0781719))
+* **Utilisateurs:** MonComptePro : confirmer l'adresse email & afficher les champs dans l'admin ([#7996](https://github.com/betagouv/ma-cantine/issues/7996)) ([f2ace79](https://github.com/betagouv/ma-cantine/commit/f2ace7993a87f146bb96762570996a0771bf777e))
+
+
+### Corrections (bugs, typos...)
+
+* **Cantines:** Formulaire: retire le champ nombre de repas par an (cantine et groupe) ([#8002](https://github.com/betagouv/ma-cantine/issues/8002)) ([b0aa9ee](https://github.com/betagouv/ma-cantine/commit/b0aa9ee09bedbdd950f2a515100c0fd77db68880))
+* **Cantines:** Imports: rend le champ nombre de repas annuels optionnel  ([#8000](https://github.com/betagouv/ma-cantine/issues/8000)) ([fce3ab9](https://github.com/betagouv/ma-cantine/commit/fce3ab93a5be25c2a455839dc5b19ab669adb155))
+* **Cantines:** rend le champ "Nombre de repas annuels" optionnel ([#7999](https://github.com/betagouv/ma-cantine/issues/7999)) ([4a4b153](https://github.com/betagouv/ma-cantine/commit/4a4b1530a83ab78d1c118f54b8c519ca91c62155))
+* **Gaspillage:** Factory: générer des dates de période en 2026 max ([#7993](https://github.com/betagouv/ma-cantine/issues/7993)) ([b022985](https://github.com/betagouv/ma-cantine/commit/b022985c378e3639f95a228af1e4cf350ab177b5))
+* **Newsletter:** erreurs Brevo à l'inscription : ne plus planter si la réponse n'est pas du JSON & corriger le log ([#8005](https://github.com/betagouv/ma-cantine/issues/8005)) ([f058e9d](https://github.com/betagouv/ma-cantine/commit/f058e9dd8fbbaf5101cdc669ee09abe8cba09763))
+* **Sécurité:** API: initialData réservé à la session web (pas de contournement des scopes OAuth) ([#7944](https://github.com/betagouv/ma-cantine/issues/7944)) ([d5bb86e](https://github.com/betagouv/ma-cantine/commit/d5bb86e54e7aefdd64d66f09f6353bdeaa584e47))
+* **Sécurité:** API: ne pas permettre l'usage de l'API par un compte inactif ([#7981](https://github.com/betagouv/ma-cantine/issues/7981)) ([65b0078](https://github.com/betagouv/ma-cantine/commit/65b0078f82703474c9ab687ebdeac08d3ff82f3b))
+* **Sécurité:** API: réserver les actions anti-gaspi à l'application web ([#7942](https://github.com/betagouv/ma-cantine/issues/7942)) ([0f9844b](https://github.com/betagouv/ma-cantine/commit/0f9844b5d9f0a1a56cbb13de6103d22a37a8ec72))
+* **Sécurité:** API: réserver les avis à l'application web ([#7943](https://github.com/betagouv/ma-cantine/issues/7943)) ([2f394b1](https://github.com/betagouv/ma-cantine/commit/2f394b146d73552e8e8ef27d8486e1260d7ac919))
+* **Sécurité:** API: réserver les résumés d'achats à l'application web ([#7941](https://github.com/betagouv/ma-cantine/issues/7941)) ([b81ef7b](https://github.com/betagouv/ma-cantine/commit/b81ef7b58d4b76fb33c5abbb39363ab85a0b752f))
+* **Sécurité:** API: unlink satellite ne renvoie plus la fiche complète du groupe (204) ([#7957](https://github.com/betagouv/ma-cantine/issues/7957)) ([cf2d8a2](https://github.com/betagouv/ma-cantine/commit/cf2d8a2748161c2fb2085de4622b2dd26e192416))
+* **Sécurité:** Factures: retirer le JavaScript des PDF avant stockage ([#7976](https://github.com/betagouv/ma-cantine/issues/7976)) ([837a20f](https://github.com/betagouv/ma-cantine/commit/837a20fb23e89f35033ac2faa282ce2e023442b9))
+* **Télédéclaration:** corrige l'affichage des erreurs de l'étape "Couvert groupe" ([#7958](https://github.com/betagouv/ma-cantine/issues/7958)) ([29ea22a](https://github.com/betagouv/ma-cantine/commit/29ea22a2d61d3b004398063030c954c89d3ed407))
+* **Télédéclaration:** corrige les champs obligatoires de la TD détaillée ([#7974](https://github.com/betagouv/ma-cantine/issues/7974)) ([d29d3c2](https://github.com/betagouv/ma-cantine/commit/d29d3c2748c4ec608e2633ae2a0410fb97617fe8))
+
+
+### Technique
+
+* **Cache:** pré-remplit les caches des dépendances sur staging, réutilisables par toutes les PR ([#7979](https://github.com/betagouv/ma-cantine/issues/7979)) ([54e18d7](https://github.com/betagouv/ma-cantine/commit/54e18d702131719113150aecbf4b83ac47c400b5))
+* **Emails:** déplacer les fonctions d'envoi d'email dans common/utils/mail.py ([#7995](https://github.com/betagouv/ma-cantine/issues/7995)) ([71dd7ea](https://github.com/betagouv/ma-cantine/commit/71dd7ea66b04eb03cd8954e1595a77d38f920cf5))
+* **Imports:** déplacer common/utils/file_import.py dans imports/utils/ ([#7990](https://github.com/betagouv/ma-cantine/issues/7990)) ([a606df7](https://github.com/betagouv/ma-cantine/commit/a606df7a7c7b885c86024a5a3a175439af269e23))
+* **Imports:** déplacer la commande generate_import_schema dans l'app imports ([#7987](https://github.com/betagouv/ma-cantine/issues/7987)) ([c24345c](https://github.com/betagouv/ma-cantine/commit/c24345cb12242e83fbe8602d590eb1bc379c3b31))
+* **Imports:** déplacer les schémas dans l'app imports (imports/schemas/) ([#7982](https://github.com/betagouv/ma-cantine/issues/7982)) ([1ca883c](https://github.com/betagouv/ma-cantine/commit/1ca883c118459da26fa5571b96dd9d6c227e011c))
+* **Imports:** supprimer EmailDiagnosticImportFileView (formulaire d'aide retiré du frontend dans [#5873](https://github.com/betagouv/ma-cantine/issues/5873)) ([#7989](https://github.com/betagouv/ma-cantine/issues/7989)) ([7c8968c](https://github.com/betagouv/ma-cantine/commit/7c8968c009354c5faf761d769acfcf7e631dcc93))
+* **Imports:** supprimer les anciens schémas diagnostics*.json (plus utilisés) & le tableau obsolète du README des schémas ([#7983](https://github.com/betagouv/ma-cantine/issues/7983)) ([2c0d7b6](https://github.com/betagouv/ma-cantine/commit/2c0d7b616d3b28b59ab5ad49c3cbcfe7162fefdb))
+* **Imports:** Tests: déplacer les helpers assert_import_*_created dans imports/tests/utils.py ([#7988](https://github.com/betagouv/ma-cantine/issues/7988)) ([adb2641](https://github.com/betagouv/ma-cantine/commit/adb2641e93957998758aadfc1f602d0730e29026))
+* **Migrations:** vérifie qu'aucune migration ne manque ([#7962](https://github.com/betagouv/ma-cantine/issues/7962)) ([857d84a](https://github.com/betagouv/ma-cantine/commit/857d84ab00c08a12f3afa2e6cc6b7b100d83bdd4))
+* **Observatoire:** 1TD1Site : déclarer les années concernées dans teledeclaration/&lt;année&gt;/campagne.json ([#7971](https://github.com/betagouv/ma-cantine/issues/7971)) ([97b6532](https://github.com/betagouv/ma-cantine/commit/97b6532ad5dc76c46fc08ff99a8b951eb70f26b2))
+* **pre-commit:** eslint utilise le eslint de 2024-frontend/node_modules ([#7964](https://github.com/betagouv/ma-cantine/issues/7964)) ([b55bf0d](https://github.com/betagouv/ma-cantine/commit/b55bf0df1adc32faf0354b7c86fc6a6c8c317145))
+* **pre-commit:** lance les hooks pre-commit sur les fichiers modifiés des PR ([#7963](https://github.com/betagouv/ma-cantine/issues/7963)) ([0784333](https://github.com/betagouv/ma-cantine/commit/078433362aee35369086c0bdf483f637883d7367))
+* **pre-commit:** met en cache les environnements des hooks ([#7978](https://github.com/betagouv/ma-cantine/issues/7978)) ([f533e58](https://github.com/betagouv/ma-cantine/commit/f533e588b12948b73c9349136de4d2d3adb160cb))
+* **pre-commit:** Sécurité: ajoute `Talisman` pour inspecter les commits ([#7965](https://github.com/betagouv/ma-cantine/issues/7965)) ([c2a1c02](https://github.com/betagouv/ma-cantine/commit/c2a1c021ed3adb4cd7061ed51a85c0913f2f01d9))
+* **release-please:** le check des titres de PR passe de pull_request_target à pull_request ([#7980](https://github.com/betagouv/ma-cantine/issues/7980)) ([8d5c42f](https://github.com/betagouv/ma-cantine/commit/8d5c42fdd94356e0ecf12516cda2754a60b26c21))
+* **Télédéclaration:** détaille la structure du tunnel et ajoute le conditionnel ([#7947](https://github.com/betagouv/ma-cantine/issues/7947)) ([ce58172](https://github.com/betagouv/ma-cantine/commit/ce5817224490cbed7d0339143c57a2e95b63dfab))
+* **Télédéclaration:** sépare la structure du tunnel et la surcouche des champs en 2 fichiers ([#7946](https://github.com/betagouv/ma-cantine/issues/7946)) ([29eacba](https://github.com/betagouv/ma-cantine/commit/29eacbacee3610585cba0d61cf49d9d580edcc5b))
+* **Utilisateurs:** déplacer le signal post_save de data/signals.py dans le modèle User ([#8009](https://github.com/betagouv/ma-cantine/issues/8009)) ([f590114](https://github.com/betagouv/ma-cantine/commit/f590114f57d59199f00de8eb5479eabb138088b6))
+
+
+### Documentation
+
+* **Open Data:** Cantines: aligner la description de active_on_ma_cantine sur le code, & dbt : « cantine non supprimée » ([#7985](https://github.com/betagouv/ma-cantine/issues/7985)) ([8d4eecc](https://github.com/betagouv/ma-cantine/commit/8d4eecccb8daf2e7df69b56d1d244cbf63a2e2e9))
+
 ## [2026.69.0](https://github.com/betagouv/ma-cantine/compare/v2026.68.0...v2026.69.0) (2026-12-14)
 
 
