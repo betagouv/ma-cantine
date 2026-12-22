@@ -24,11 +24,15 @@ class SubscribeNewsletter(APIView):
             create_newsletter_contact(email)
             return JsonResponse({}, status=status.HTTP_200_OK)
         except sib_api_v3_sdk.rest.ApiException as e:
-            contact_exists = json.loads(e.body).get("message") == "Contact already exist"
-            if contact_exists:
+            # the error body may be empty or not JSON
+            try:
+                error_message = json.loads(e.body).get("message")
+            except (TypeError, ValueError, AttributeError):
+                error_message = None
+            if error_message == "Contact already exist":
                 logger.warning(f"Newsletter contact already exists: {email}")
                 return JsonResponse({}, status=status.HTTP_200_OK)
-            logger.exception("SIB API error in newsletter subsription :\n{e}")
+            logger.exception(f"SIB API error in newsletter subscription:\n{e}")
             return JsonResponse(
                 {"error": "Error calling SendInBlue API"},
                 status=status.HTTP_400_BAD_REQUEST,
