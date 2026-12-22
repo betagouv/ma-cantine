@@ -1,6 +1,7 @@
 import logging
 
 import sib_api_v3_sdk
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.http import JsonResponse
@@ -20,6 +21,10 @@ class SubscribeNewsletter(APIView):
                 raise ValidationError("No email given")
             email = email.strip()
             validate_email(email)
+            if settings.ENVIRONMENT != "prod":
+                # don't add test contacts to the real newsletter list (the form is hidden outside prod)
+                logger.info(f"Newsletter subscription skipped (ENVIRONMENT is {settings.ENVIRONMENT}): {email}")
+                return JsonResponse({}, status=status.HTTP_200_OK)
             create_newsletter_contact(email)
             return JsonResponse({}, status=status.HTTP_200_OK)
         except sib_api_v3_sdk.rest.ApiException as e:
