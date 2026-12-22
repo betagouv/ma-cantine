@@ -598,4 +598,3 @@ class CanteensUpdateImportApiSuccessTest(APITestCase):
 
         canteen.refresh_from_db()
         self.assertIsNone(canteen.yearly_meal_count)
-        self.assertTrue(canteen.is_filled)

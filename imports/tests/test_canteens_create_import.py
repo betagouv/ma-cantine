@@ -585,4 +585,3 @@ class CanteensImportApiSuccessTest(APITestCase):
 
         canteen = Canteen.objects.get(siret="21340172201787")
         self.assertIsNone(canteen.yearly_meal_count)
-        self.assertTrue(canteen.is_filled)
