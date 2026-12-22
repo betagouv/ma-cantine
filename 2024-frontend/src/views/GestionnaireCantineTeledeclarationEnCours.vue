@@ -138,7 +138,7 @@ const editLinks = [
 
 /* Canteens in a groupe */
 const navCanteenWithGroup = [
-  { label: "Approvisionnements additionnels", emitEvent: "" }, // TODO: add the page name
+  { label: "Approvisionnements additionnels", emitEvent: "GestionnaireTunnelApproCouvertsAdditionnels" },
   { label: "Volets thématiques", emitEvent: "GestionnaireTunnelConvives" },
 ]
 const openTunnelCanteenWithGroup = (pageName) => {
