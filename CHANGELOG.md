@@ -6,6 +6,19 @@ Ressources :
 - [release-please](https://github.com/google-github-actions/release-please-action) (automated releases)
 - [Semantic Versioning](https://semver.org/) & [Calendar Versioning](https://calver.org/)
 
+## [2026.70.1](https://github.com/betagouv/ma-cantine/compare/v2026.70.0...v2026.70.1) (2026-12-22)
+
+
+### Améliorations
+
+* **Bilans:** nouvel endpoint récapitulatif pour une année (/diagnostics/recap/&lt;year&gt;), même sans bilan ([#8017](https://github.com/betagouv/ma-cantine/issues/8017)) ([e7bda67](https://github.com/betagouv/ma-cantine/commit/e7bda67c7c9849bc4d0b43d4248af27678370f23))
+* **Bilans:** récapitulatif : bilan télédéclaré du groupe pour une cantine rattachée (pourcentages appro et couverts, avant 1TD1Site) ([#8018](https://github.com/betagouv/ma-cantine/issues/8018)) ([58c00b0](https://github.com/betagouv/ma-cantine/commit/58c00b0cf6284b847f3b5ce69559eb661df3effe))
+* **Bilans:** récapitulatif : objectifs des volets thématiques du bilan généré par 1TD1Site et du bilan du groupe ([#8019](https://github.com/betagouv/ma-cantine/issues/8019)) ([6ceb2f8](https://github.com/betagouv/ma-cantine/commit/6ceb2f8dc456497e4c23c0b17da6272d3d2964e9))
+* **Sessions:** Sécurité: durée de session réduite de 1 an à 2 semaines (défaut Django) ([#8031](https://github.com/betagouv/ma-cantine/issues/8031)) ([ebb8dc4](https://github.com/betagouv/ma-cantine/commit/ebb8dc4ba70feb949f9603cbc7e8889745fa6386))
+* **Sessions:** session renouvelée au plus une fois par jour par LastSeenMiddleware (expiration glissante) ([#8032](https://github.com/betagouv/ma-cantine/issues/8032)) ([59600b0](https://github.com/betagouv/ma-cantine/commit/59600b0c43f24ad90b1ddda246b661c5409bfffc))
+* **Utilisateurs:** nouveau champ last_seen (dernière activité, mis à jour au plus une fois par jour) ([#8028](https://github.com/betagouv/ma-cantine/issues/8028)) ([b4a48b2](https://github.com/betagouv/ma-cantine/commit/b4a48b29078d8224bae142b55565040448f6168d))
+* **Utilisateurs:** user_update_data : ne mettre à jour User.data que si les stats ont changé ([#8016](https://github.com/betagouv/ma-cantine/issues/8016)) ([855eab2](https://github.com/betagouv/ma-cantine/commit/855eab27e8d2cef49bd441a9e806983a4df96267))
+
 ## [2026.70.0](https://github.com/betagouv/ma-cantine/compare/v2026.69.0...v2026.70.0) (2026-12-22)
 
 
