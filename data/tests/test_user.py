@@ -99,6 +99,22 @@ class UserModelTest(TestCase):
         User.objects.filter(id=self.user_without_canteens.id).update(brevo_is_deleted=True)
         self.assertEqual(User.objects.brevo_to_update().count(), 0)
 
+    def test_queryset_brevo_to_create_excludes_inactive_users(self):
+        User.objects.filter(id=self.user_without_canteens.id).update(is_active=False)
+        self.assertEqual(list(User.objects.brevo_to_create()), [self.user_with_canteens])
+
+    def test_queryset_brevo_to_update_excludes_inactive_users(self):
+        two_days_ago = timezone.now() - timezone.timedelta(days=2)
+        User.objects.update(brevo_last_update_date=two_days_ago)
+        self.assertEqual(User.objects.brevo_to_update().count(), 2)
+
+        User.objects.filter(id=self.user_without_canteens.id).update(is_active=False)
+        self.assertEqual(list(User.objects.brevo_to_update()), [self.user_with_canteens])
+
+        # reactivated: synced again
+        User.objects.filter(id=self.user_without_canteens.id).update(is_active=True)
+        self.assertEqual(User.objects.brevo_to_update().count(), 2)
+
     def test_queryset_brevo_to_update_threshold(self):
         # synced last night, slightly less than 24h ago (the cron start time varies): to update
         almost_one_day_ago = timezone.now() - timezone.timedelta(hours=24) + timezone.timedelta(seconds=1)
