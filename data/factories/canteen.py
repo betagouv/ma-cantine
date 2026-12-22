@@ -264,7 +264,6 @@ class CanteenFactory(factory.django.DjangoModelFactory):
         no_declaration=None,
     )
     daily_meal_count = 12
-    yearly_meal_count = 1000
     management_type = random.choice(Canteen.ManagementType.values)
     production_type = Canteen.ProductionType.ON_SITE  # the production_type with the least constraints
     # economic_model: empty if groupe

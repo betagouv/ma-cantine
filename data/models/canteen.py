@@ -999,7 +999,6 @@ class Canteen(DirtyFieldsMixin, SoftDeletionModel):
         is_filled = (
             bool(self.name)
             and bool(self.daily_meal_count)
-            and bool(self.yearly_meal_count)
             and bool(self.siret or self.siren_unite_legale)
             and bool(self.management_type)
             and bool(self.production_type)

@@ -175,28 +175,14 @@ class CanteenModelSaveTest(TransactionTestCase):
                 self.assertRaises(ValidationError, CanteenFactory, daily_meal_count=VALUE_NOT_OK)
 
     def test_canteen_yearly_meal_count_validation(self):
-        for TUPLE_OK in [(420, 420), ("1234", 1234), (1234.5, 1234)]:
+        # optional, without a minimum value
+        for TUPLE_OK in [(None, None), (0, 0), (419, 419), (420, 420), ("1234", 1234), (1234.5, 1234)]:
             with self.subTest(yearly_meal_count=TUPLE_OK[0]):
                 canteen = CanteenFactory(daily_meal_count=10, yearly_meal_count=TUPLE_OK[0])
                 self.assertEqual(canteen.yearly_meal_count, TUPLE_OK[1])
-        for VALUE_NOT_OK in [None, "", 0, -1, -100, 419, "1234.5", "1234,5", "invalid"]:
+        for VALUE_NOT_OK in [-1, -100, "1234.5", "1234,5", "invalid"]:
             with self.subTest(yearly_meal_count=VALUE_NOT_OK):
                 self.assertRaises(ValidationError, CanteenFactory, yearly_meal_count=VALUE_NOT_OK)
-
-    def test_canteen_daily_less_than_yearly_meal_count_validation(self):
-        for TUPLE_OK in [(3, 420)]:
-            with self.subTest(daily_meal_count=TUPLE_OK[0], yearly_meal_count=TUPLE_OK[1]):
-                canteen = CanteenFactory(daily_meal_count=TUPLE_OK[0], yearly_meal_count=TUPLE_OK[1])
-                self.assertEqual(canteen.daily_meal_count, TUPLE_OK[0])
-                self.assertEqual(canteen.yearly_meal_count, TUPLE_OK[1])
-        for TUPLE_NOT_OK in [(1000, 1000), (1001, 1000)]:
-            with self.subTest(daily_meal_count=TUPLE_NOT_OK[0], yearly_meal_count=TUPLE_NOT_OK[1]):
-                self.assertRaises(
-                    ValidationError,
-                    CanteenFactory,
-                    daily_meal_count=TUPLE_NOT_OK[0],
-                    yearly_meal_count=TUPLE_NOT_OK[1],
-                )
 
     def test_canteen_management_type_validation(self):
         for TUPLE_OK in [(key, key) for key in Canteen.ManagementType.values]:
@@ -1439,6 +1425,14 @@ class CanteenIsFilledQuerySetAndPropertyTest(TestCase):
             siren_unite_legale="967669103",  # complete
             production_type=Canteen.ProductionType.ON_SITE,
         )
+        cls.canteen_groupe_without_yearly_meal_count = CanteenFactory(
+            production_type=Canteen.ProductionType.GROUPE,
+            yearly_meal_count=None,  # optional
+        )
+        cls.canteen_on_site_without_yearly_meal_count = CanteenFactory(
+            production_type=Canteen.ProductionType.ON_SITE,
+            yearly_meal_count=None,  # optional
+        )
         cls.canteen_on_site_missing_data_1 = CanteenFactory(
             siret="21380185500015",
             production_type=Canteen.ProductionType.ON_SITE,
@@ -1475,6 +1469,8 @@ class CanteenIsFilledQuerySetAndPropertyTest(TestCase):
             cls.canteen_on_site,
             cls.canteen_satellite_not_in_groupe_1,
             cls.canteen_satellite_not_in_groupe_2,
+            cls.canteen_groupe_without_yearly_meal_count,
+            cls.canteen_on_site_without_yearly_meal_count,
         ]
         cls.canteen_missing_data_list = [
             cls.canteen_on_site_missing_data_1,
@@ -1484,7 +1480,7 @@ class CanteenIsFilledQuerySetAndPropertyTest(TestCase):
         ]
 
     def test_is_filled_queryset(self):
-        self.assertEqual(Canteen.objects.count(), 10)
+        self.assertEqual(Canteen.objects.count(), 12)
         self.assertEqual(Canteen.objects.is_filled().count(), len(self.canteen_filled_list))
 
     def test_is_filled_field_true(self):
@@ -1498,11 +1494,11 @@ class CanteenIsFilledQuerySetAndPropertyTest(TestCase):
                 self.assertTrue(canteen._is_filled())
 
     def test_has_missing_data_queryset(self):
-        self.assertEqual(Canteen.objects.count(), 10)
+        self.assertEqual(Canteen.objects.count(), 12)
         self.assertEqual(Canteen.objects.has_missing_data().count(), len(self.canteen_missing_data_list))
 
     def test_is_filled_field_false(self):
-        self.assertEqual(Canteen.objects.count(), 10)
+        self.assertEqual(Canteen.objects.count(), 12)
         self.assertEqual(Canteen.objects.filter(is_filled=False).count(), len(self.canteen_missing_data_list))
 
     def test_is_filled_property_false(self):
