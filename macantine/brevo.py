@@ -195,3 +195,19 @@ def create_new_brevo_contacts(users_to_create, today):
     for user in users_to_create:
         create_new_brevo_contact(user, today)
         time.sleep(0.1)  # API rate limit is 10 req per second
+
+
+def delete_brevo_contact(email):
+    """
+    Delete one Brevo contact
+    - errors are logged, not raised (the user deletion must never be blocked)
+    """
+    try:
+        contacts_api_instance.delete_contact(email)
+    except ApiException as e:
+        if e.status == 404:
+            logger.info("Deleting a Brevo contact: contact already missing in Brevo")
+            return
+        logger.exception(f"Error deleting a Brevo contact {e}", stack_info=True)
+    except Exception as e:
+        logger.exception(f"Error deleting a Brevo contact {e}", stack_info=True)

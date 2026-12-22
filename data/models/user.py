@@ -7,7 +7,7 @@ from django.db import models
 from django.db.models import Count, F, Q, Value, Case, When, BooleanField
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
-from django.db.models.signals import post_save, pre_save
+from django.db.models.signals import post_delete, post_save, pre_save
 from django.dispatch import receiver
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
@@ -405,3 +405,16 @@ def create_brevo_contact_on_creation(sender, instance, created, raw, **kwargs):
     """
     if created and not raw and settings.ENVIRONMENT == "prod":
         brevo.create_new_brevo_contact(instance, timezone.now())
+
+
+@receiver(post_delete, sender=User)
+def delete_brevo_contact_on_deletion(sender, instance, **kwargs):
+    """
+    Delete the Brevo contact of a deleted user (RGPD: no data kept after the deletion)
+    - prod only (like the user_update_brevo_contacts cron)
+    - only if the user was synced to Brevo (otherwise there is no contact)
+    - errors are only logged: the user deletion is never blocked
+    """
+    was_synced = instance.brevo_last_update_date is not None or instance.brevo_is_deleted
+    if was_synced and settings.ENVIRONMENT == "prod":
+        brevo.delete_brevo_contact(instance.email)
