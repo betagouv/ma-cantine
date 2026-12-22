@@ -250,7 +250,12 @@ CACHES = {
     }
 }
 
-SESSION_COOKIE_AGE = 31536000
+# Sessions: 2 weeks (Django default)
+SESSION_COOKIE_AGE = 1209600
+# Django default: the expiry is not renewed on every request (it would write the session in DB on each request)
+SESSION_SAVE_EVERY_REQUEST = False
+# Django default: the session survives closing the browser
+SESSION_EXPIRE_AT_BROWSER_CLOSE = False
 SESSION_COOKIE_SECURE = os.getenv("SECURE") == "True"
 SESSION_COOKIE_HTTPONLY = True
 
