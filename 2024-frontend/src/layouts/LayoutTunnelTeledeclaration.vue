@@ -35,18 +35,29 @@ const teledeclarationStore = useStoreTeledeclaration()
 const { isTeledeclared, forceRenderRefresh } = storeToRefs(teledeclarationStore)
 
 /* Navigation */
+const getNavApprovisionnements = (isGroupe) => [
+  { to: { name: "GestionnaireTunnelApproInformations" }, title: "Informations" },
+  { to: { name: isGroupe ? "GestionnaireTunnelApproCouvertsGroupe" : "GestionnaireTunnelApproCouverts" }, title: "Couverts annuels" },
+  { to: { name: "GestionnaireTunnelApproSaisie" }, title: "Mode de saisie" },
+  { to: { name: "GestionnaireTunnelApproEgalim" }, title: "EGalim" },
+  { to: { name: "GestionnaireTunnelApproOrigine" }, title: "Origine France et Europe" },
+  { to: { name: "GestionnaireTunnelApproLocalCircuitCourt" }, title: "« Local » et circuit court" },
+  { to: { name: "GestionnaireTunnelApproRecapitulatif" }, title: "Faire ma télédéclaration", icon: "fr-icon-send-plane-fill" },
+]
+
+const getNavApprovisionnementsAdditionnels = () => [
+  { to: { name: "TunnelTeledeclarationCouvertsAdditionnels" }, title: "Couverts additionnels" },
+  { to: { name: "GestionnaireTunnelApproEgalim" }, title: "EGalim" },
+  { to: { name: "GestionnaireTunnelApproOrigine" }, title: "Origine France et Europe" },
+  { to: { name: "GestionnaireTunnelApproLocalCircuitCourt" }, title: "« Local » et circuit court" },
+  { to: { name: "GestionnaireTunnelApproRecapitulatif" }, title: "Faire ma télédéclaration", icon: "fr-icon-send-plane-fill" },
+]
+
 const nav = computed(() => {
   const isGroupe = canteenInformations.value?.isGroupe
+  const isInGroupe = !!canteenInformations.value?.groupe // satellite or site
   return {
-    approvisionnements: [
-      { to: { name: "GestionnaireTunnelApproInformations" }, title: "Informations" },
-      { to: { name: isGroupe ? "GestionnaireTunnelApproCouvertsGroupe" : "GestionnaireTunnelApproCouverts" }, title: "Couverts annuels" },
-      { to: { name: "GestionnaireTunnelApproSaisie" }, title: "Mode de saisie" },
-      { to: { name: "GestionnaireTunnelApproEgalim" }, title: "EGalim" },
-      { to: { name: "GestionnaireTunnelApproOrigine" }, title: "Origine France et Europe" },
-      { to: { name: "GestionnaireTunnelApproLocalCircuitCourt" }, title: "« Local » et circuit court" },
-      { to: { name: "GestionnaireTunnelApproRecapitulatif" }, title: "Faire ma télédéclaration", icon: "fr-icon-send-plane-fill" },
-    ],
+    approvisionnements: isInGroupe ? getNavApprovisionnementsAdditionnels() : getNavApprovisionnements(isGroupe),
     thematiques: [
       { to: { name: "GestionnaireTunnelConvives" }, title: "Information convives" },
       { to: { name: "GestionnaireTunnelGaspillage" }, title: "Gaspillage alimentaire" },

@@ -2,6 +2,7 @@
 import GestionnaireTunnelApproInformations from "@/views/GestionnaireTunnelApproInformations.vue"
 import GestionnaireTunnelApproCouverts from "@/views/GestionnaireTunnelApproCouverts.vue"
 import GestionnaireTunnelApproCouvertsGroupe from "@/views/GestionnaireTunnelApproCouvertsGroupe.vue"
+import TunnelTeledeclarationCouvertsAdditionnels from "@/views/TunnelTeledeclarationCouvertsAdditionnels.vue"
 import GestionnaireTunnelApproSaisie from "@/views/GestionnaireTunnelApproSaisie.vue"
 import GestionnaireTunnelApproEgalim from "@/views/GestionnaireTunnelApproEgalim.vue"
 import GestionnaireTunnelApproOrigine from "@/views/GestionnaireTunnelApproOrigine.vue"
@@ -93,6 +94,18 @@ const tunnelRoutes = {
             title: "Couverts de mon groupe",
             previous: "GestionnaireTunnelApproInformations",
             next: "GestionnaireTunnelApproSaisie",
+            volet: "approvisionnement",
+          },
+        },
+        {
+          path: "couverts-additionnels",
+          name: "TunnelTeledeclarationCouvertsAdditionnels",
+          component: TunnelTeledeclarationCouvertsAdditionnels,
+          beforeEnter: redirectIfTeledeclared,
+          meta: {
+            slug: "couverts-additionnels",
+            title: "Couverts additionnels",
+            next: "GestionnaireTunnelApproEgalim",
             volet: "approvisionnement",
           },
         },
