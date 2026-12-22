@@ -10,11 +10,11 @@ const { canteenInformations } = storeToRefs(canteenStore)
 
 /* Accordions */
 const activeAccordion = ref()
+const isInGroupe = computed(() => !!canteenInformations.value.groupe)
 const accordions = computed(() => {
   const isGroupe = canteenInformations.value.isGroupe
-  const isInGroupe = !!canteenInformations.value.groupe
   const list = []
-  if (!isInGroupe) {
+  if (!isInGroupe.value) {
     list.push({
       title: isGroupe ? "Informations du groupe" : "Informations de la cantine",
       isCanteenFields: true,
@@ -29,7 +29,7 @@ const accordions = computed(() => {
       pageName: "GestionnaireTunnelApproSaisie"
     })
   }
-  if (isInGroupe) {
+  if (isInGroupe.value) {
     list.push({
       title: "Couverts additionnels",
       pageName: "GestionnaireTunnelApproCouvertsAdditionnels"
@@ -52,7 +52,7 @@ const accordions = computed(() => {
 </script>
 
 <template>
-  <h3 class="fr-h6">Récapitulatif des données d’approvisionnements saisies :</h3>
+  <h3 class="fr-h6">Récapitulatif des données d’approvisionnements<span v-if="isInGroupe"> additionnels</span> saisies :</h3>
   <DsfrAccordionsGroup v-model="activeAccordion" class="fr-mb-4w">
     <TunnelTeledeclarationAccordionItem
       v-for="(accordion, index) in accordions"
