@@ -26,6 +26,7 @@ renamed as (
         opt_out_reminder_emails,
         date_joined,
         last_login,
+        last_seen,
         data
         --creation_mtm_source,
         --creation_mtm_campaign,

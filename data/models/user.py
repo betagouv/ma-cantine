@@ -272,6 +272,11 @@ class User(DirtyFieldsMixin, AbstractUser):
 
     data = models.JSONField(blank=True, null=True, verbose_name="Données calculées")
 
+    # Activity (see macantine/middleware/last_seen_middleware.py)
+    last_seen = models.DateTimeField(
+        null=True, blank=True, verbose_name="dernière activité (mise à jour au plus une fois par jour)"
+    )
+
     # Django fields
     # last_login, date_joined, is_active, is_staff, is_superuser
 
@@ -380,6 +385,7 @@ class User(DirtyFieldsMixin, AbstractUser):
             "NOM_COMPLET": self.get_full_name(),
             "MA_CANTINE_DATE_INSCRIPTION": self.date_joined.strftime("%Y-%m-%d"),
             "MA_CANTINE_DERNIERE_CONNEXION": self.last_login.strftime("%Y-%m-%d") if self.last_login else "",
+            "MA_CANTINE_DERNIERE_ACTIVITE": self.last_seen.strftime("%Y-%m-%d") if self.last_seen else "",
             "MA_CANTINE_COMPTE_DEV": self.is_dev,
             # user canteen & diagnostic info
             **data_canteen_fields_dict,
