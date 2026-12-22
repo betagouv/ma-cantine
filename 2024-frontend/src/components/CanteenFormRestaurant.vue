@@ -261,208 +261,204 @@ if (props.establishmentData) {
 </script>
 
 <template>
-  <section
-    class="canteen-form-restaurant fr-background-alt--blue-france fr-p-3w fr-mt-4w fr-grid-row fr-grid-row--center"
-  >
-    <form class="fr-col-12 fr-col-lg-7 fr-background-default--grey fr-p-2w fr-p-md-7w" @submit.prevent="">
-      <fieldset class="fr-mb-4w canteen-form-restaurant__reduce-margin-bottom">
-        <legend class="fr-h5 fr-mb-2w">1. Caractéristiques</legend>
-        <DsfrRadioButtonSet
-          legend="Modèle économique"
-          v-model="form.economicModel"
-          :options="options.economicModel"
-          :error-message="formatError(v$.economicModel)"
-        />
-        <DsfrRadioButtonSet
-          legend="Mode de gestion"
-          v-model="form.managementType"
-          :options="options.managementType"
-          :error-message="formatError(v$.managementType)"
-        />
-        <DsfrRadioButtonSet
-          legend="Mode de production"
-          v-model="form.productionType"
-          :options="options.productionType"
-          :error-message="formatError(v$.productionType)"
-          @change="changeProductionMode"
-        />
-        <AppFieldInputGroup
-          v-if="showCentralProducerSiret"
-          v-model="form.centralProducerSiret"
-          label="SIRET de la cuisine centrale"
-          :label-visible="true"
-          :optional="true"
-          :error-message="formatError(v$.centralProducerSiret)"
-        />
-      </fieldset>
-      <fieldset class="fr-mb-4w canteen-form-restaurant__reduce-margin-bottom">
-        <legend class="fr-h5 fr-mb-2w">2. Identification de l’établissement</legend>
-        <DsfrRadioButtonSet
-          v-model="form.hasSiret"
-          legend="Avez-vous un numéro SIRET ?"
-          :key="forceRerender"
-          :error-message="formatError(v$.hasSiret)"
-          :options="options.hasSiret"
-          @update:modelValue="changeHasSiret()"
-        />
-        <CanteenEstablishmentSearch
-          v-if="form.hasSiret"
-          :key="forceRerender"
-          @select="(canteenInfos) => selectEstablishment(canteenInfos)"
-          :error-required="formatError(v$.siret) || formatError(v$.sirenUniteLegale)"
-          :has-siret="form.hasSiret === 'has-siret'"
-          :title="form.hasSiret === 'has-siret' ? 'Établissement' : 'Mon unité légale de rattachement'"
-          :establishment-data="prefillEstablishment"
-        />
-      </fieldset>
-      <fieldset class="fr-mb-4w">
-        <legend class="fr-h5 fr-mb-2w">3. Coordonnées</legend>
-        <DsfrInputGroup
-          v-model="form.name"
-          label="Nom de la cantine"
-          :label-visible="true"
-          hint="Choisir un nom précis pour votre établissement permet aux convives de vous trouver plus facilement. Par exemple :  École maternelle Olympe de Gouges, Centre Hospitalier de Bayonne..."
-          :error-message="formatError(v$.name)"
-        />
-        <div v-if="showCitySelector" class="fr-grid-row fr-grid-row--gutters">
-          <div class="fr-col-12 fr-col-md-6">
-            <DsfrInputGroup
-              v-model="form.postalCode"
-              label="Code postal"
-              hint="Indiquer le code postal pour pouvoir sélectionner une ville dans la liste"
-              :label-visible="true"
-              :error-message="formatError(v$.postalCode)"
-              @update:modelValue="changePostal()"
-            />
-          </div>
-          <div class="fr-col-12 fr-col-md-6">
-            <DsfrSelect
-              class="fr-mb-0"
-              v-model="form.citySelector"
-              label="Ville"
-              hint="Indiquer le code postal pour pouvoir sélectionner une ville dans la liste"
-              :label-visible="true"
-              :error-message="emptyCity || formatError(v$.citySelector)"
-              :options="citiesOptions"
-              @update:modelValue="selectCity()"
-            />
-          </div>
+  <form class="canteen-form-restaurant fr-col-12 fr-col-lg-7 fr-mt-4w fr-pr-4w" @submit.prevent="">
+    <fieldset class="fr-mb-4w canteen-form-restaurant__reduce-margin-bottom">
+      <legend class="fr-h5 fr-mb-2w">1. Caractéristiques</legend>
+      <DsfrRadioButtonSet
+        legend="Modèle économique"
+        v-model="form.economicModel"
+        :options="options.economicModel"
+        :error-message="formatError(v$.economicModel)"
+      />
+      <DsfrRadioButtonSet
+        legend="Mode de gestion"
+        v-model="form.managementType"
+        :options="options.managementType"
+        :error-message="formatError(v$.managementType)"
+      />
+      <DsfrRadioButtonSet
+        legend="Mode de production"
+        v-model="form.productionType"
+        :options="options.productionType"
+        :error-message="formatError(v$.productionType)"
+        @change="changeProductionMode"
+      />
+      <AppFieldInputGroup
+        v-if="showCentralProducerSiret"
+        v-model="form.centralProducerSiret"
+        label="SIRET de la cuisine centrale"
+        :label-visible="true"
+        :optional="true"
+        :error-message="formatError(v$.centralProducerSiret)"
+      />
+    </fieldset>
+    <fieldset class="fr-mb-4w canteen-form-restaurant__reduce-margin-bottom">
+      <legend class="fr-h5 fr-mb-2w">2. Identification de l’établissement</legend>
+      <DsfrRadioButtonSet
+        v-model="form.hasSiret"
+        legend="Avez-vous un numéro SIRET ?"
+        :key="forceRerender"
+        :error-message="formatError(v$.hasSiret)"
+        :options="options.hasSiret"
+        @update:modelValue="changeHasSiret()"
+      />
+      <CanteenEstablishmentSearch
+        v-if="form.hasSiret"
+        :key="forceRerender"
+        @select="(canteenInfos) => selectEstablishment(canteenInfos)"
+        :error-required="formatError(v$.siret) || formatError(v$.sirenUniteLegale)"
+        :has-siret="form.hasSiret === 'has-siret'"
+        :title="form.hasSiret === 'has-siret' ? 'Établissement' : 'Mon unité légale de rattachement'"
+        :establishment-data="prefillEstablishment"
+      />
+    </fieldset>
+    <fieldset class="fr-mb-4w">
+      <legend class="fr-h5 fr-mb-2w">3. Coordonnées</legend>
+      <DsfrInputGroup
+        v-model="form.name"
+        label="Nom de la cantine"
+        :label-visible="true"
+        hint="Choisir un nom précis pour votre établissement permet aux convives de vous trouver plus facilement. Par exemple :  École maternelle Olympe de Gouges, Centre Hospitalier de Bayonne..."
+        :error-message="formatError(v$.name)"
+      />
+      <div v-if="showCitySelector" class="fr-grid-row fr-grid-row--gutters">
+        <div class="fr-col-12 fr-col-md-6">
+          <DsfrInputGroup
+            v-model="form.postalCode"
+            label="Code postal"
+            hint="Indiquer le code postal pour pouvoir sélectionner une ville dans la liste"
+            :label-visible="true"
+            :error-message="formatError(v$.postalCode)"
+            @update:modelValue="changePostal()"
+          />
         </div>
-      </fieldset>
-      <fieldset class="fr-mb-4w">
-        <legend class="fr-h5 fr-mb-2w">4. Secteur</legend>
-        <DsfrMultiselect
-          v-model="form.sectorList"
-          label="Secteurs"
-          labelVisible
-          hint="3 secteurs maximum"
-          :options="sectorsOptions"
-          search
-          id-key="sectorId"
-          label-key="name"
-          @update:modelValue="resetLineMinistry()"
-          :filtering-keys="['name']"
-          :error-message="formatError(v$.sectorList)"
-        >
-          <template #checkbox-label="{ option }">
-            <div>
-              <p class="fr-mb-0">{{ option.name }}</p>
-              <p class="fr-mb-0 fr-hint-text">{{ option.hint }}</p>
-            </div>
-          </template>
-        </DsfrMultiselect>
-        <DsfrSelect
-          v-if="showLineMinistry"
-          v-model="form.lineMinistry"
-          label="Administration générale de tutelle (ministère ou ATE)"
-          hint="Hors fonction publique territoriale et hospitalière"
-          labelVisible
-          :options="lineMinistryOptions"
-          :error-message="formatError(v$.lineMinistry)"
-        />
-      </fieldset>
-      <fieldset class="fr-mb-4w">
-        <legend class="fr-h5 fr-mb-1v">5. Nombre de repas</legend>
-        <p class="fr-hint-text">Pour bien calculer son nombre de couverts retrouvez <a :href="documentation.calculerNombreCouverts" target="_blank">notre documentation</a></p>
-        <DsfrInputGroup
-          v-model="form.dailyMealCount"
-          label="Par jour"
-          :label-visible="true"
-          type="number"
-          :error-message="formatError(v$.dailyMealCount)"
-        />
-      </fieldset>
-      <fieldset class="fr-mb-4w">
-        <legend class="fr-h5 fr-mb-2w">6. Description</legend>
-        <p class="fr-text--sm fr-mb-2w">
-          En plus de rendre visible vos données EGalim, la description de votre établissement est la première brique de
-          votre page publique, pour valoriser vos engagements et les actions de la cantine en faveur d’une alimentation
-          durable et de qualité.
-        </p>
-        <AppFieldInputGroup
-          v-model="form.publicationComments"
-          :isTextarea="true"
-          :label-visible="true"
-          rows="6"
-          class="ma-cantine--textarea"
-          :optional="true"
-        />
-      </fieldset>
-      <fieldset v-if="showCheckboxNoSiret" class="fr-py-0 fr-my-3w fr-mb-md-3w">
-        <legend class="fr-h5 fr-mb-2w">7. Confirmation</legend>
-        <p class="fr-mb-1v">
-          Votre cantine n’a pas de numéro de SIRET et vous êtes sur le point de la rattacher à une unité légale
-          existante. Avant de confirmer :
-        </p>
-        <ul>
-          <li>
-            avez-vous vérifié que votre cantine ne dispose pas d’un numéro SIRET (ex : une facture, l’annuaire des
-            entreprises, annuaire des cantines scolaires) ?
-          </li>
-          <li>
-            l’unité légale à laquelle vous vous rattachez correspond bien à l’entité qui contrôle votre cantine ?
-          </li>
-          <li>
-            vous êtes-vous assuré que votre cantine ne figure pas dans la liste des établissements de l’unité légale ?
-          </li>
-        </ul>
-        <p>
-          Ces éléments sont essentiels pour éviter les doublons et garantir l’exactitude des télédéclarations
-          effectuées sur ma cantine.
-        </p>
-        <DsfrCheckbox
-          v-model="form.noSiret"
-          name="noSiret"
-          :error-message="formatError(v$.noSiret)"
-          label="En cochant cette case vous confirmez avoir vérifié ces informations"
-        />
-      </fieldset>
-      <div class="fr-grid-row fr-grid-row--right fr-grid-row--top">
-        <DsfrButton
-          v-if="showCreateButton"
-          :disabled="isSaving"
-          label="Enregistrer et créer un nouvel établissement"
-          secondary
-          class="fr-mb-1v fr-mr-1v"
-          @click="validateForm('stay-on-creation-page')"
-        />
-        <DsfrButton
-          v-if="showCancelButton"
-          :disabled="isSaving"
-          label="Annuler"
-          secondary
-          class="fr-mb-1v fr-mr-1v"
-          @click="emit('cancel')"
-        />
-        <DsfrButton
-          :disabled="isSaving"
-          label="Enregistrer"
-          icon="fr-icon-save-line"
-          @click="validateForm('go-to-canteen-page')"
-        />
+        <div class="fr-col-12 fr-col-md-6">
+          <DsfrSelect
+            class="fr-mb-0"
+            v-model="form.citySelector"
+            label="Ville"
+            hint="Indiquer le code postal pour pouvoir sélectionner une ville dans la liste"
+            :label-visible="true"
+            :error-message="emptyCity || formatError(v$.citySelector)"
+            :options="citiesOptions"
+            @update:modelValue="selectCity()"
+          />
+        </div>
       </div>
-    </form>
-  </section>
+    </fieldset>
+    <fieldset class="fr-mb-4w">
+      <legend class="fr-h5 fr-mb-2w">4. Secteur</legend>
+      <DsfrMultiselect
+        v-model="form.sectorList"
+        label="Secteurs"
+        labelVisible
+        hint="3 secteurs maximum"
+        :options="sectorsOptions"
+        search
+        id-key="sectorId"
+        label-key="name"
+        @update:modelValue="resetLineMinistry()"
+        :filtering-keys="['name']"
+        :error-message="formatError(v$.sectorList)"
+      >
+        <template #checkbox-label="{ option }">
+          <div>
+            <p class="fr-mb-0">{{ option.name }}</p>
+            <p class="fr-mb-0 fr-hint-text">{{ option.hint }}</p>
+          </div>
+        </template>
+      </DsfrMultiselect>
+      <DsfrSelect
+        v-if="showLineMinistry"
+        v-model="form.lineMinistry"
+        label="Administration générale de tutelle (ministère ou ATE)"
+        hint="Hors fonction publique territoriale et hospitalière"
+        labelVisible
+        :options="lineMinistryOptions"
+        :error-message="formatError(v$.lineMinistry)"
+      />
+    </fieldset>
+    <fieldset class="fr-mb-4w">
+      <legend class="fr-h5 fr-mb-1v">5. Nombre de repas</legend>
+      <p class="fr-hint-text">Pour bien calculer son nombre de couverts retrouvez <a :href="documentation.calculerNombreCouverts" target="_blank">notre documentation</a></p>
+      <DsfrInputGroup
+        v-model="form.dailyMealCount"
+        label="Par jour"
+        :label-visible="true"
+        type="number"
+        :error-message="formatError(v$.dailyMealCount)"
+      />
+    </fieldset>
+    <fieldset class="fr-mb-4w">
+      <legend class="fr-h5 fr-mb-2w">6. Description</legend>
+      <p class="fr-text--sm fr-mb-2w">
+        En plus de rendre visible vos données EGalim, la description de votre établissement est la première brique de
+        votre page publique, pour valoriser vos engagements et les actions de la cantine en faveur d’une alimentation
+        durable et de qualité.
+      </p>
+      <AppFieldInputGroup
+        v-model="form.publicationComments"
+        :isTextarea="true"
+        :label-visible="true"
+        rows="6"
+        class="ma-cantine--textarea"
+        :optional="true"
+      />
+    </fieldset>
+    <fieldset v-if="showCheckboxNoSiret" class="fr-py-0 fr-my-3w fr-mb-md-3w">
+      <legend class="fr-h5 fr-mb-2w">7. Confirmation</legend>
+      <p class="fr-mb-1v">
+        Votre cantine n’a pas de numéro de SIRET et vous êtes sur le point de la rattacher à une unité légale
+        existante. Avant de confirmer :
+      </p>
+      <ul>
+        <li>
+          avez-vous vérifié que votre cantine ne dispose pas d’un numéro SIRET (ex : une facture, l’annuaire des
+          entreprises, annuaire des cantines scolaires) ?
+        </li>
+        <li>
+          l’unité légale à laquelle vous vous rattachez correspond bien à l’entité qui contrôle votre cantine ?
+        </li>
+        <li>
+          vous êtes-vous assuré que votre cantine ne figure pas dans la liste des établissements de l’unité légale ?
+        </li>
+      </ul>
+      <p>
+        Ces éléments sont essentiels pour éviter les doublons et garantir l’exactitude des télédéclarations
+        effectuées sur ma cantine.
+      </p>
+      <DsfrCheckbox
+        v-model="form.noSiret"
+        name="noSiret"
+        :error-message="formatError(v$.noSiret)"
+        label="En cochant cette case vous confirmez avoir vérifié ces informations"
+      />
+    </fieldset>
+    <div class="fr-grid-row fr-grid-row--right fr-grid-row--top fr-mt-6w">
+      <DsfrButton
+        v-if="showCreateButton"
+        :disabled="isSaving"
+        label="Enregistrer et créer un nouvel établissement"
+        secondary
+        class="fr-mb-1v fr-mr-1v"
+        @click="validateForm('stay-on-creation-page')"
+      />
+      <DsfrButton
+        v-if="showCancelButton"
+        :disabled="isSaving"
+        label="Annuler"
+        secondary
+        class="fr-mb-1v fr-mr-1v"
+        @click="emit('cancel')"
+      />
+      <DsfrButton
+        :disabled="isSaving"
+        label="Enregistrer"
+        icon="fr-icon-save-line"
+        @click="validateForm('go-to-canteen-page')"
+      />
+    </div>
+  </form>
 </template>
 
 <style lang="scss">

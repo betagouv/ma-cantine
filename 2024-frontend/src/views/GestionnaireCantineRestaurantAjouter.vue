@@ -50,7 +50,7 @@ const resetForm = (name) => {
   <section class="fr-grid-row fr-grid-row--bottom">
     <div class="fr-col-12 fr-col-md-6 fr-mb-4w fr-mb-md-0">
       <h1>{{ route.meta.title }}</h1>
-      <p>
+      <p class="fr-mb-0">
         En accord avec
         <a href="https://www.legifrance.gouv.fr/loda/id/JORFTEXT000046335035/" target="_blank">
           l’arrêté du 14 septembre 2022

@@ -73,75 +73,73 @@ if (props.establishmentData) {
 </script>
 
 <template>
-  <section class="fr-background-alt--blue-france fr-p-3w fr-mt-4w fr-grid-row fr-grid-row--center">
-    <form class="fr-col-12 fr-col-lg-7 fr-background-default--grey fr-p-2w fr-p-md-7w" @submit.prevent="">
-      <fieldset class="fr-mb-4w">
-        <legend class="fr-h5 fr-mb-2w">1. Informations générales</legend>
-        <DsfrInputGroup
-          v-model="form.name"
-          label="Nom du groupe"
-          :label-visible="true"
-          :error-message="formatError(v$.name)"
+  <form class="fr-col-12 fr-col-lg-7 fr-mt-4w fr-pr-4w" @submit.prevent="">
+    <fieldset class="fr-mb-4w">
+      <legend class="fr-h5 fr-mb-2w">1. Informations générales</legend>
+      <DsfrInputGroup
+        v-model="form.name"
+        label="Nom du groupe"
+        :label-visible="true"
+        :error-message="formatError(v$.name)"
+      />
+      <DsfrRadioButtonSet
+        legend="Mode de gestion"
+        v-model="form.managementType"
+        :options="options.managementType"
+        :error-message="formatError(v$.managementType)"
+      />
+      <AppFieldInputGroup
+        v-model="form.centralProducerSiret"
+        label="SIRET de la cuisine centrale"
+        :label-visible="true"
+        :optional="true"
+        :error-message="formatError(v$.centralProducerSiret)"
+      />
+      <CanteenEstablishmentSearch
+        :key="forceRerender"
+        @select="(canteenInfos) => selectEstablishment(canteenInfos)"
+        :error-required="formatError(v$.sirenUniteLegale)"
+        :establishment-data="prefillEstablishment"
+        :has-siret="false"
+        title="Mon établissement"
+        class="fr-mb-4w"
+        type="group"
+      />
+    </fieldset>
+    <fieldset class="fr-mb-4w">
+      <legend class="fr-h5 fr-mb-1w">2. Nombre de repas</legend>
+      <p class="fr-hint-text">Pour bien calculer son nombre de couverts retrouvez <a :href="documentation.calculerNombreCouverts" target="_blank">notre documentation</a></p>
+      <DsfrInputGroup
+        v-model="form.dailyMealCount"
+        label="Nombre de repas par jour"
+        :label-visible="true"
+        type="number"
+        :error-message="formatError(v$.dailyMealCount)"
         />
-        <DsfrRadioButtonSet
-          legend="Mode de gestion"
-          v-model="form.managementType"
-          :options="options.managementType"
-          :error-message="formatError(v$.managementType)"
-        />
-        <AppFieldInputGroup
-          v-model="form.centralProducerSiret"
-          label="SIRET de la cuisine centrale"
-          :label-visible="true"
-          :optional="true"
-          :error-message="formatError(v$.centralProducerSiret)"
-        />
-        <CanteenEstablishmentSearch
-          :key="forceRerender"
-          @select="(canteenInfos) => selectEstablishment(canteenInfos)"
-          :error-required="formatError(v$.sirenUniteLegale)"
-          :establishment-data="prefillEstablishment"
-          :has-siret="false"
-          title="Mon établissement"
-          class="fr-mb-4w"
-          type="group"
-        />
-      </fieldset>
-      <fieldset class="fr-mb-4w">
-        <legend class="fr-h5 fr-mb-1w">2. Nombre de repas</legend>
-        <p class="fr-hint-text">Pour bien calculer son nombre de couverts retrouvez <a :href="documentation.calculerNombreCouverts" target="_blank">notre documentation</a></p>
-        <DsfrInputGroup
-          v-model="form.dailyMealCount"
-          label="Nombre de repas par jour"
-          :label-visible="true"
-          type="number"
-          :error-message="formatError(v$.dailyMealCount)"
-          />
-      </fieldset>
-      <div class="fr-grid-row fr-grid-row--right fr-grid-row--top">
-        <DsfrButton
-          v-if="showCancelButton"
-          :disabled="isSaving"
-          label="Annuler"
-          secondary
-          class="fr-mb-1v fr-mr-1v"
-          @click="emit('cancel')"
-        />
-        <DsfrButton
-          v-else
-          label="Enregistrer et créer un nouveau groupe"
-          :disabled="isSaving"
-          secondary
-          class="fr-mb-1v fr-mr-1v"
-          @click="validateForm('stay-on-creation-page')"
-        />
-        <DsfrButton
-          label="Enregistrer"
-          :disabled="isSaving"
-          icon="fr-icon-save-line"
-          @click="validateForm('go-to-canteen-page')"
-        />
-      </div>
-    </form>
-  </section>
+    </fieldset>
+    <div class="fr-grid-row fr-grid-row--right fr-grid-row--top fr-mt-6w">
+      <DsfrButton
+        v-if="showCancelButton"
+        :disabled="isSaving"
+        label="Annuler"
+        secondary
+        class="fr-mb-1v fr-mr-1v"
+        @click="emit('cancel')"
+      />
+      <DsfrButton
+        v-else
+        label="Enregistrer et créer un nouveau groupe"
+        :disabled="isSaving"
+        secondary
+        class="fr-mb-1v fr-mr-1v"
+        @click="validateForm('stay-on-creation-page')"
+      />
+      <DsfrButton
+        label="Enregistrer"
+        :disabled="isSaving"
+        icon="fr-icon-save-line"
+        @click="validateForm('go-to-canteen-page')"
+      />
+    </div>
+  </form>
 </template>
