@@ -23,12 +23,13 @@ def canteen_not_deleted_query():
 
 
 class UserQuerySet(models.QuerySet):
+    # deactivated users (is_active=False) are not synced to Brevo
     def brevo_to_create(self):
-        return self.filter(brevo_last_update_date__isnull=True)
+        return self.filter(is_active=True, brevo_last_update_date__isnull=True)
 
     def brevo_to_update(self):
         threshold = timezone.now() - timezone.timedelta(hours=brevo.CONTACT_BULK_UPDATE_LAST_UPDATED_THRESHOLD_HOURS)
-        return self.exclude(brevo_is_deleted=True).filter(brevo_last_update_date__lte=threshold)
+        return self.exclude(brevo_is_deleted=True).filter(is_active=True, brevo_last_update_date__lte=threshold)
 
     def annotate_with_totp_device(self):
         return (
