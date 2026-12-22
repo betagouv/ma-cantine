@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div v-if="show">
     <v-row>
       <v-col class="pa-4 pa-md-0" cols="12" sm="8" md="7">
         <v-card elevation="0" class="pa-0">
@@ -40,6 +40,8 @@ export default {
     return {
       email: "",
       formIsValid: true,
+      // the newsletter subscription only works in prod (see api/views/subscription.py)
+      show: window.ENVIRONMENT === "prod",
     }
   },
   computed: {
