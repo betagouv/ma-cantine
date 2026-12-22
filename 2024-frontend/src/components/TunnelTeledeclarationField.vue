@@ -4,6 +4,7 @@ import { storeToRefs } from "pinia"
 import { useRoute } from "vue-router"
 import { useStoreTeledeclaration } from "@/stores/teledeclaration"
 import { useStorePurchaseSummary } from "@/stores/purchaseSummary"
+import { useStoreCanteen } from "@/stores/canteen"
 import IconLink from "@/components/IconLink.vue"
 import AppSeparator from "@/components/AppSeparator.vue"
 import AppTooltipHover from "@/components/AppTooltipHover.vue"
@@ -20,11 +21,12 @@ const emit = defineEmits(["change"])
 const storeTeledeclaration = useStoreTeledeclaration()
 const storePurchaseSummary = useStorePurchaseSummary()
 const { purchaseSummary, hasPurchaseTotal } = storeToRefs(storePurchaseSummary)
+const { canteenInformations } = storeToRefs(useStoreCanteen())
 const route = useRoute()
 
 /* Informations */
 const field = ref()
-const data = computed(() => tunnelTeledeclarationService.getField(props.name))
+const data = computed(() => tunnelTeledeclarationService.getField(props.name, canteenInformations.value))
 const isNumber = computed(() => data.value?.type === "number")
 const isText = computed(() => data.value?.type === "text")
 const isTextarea = computed(() => data.value?.type === "textarea")
