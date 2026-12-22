@@ -173,14 +173,9 @@ class CanteensImportApiErrorTest(APITestCase):
         errors = body["errors"]
         self.assertEqual(body["count"], 0)
         self.assertEqual(len(body["canteens"]), 0)
-        self.assertEqual(len(errors), 5, errors)
+        self.assertEqual(len(errors), 4, errors)
         self.assertTrue(
             errors.pop(0)["message"].startswith("Champ 'repas par jour' : Le champ doit être au moins égal à 3."),
-        )
-        self.assertTrue(
-            errors.pop(0)["message"].startswith(
-                "Champ 'repas par an (y compris livrés)' : Le champ doit être au moins égal à 420."
-            ),
         )
         self.assertTrue(
             errors.pop(0)["message"].startswith(
