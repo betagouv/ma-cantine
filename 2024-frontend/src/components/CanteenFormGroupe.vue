@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, reactive } from "vue"
+import { ref, reactive } from "vue"
 import { helpers } from "@vuelidate/validators"
 import { useVuelidate } from "@vuelidate/core"
 import { useValidators } from "@/validators.js"
@@ -29,7 +29,6 @@ const resetFields = () => {
   form.name = null
   form.managementType = null
   form.dailyMealCount = null
-  form.yearlyMealCount = null
   form.centralProducerSiret = null
 }
 
@@ -38,14 +37,11 @@ const prefillFields = () => {
   form.name = props.establishmentData.name
   form.managementType = props.establishmentData.managementType
   form.dailyMealCount = props.establishmentData.dailyMealCount
-  form.yearlyMealCount = props.establishmentData.yearlyMealCount
   form.centralProducerSiret = props.establishmentData.centralProducerSiret
 }
 
 /* Fields verification */
-const { required, integer, minValue, maxValue, minLength, maxLength } = useValidators()
-const yearlyMealMinValue = computed(() => Math.max(form.dailyMealCount, 420))
-const dailyMealMaxValue = computed(() => form.yearlyMealCount)
+const { required, integer, minValue, minLength, maxLength } = useValidators()
 
 const rules = {
   name: { required },
@@ -55,8 +51,7 @@ const rules = {
     minLength: helpers.withMessage("Le SIRET doit contenir 14 caractères", minLength(14)),
     maxLength: helpers.withMessage("Le SIRET doit contenir 14 caractères", maxLength(14)),
   },
-  dailyMealCount: { required, integer, minValue: minValue(3), maxValue: maxValue(dailyMealMaxValue) },
-  yearlyMealCount: { required, integer, minValue: minValue(yearlyMealMinValue) },
+  dailyMealCount: { required, integer, minValue: minValue(3) },
 }
 
 /* Form */
@@ -114,29 +109,14 @@ if (props.establishmentData) {
       </fieldset>
       <fieldset class="fr-mb-4w">
         <legend class="fr-h5 fr-mb-1w">2. Nombre de repas</legend>
-        <div class="fr-grid-row fr-grid-row--gutters">
-          <div class="fr-col-12">
-            <p class="fr-mb-0 fr-hint-text">Pour bien calculer son nombre de couverts retrouvez <a :href="documentation.calculerNombreCouverts" target="_blank">notre documentation</a></p>
-          </div>
-          <div class="fr-col-12 fr-col-md-6">
-            <DsfrInputGroup
-              v-model="form.dailyMealCount"
-              label="Nombre de repas par jour"
-              :label-visible="true"
-              type="number"
-              :error-message="formatError(v$.dailyMealCount)"
-              />
-          </div>
-          <div class="fr-col-12 fr-col-md-6">
-            <DsfrInputGroup
-              v-model="form.yearlyMealCount"
-              label="Nombre de repas par an"
-              :label-visible="true"
-              type="number"
-              :error-message="formatError(v$.yearlyMealCount)"
-              />
-          </div>
-        </div>
+        <p class="fr-hint-text">Pour bien calculer son nombre de couverts retrouvez <a :href="documentation.calculerNombreCouverts" target="_blank">notre documentation</a></p>
+        <DsfrInputGroup
+          v-model="form.dailyMealCount"
+          label="Nombre de repas par jour"
+          :label-visible="true"
+          type="number"
+          :error-message="formatError(v$.dailyMealCount)"
+          />
       </fieldset>
       <div class="fr-grid-row fr-grid-row--right fr-grid-row--top">
         <DsfrButton
