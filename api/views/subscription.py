@@ -1,4 +1,3 @@
-import json
 import logging
 
 import sib_api_v3_sdk
@@ -24,15 +23,8 @@ class SubscribeNewsletter(APIView):
             create_newsletter_contact(email)
             return JsonResponse({}, status=status.HTTP_200_OK)
         except sib_api_v3_sdk.rest.ApiException as e:
-            # the error body may be empty or not JSON
-            try:
-                error_message = json.loads(e.body).get("message")
-            except (TypeError, ValueError, AttributeError):
-                error_message = None
-            if error_message == "Contact already exist":
-                logger.warning(f"Newsletter contact already exists: {email}")
-                return JsonResponse({}, status=status.HTTP_200_OK)
-            logger.exception(f"SIB API error in newsletter subscription:\n{e}")
+            # an already existing contact isn't an error: Brevo answers 204 (update_enabled=True)
+            logger.exception(f"Brevo API error in newsletter subscription:\n{e}")
             return JsonResponse(
                 {"error": "Error calling SendInBlue API"},
                 status=status.HTTP_400_BAD_REQUEST,
