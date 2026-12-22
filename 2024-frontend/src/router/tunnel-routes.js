@@ -50,6 +50,14 @@ const redirectIfInGroupe = (to) => {
   return { name: "GestionnaireTunnelApproCouvertsAdditionnels", params: to.params }
 }
 
+const redirectCouvertsIfNotInGroupe = (to) => {
+  const canteenStore = useStoreCanteen()
+  const canteen = canteenStore.canteenInformations
+  if (canteen.groupe) return true
+  const name = canteen.isGroupe ? "GestionnaireTunnelApproCouvertsGroupe" : "GestionnaireTunnelApproCouverts"
+  return { name, params: to.params }
+}
+
 /* Route */
 const tunnelRoutes = {
   path: "teledeclaration",
@@ -107,7 +115,7 @@ const tunnelRoutes = {
           path: "couverts-additionnels",
           name: "GestionnaireTunnelApproCouvertsAdditionnels",
           component: GestionnaireTunnelApproCouvertsAdditionnels,
-          beforeEnter: redirectIfTeledeclared,
+          beforeEnter: [redirectIfTeledeclared, redirectCouvertsIfNotInGroupe],
           meta: {
             slug: "couverts-additionnels",
             title: "Couverts additionnels",
