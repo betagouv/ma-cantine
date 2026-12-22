@@ -143,7 +143,7 @@ const navCanteenWithGroup = [
 ]
 const openTunnelCanteenWithGroup = (pageName) => {
   if (hasDiagnostic.value) goToTunnel(pageName)
-  else createDiagnostic({ year, diagnosticType: "COMPLETE", teledeclarationMode: "SATELLITE_WITHOUT_APPRO" }, pageName)
+  else createDiagnostic({ year, diagnosticType: "COMPLETE" }, pageName)
 }
 
 /* Cancel teledeclaration */
