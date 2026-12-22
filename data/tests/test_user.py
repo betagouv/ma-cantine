@@ -4,6 +4,7 @@ from django.test import TestCase, TransactionTestCase
 from django.test.utils import override_settings
 from django.utils import timezone
 from freezegun import freeze_time
+from sib_api_v3_sdk.rest import ApiException
 from django.core.exceptions import ValidationError
 from django.core.management import call_command
 
@@ -393,3 +394,40 @@ class UserBrevoContactCreationTest(TestCase):
         user.first_name = "Jean"
         user.save()
         create_contact_mock.assert_not_called()
+
+
+@override_settings(ENVIRONMENT="prod")
+@mock.patch("macantine.brevo.contacts_api_instance.delete_contact")
+@mock.patch("macantine.brevo.contacts_api_instance.create_contact")
+class UserBrevoContactDeletionTest(TestCase):
+    def test_user_deletion_deletes_brevo_contact(self, create_contact_mock, delete_contact_mock):
+        user = UserFactory(email="jean@example.com")  # synced on creation (prod)
+        User.objects.get(id=user.id).delete()  # reloaded (like in the admin): brevo_last_update_date is set
+
+        delete_contact_mock.assert_called_once_with("jean@example.com")
+
+    def test_user_never_synced_deletion_does_not_call_brevo(self, create_contact_mock, delete_contact_mock):
+        create_contact_mock.side_effect = Exception("Brevo error")  # not synced
+        user = UserFactory()
+        User.objects.get(id=user.id).delete()
+
+        delete_contact_mock.assert_not_called()
+
+    @override_settings(ENVIRONMENT="staging")
+    def test_user_deletion_outside_prod_does_not_call_brevo(self, create_contact_mock, delete_contact_mock):
+        user = UserFactory()
+        User.objects.filter(id=user.id).update(brevo_last_update_date=timezone.now())
+        User.objects.get(id=user.id).delete()
+
+        delete_contact_mock.assert_not_called()
+
+    def test_user_deletion_brevo_error_does_not_block_deletion(self, create_contact_mock, delete_contact_mock):
+        for error in [ApiException(status=404, reason="Not Found"), ApiException(status=500), Exception("Brevo")]:
+            with self.subTest(error=error):
+                delete_contact_mock.reset_mock()
+                delete_contact_mock.side_effect = error
+                user = UserFactory()
+                User.objects.get(id=user.id).delete()
+
+                delete_contact_mock.assert_called_once()
+                self.assertFalse(User.objects.filter(id=user.id).exists())
