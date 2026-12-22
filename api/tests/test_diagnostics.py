@@ -1323,6 +1323,9 @@ class DiagnosticListRecapApiTest(APITestCase):
         self.assertIn("objectifsGaspillageAtteints", thematiques_stats)
         self.assertTrue(thematiques_stats["objectifsInformationAtteints"])
         self.assertIsNone(body[1]["canteenDiagnosticNombreRepasAn"])  # new in 2026
+        self.assertIsNone(body[1]["groupeDiagnosticId"])  # not in a groupe
+        self.assertIsNone(body[1]["groupeDiagnosticApproStats"])
+        self.assertIsNone(body[1]["groupeDiagnosticNombreRepasAn"])
 
     @freeze_time(date_in_campaign(2026))
     @authenticate
@@ -1378,6 +1381,83 @@ class DiagnosticListRecapApiTest(APITestCase):
         recap_2026 = next(recap for recap in response.json() if recap["year"] == 2026)
         self.assertEqual(recap_2026["canteenDiagnosticId"], diagnostic_groupe.id)
         self.assertIsNone(recap_2026["canteenDiagnosticNombreRepasAn"])
+        self.assertIsNone(recap_2026["groupeDiagnosticId"])  # a groupe is not in a groupe
+
+    @freeze_time(date_in_campaign(2026))
+    @authenticate
+    def test_list_recap_diagnostics_groupe_diagnostic(self):
+        """
+        [NEW in 2026] canteen in a groupe: its groupe's teledeclared diagnostic (available before 1TD1Site)
+        """
+        canteen_groupe = CanteenFactory(production_type=Canteen.ProductionType.GROUPE, managers=[authenticate.user])
+        canteen_satellite = CanteenFactory(
+            production_type=Canteen.ProductionType.ON_SITE_CENTRAL, groupe=canteen_groupe, managers=[authenticate.user]
+        )
+        url = reverse("diagnostic_list_recap", kwargs={"canteen_pk": canteen_satellite.id})
+
+        def get_recap_2026():
+            response = self.client.get(url)
+            self.assertEqual(response.status_code, status.HTTP_200_OK)
+            return next(recap for recap in response.json() if recap["year"] == 2026)
+
+        # groupe diagnostic not teledeclared (draft): not returned
+        diagnostic_groupe = DiagnosticFactory(
+            canteen=canteen_groupe,
+            year=2026,
+            diagnostic_type=Diagnostic.DiagnosticType.SIMPLE,
+            valeur_totale=1000,
+            valeur_bio=200,
+            satellites_nombre_repas_an_list=[{"id": canteen_satellite.id, "nombre_repas_an": 500}],
+        )
+
+        recap_2026 = get_recap_2026()
+        self.assertIsNone(recap_2026["groupeDiagnosticId"])
+        self.assertIsNone(recap_2026["groupeDiagnosticApproStats"])
+        self.assertIsNone(recap_2026["groupeDiagnosticNombreRepasAn"])
+
+        # groupe diagnostic teledeclared: returned (before 1TD1Site)
+        diagnostic_groupe.teledeclare(applicant=authenticate.user, skip_validations=True)
+
+        recap_2026 = get_recap_2026()
+        self.assertEqual(recap_2026["groupeDiagnosticId"], diagnostic_groupe.id)
+        self.assertEqual(recap_2026["groupeDiagnosticNombreRepasAn"], 500)
+        stats = recap_2026["groupeDiagnosticApproStats"]
+        self.assertEqual(len(stats), len(Diagnostic.APPRO_STATS_FIELDS))  # percentages only (no amounts)
+        self.assertEqual(stats["pourcentageBio"], 20)
+        self.assertIsNone(recap_2026["generatedFromGroupeDiagnosticId"])
+
+        # after 1TD1Site: same values as the generated diagnostic
+        call_command("teledeclaration_generate_1td1site", year=2026, apply=True)
+
+        recap_2026 = get_recap_2026()
+        self.assertIsNotNone(recap_2026["generatedFromGroupeDiagnosticId"])
+        self.assertEqual(
+            recap_2026["groupeDiagnosticApproStats"], recap_2026["generatedFromGroupeDiagnosticApproStats"]
+        )
+        self.assertEqual(
+            recap_2026["groupeDiagnosticNombreRepasAn"], recap_2026["generatedFromGroupeDiagnosticNombreRepasAn"]
+        )
+
+    @freeze_time(date_in_campaign(2025))
+    @authenticate
+    def test_list_recap_diagnostics_groupe_diagnostic_not_before_2026(self):
+        """
+        Before 2026: the groupe's diagnostic is not returned (the canteen may not have been in this groupe)
+        """
+        canteen_groupe = CanteenFactory(production_type=Canteen.ProductionType.GROUPE, managers=[authenticate.user])
+        canteen_satellite = CanteenFactory(
+            production_type=Canteen.ProductionType.ON_SITE_CENTRAL, groupe=canteen_groupe, managers=[authenticate.user]
+        )
+        diagnostic_groupe = DiagnosticFactory(
+            canteen=canteen_groupe, year=2025, diagnostic_type=Diagnostic.DiagnosticType.SIMPLE
+        )
+        diagnostic_groupe.teledeclare(applicant=authenticate.user, skip_validations=True)
+
+        response = self.client.get(reverse("diagnostic_list_recap", kwargs={"canteen_pk": canteen_satellite.id}))
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        recap_2025 = next(recap for recap in response.json() if recap["year"] == 2025)
+        self.assertIsNone(recap_2025["groupeDiagnosticId"])
 
     @freeze_time(date_in_campaign(2025))
     @authenticate
@@ -1722,6 +1802,7 @@ class DiagnosticYearRecapApiTest(APITestCase):
         self.assertEqual(body["isTeledeclared"], False)
         self.assertIsNone(body["canteenDiagnosticId"])
         self.assertIsNone(body["generatedFromGroupeDiagnosticId"])
+        self.assertIsNone(body["groupeDiagnosticId"])
         self.assertIn("notes", body)
 
     @authenticate
@@ -1741,6 +1822,34 @@ class DiagnosticYearRecapApiTest(APITestCase):
                 self.assertEqual(response.status_code, status.HTTP_200_OK)
                 list_recap = next(recap for recap in list_response.json() if recap["year"] == year)
                 self.assertEqual(response.json(), list_recap)
+
+    @authenticate
+    def test_get_year_recap_canteen_in_groupe_without_diagnostic(self):
+        """
+        The canteen has no diagnostic: its groupe's teledeclared diagnostic is still returned
+        """
+        canteen_groupe = CanteenFactory(production_type=Canteen.ProductionType.GROUPE, managers=[authenticate.user])
+        canteen_satellite = CanteenFactory(
+            production_type=Canteen.ProductionType.ON_SITE_CENTRAL, groupe=canteen_groupe, managers=[authenticate.user]
+        )
+        diagnostic_groupe = DiagnosticFactory(
+            canteen=canteen_groupe,
+            year=2026,
+            diagnostic_type=Diagnostic.DiagnosticType.SIMPLE,
+            satellites_nombre_repas_an_list=[{"id": canteen_satellite.id, "nombre_repas_an": 500}],
+        )
+        diagnostic_groupe.teledeclare(applicant=authenticate.user, skip_validations=True)
+
+        response = self.client.get(
+            reverse("diagnostic_year_recap", kwargs={"canteen_pk": canteen_satellite.id, "year": 2026})
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        body = response.json()
+        self.assertIsNone(body["canteenDiagnosticId"])
+        self.assertEqual(body["groupeDiagnosticId"], diagnostic_groupe.id)
+        self.assertEqual(body["groupeDiagnosticNombreRepasAn"], 500)
+        self.assertIsNotNone(body["groupeDiagnosticApproStats"])
 
 
 @freeze_time(date_in_campaign(2025))

@@ -30,6 +30,7 @@ from data.models.creation_source import CreationSource
 from data.models.diagnostic import Diagnostic
 from data.models.diagnostic_teledeclaration_dates import CAMPAIGN_DATES, is_in_correction
 from data.models.diagnostic_teledeclaration_egalim_objectives import get_egalim_group, get_egalim_objectives_notes
+from macantine.utils import get_satellite_nombre_repas_an_from_groupe_diagnostic
 
 logger = logging.getLogger(__name__)
 
@@ -140,12 +141,13 @@ class DiagnosticListRecapView(APIView):
     def get(self, request, canteen_pk):
         canteen = self._get_canteen()
         canteen_diagnostics = Diagnostic.all_objects.filter(canteen=canteen)
+        groupe_diagnostics = _get_groupe_diagnostics(canteen)
         result = []
         for year in CAMPAIGN_DATES.keys():
             # skip years where the canteen was not yet created
             if canteen.creation_date > CAMPAIGN_DATES[year]["teledeclaration_end_date"]:
                 continue
-            result.append(_get_diagnostic_recap_for_year(canteen, canteen_diagnostics, year))
+            result.append(_get_diagnostic_recap_for_year(canteen, canteen_diagnostics, groupe_diagnostics, year))
         return Response(DiagnosticRecapSerializer(result, many=True).data)
 
 
@@ -168,7 +170,8 @@ class DiagnosticRecapView(APIView):
         canteen = self._get_canteen()
         diagnostic = get_object_or_404(Diagnostic, pk=pk, canteen=canteen)
         canteen_diagnostics = Diagnostic.all_objects.filter(canteen=canteen, year=diagnostic.year)
-        result = _get_diagnostic_recap_for_year(canteen, canteen_diagnostics, diagnostic.year)
+        groupe_diagnostics = _get_groupe_diagnostics(canteen).filter(year=diagnostic.year)
+        result = _get_diagnostic_recap_for_year(canteen, canteen_diagnostics, groupe_diagnostics, diagnostic.year)
         return Response(DiagnosticRecapSerializer(result).data)
 
 
@@ -193,11 +196,23 @@ class DiagnosticYearRecapView(APIView):
         if year not in CAMPAIGN_DATES or canteen.creation_date > CAMPAIGN_DATES[year]["teledeclaration_end_date"]:
             raise Http404
         canteen_diagnostics = Diagnostic.all_objects.filter(canteen=canteen, year=year)
-        result = _get_diagnostic_recap_for_year(canteen, canteen_diagnostics, year)
+        groupe_diagnostics = _get_groupe_diagnostics(canteen).filter(year=year)
+        result = _get_diagnostic_recap_for_year(canteen, canteen_diagnostics, groupe_diagnostics, year)
         return Response(DiagnosticRecapSerializer(result).data)
 
 
-def _get_diagnostic_recap_for_year(canteen, canteen_diagnostics, year):
+def _get_groupe_diagnostics(canteen):
+    """
+    [NEW in 2026] Canteen in a groupe: the teledeclared diagnostics of its (current) groupe
+    - only since 2026 (before: the canteen may not have been in this groupe, and 1TD1Site was already run)
+    - only teledeclared (a draft can still change)
+    """
+    if not canteen.groupe_id:
+        return Diagnostic.objects.none()
+    return Diagnostic.objects.filter(canteen_id=canteen.groupe_id, year__gte=2026).teledeclared()
+
+
+def _get_diagnostic_recap_for_year(canteen, canteen_diagnostics, groupe_diagnostics, year):
     # is_teledeclared: if at least 1 of the canteen's diagnostics is SUBMITTED
     is_teledeclared = any(d.year == year and d.is_teledeclared for d in canteen_diagnostics)
     # declaration_donnees: copy the canteeen's field value
@@ -210,12 +225,22 @@ def _get_diagnostic_recap_for_year(canteen, canteen_diagnostics, year):
     generated_from_groupe_diagnostic = next(
         (d for d in canteen_diagnostics if d.year == year and d.generated_from_groupe_diagnostic), None
     )
+    # [NEW in 2026] groupe_diagnostic: the teledeclared diagnostic of the canteen's groupe (if it exists)
+    # (available before 1TD1Site: same appro stats as the generated diagnostic, see teledeclaration_generate_1td1site)
+    groupe_diagnostic = next((d for d in groupe_diagnostics if d.year == year), None)
+    groupe_diagnostic_nombre_repas_an = (
+        get_satellite_nombre_repas_an_from_groupe_diagnostic(groupe_diagnostic, {"id": canteen.id})
+        if groupe_diagnostic
+        else None
+    )
     return {
         "year": year,
         "is_teledeclared": is_teledeclared,
         "declaration_donnees": declaration_donnees,
         "canteen_diagnostic": canteen_diagnostic,
         "generated_from_groupe_diagnostic": generated_from_groupe_diagnostic,
+        "groupe_diagnostic": groupe_diagnostic,
+        "groupe_diagnostic_nombre_repas_an": groupe_diagnostic_nombre_repas_an,
         "notes": get_egalim_objectives_notes(year, get_egalim_group([canteen.region])),
     }
 
