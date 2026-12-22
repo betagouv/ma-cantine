@@ -429,6 +429,7 @@ class DiagnosticRecapSerializer(ReadOnlySerializerMixin, serializers.Serializer)
     generated_from_groupe_diagnostic_appro_stats = DiagnosticApproStatsSerializer(
         source="generated_from_groupe_diagnostic"
     )
+    generated_from_groupe_diagnostic_thematiques_stats = serializers.SerializerMethodField()
     # [NEW in 2026] raw value (the canteen's share, declared by the groupe, see teledeclaration_generate_1td1site)
     generated_from_groupe_diagnostic_nombre_repas_an = serializers.IntegerField(
         source="generated_from_groupe_diagnostic.nombre_repas_an", allow_null=True
@@ -437,17 +438,40 @@ class DiagnosticRecapSerializer(ReadOnlySerializerMixin, serializers.Serializer)
     # appro stats: percentages only (no amounts), the same as the generated diagnostic
     groupe_diagnostic_id = serializers.IntegerField(source="groupe_diagnostic.id", allow_null=True)
     groupe_diagnostic_appro_stats = DiagnosticApproStatsSerializer(source="groupe_diagnostic")
+    groupe_diagnostic_thematiques_stats = serializers.SerializerMethodField()
     # the canteen's share, declared by the groupe (see satellites_nombre_repas_an_list)
     groupe_diagnostic_nombre_repas_an = serializers.IntegerField(allow_null=True)
     notes = serializers.DictField()
 
-    def get_canteen_diagnostic_thematiques_stats(self, obj):
-        canteen_diagnostic = obj["canteen_diagnostic"]
-        if canteen_diagnostic and canteen_diagnostic.is_teledeclared:
+    def _get_thematiques_stats(self, diagnostic):
+        """
+        The objectives of the thematiques volets (only once teledeclared)
+        """
+        if diagnostic and diagnostic.is_teledeclared:
             return {
-                "objectifs_diversification_atteints": canteen_diagnostic.diversification_badge,
-                "objectifs_plastique_atteints": canteen_diagnostic.plastic_badge,
-                "objectifs_gaspillage_atteints": canteen_diagnostic.waste_badge,
-                "objectifs_information_atteints": canteen_diagnostic.info_badge,
+                "objectifs_diversification_atteints": diagnostic.diversification_badge,
+                "objectifs_plastique_atteints": diagnostic.plastic_badge,
+                "objectifs_gaspillage_atteints": diagnostic.waste_badge,
+                "objectifs_information_atteints": diagnostic.info_badge,
             }
         return None
+
+    def get_canteen_diagnostic_thematiques_stats(self, obj):
+        return self._get_thematiques_stats(obj["canteen_diagnostic"])
+
+    def get_generated_from_groupe_diagnostic_thematiques_stats(self, obj):
+        """
+        The thematiques volets are copied from the groupe's diagnostic (see teledeclaration_generate_1td1site)
+        - until 2025: only if the groupe declared them (central_kitchen_diagnostic_mode ALL), not with APPRO
+        """
+        diagnostic = obj["generated_from_groupe_diagnostic"]
+        if (
+            diagnostic
+            and diagnostic.year < 2026
+            and diagnostic.central_kitchen_diagnostic_mode != Diagnostic.CentralKitchenDiagnosticMode.ALL
+        ):
+            return None
+        return self._get_thematiques_stats(diagnostic)
+
+    def get_groupe_diagnostic_thematiques_stats(self, obj):
+        return self._get_thematiques_stats(obj["groupe_diagnostic"])

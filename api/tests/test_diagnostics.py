@@ -1297,6 +1297,8 @@ class DiagnosticListRecapApiTest(APITestCase):
         self.assertIsNone(body[0]["canteenDiagnosticApproStats"])
         self.assertIsNone(body[0]["generatedFromGroupeDiagnosticApproStats"])
         self.assertIsNone(body[0]["canteenDiagnosticThematiquesStats"])
+        self.assertIsNone(body[0]["generatedFromGroupeDiagnosticThematiquesStats"])
+        self.assertIsNone(body[0]["groupeDiagnosticThematiquesStats"])
         self.assertIsNone(body[0]["canteenDiagnosticNombreRepasAn"])
         self.assertIsNone(body[0]["generatedFromGroupeDiagnosticNombreRepasAn"])
         # 2025
@@ -1413,6 +1415,7 @@ class DiagnosticListRecapApiTest(APITestCase):
         recap_2026 = get_recap_2026()
         self.assertIsNone(recap_2026["groupeDiagnosticId"])
         self.assertIsNone(recap_2026["groupeDiagnosticApproStats"])
+        self.assertIsNone(recap_2026["groupeDiagnosticThematiquesStats"])
         self.assertIsNone(recap_2026["groupeDiagnosticNombreRepasAn"])
 
         # groupe diagnostic teledeclared: returned (before 1TD1Site)
@@ -1424,6 +1427,9 @@ class DiagnosticListRecapApiTest(APITestCase):
         stats = recap_2026["groupeDiagnosticApproStats"]
         self.assertEqual(len(stats), len(Diagnostic.APPRO_STATS_FIELDS))  # percentages only (no amounts)
         self.assertEqual(stats["pourcentageBio"], 20)
+        thematiques_stats = recap_2026["groupeDiagnosticThematiquesStats"]
+        self.assertEqual(len(thematiques_stats), 4)
+        self.assertIn("objectifsGaspillageAtteints", thematiques_stats)
         self.assertIsNone(recap_2026["generatedFromGroupeDiagnosticId"])
 
         # after 1TD1Site: same values as the generated diagnostic
@@ -1433,6 +1439,9 @@ class DiagnosticListRecapApiTest(APITestCase):
         self.assertIsNotNone(recap_2026["generatedFromGroupeDiagnosticId"])
         self.assertEqual(
             recap_2026["groupeDiagnosticApproStats"], recap_2026["generatedFromGroupeDiagnosticApproStats"]
+        )
+        self.assertEqual(
+            recap_2026["groupeDiagnosticThematiquesStats"], recap_2026["generatedFromGroupeDiagnosticThematiquesStats"]
         )
         self.assertEqual(
             recap_2026["groupeDiagnosticNombreRepasAn"], recap_2026["generatedFromGroupeDiagnosticNombreRepasAn"]
@@ -1562,6 +1571,8 @@ class DiagnosticListRecapApiTest(APITestCase):
         self.assertEqual(body[0]["canteenDiagnosticId"], diagnostic_satellite_2_after.id)
         self.assertIsNotNone(body[0]["generatedFromGroupeDiagnosticId"])
         self.assertEqual(body[0]["generatedFromGroupeDiagnosticMode"], Diagnostic.CentralKitchenDiagnosticMode.APPRO)
+        # the groupe only declared the appro: no thematiques stats
+        self.assertIsNone(body[0]["generatedFromGroupeDiagnosticThematiquesStats"])
 
     @freeze_time(date_in_campaign(2025))
     @authenticate
@@ -1629,6 +1640,9 @@ class DiagnosticListRecapApiTest(APITestCase):
         self.assertEqual(body[0]["canteenDiagnosticId"], None)
         self.assertIsNotNone(body[0]["generatedFromGroupeDiagnosticId"])
         self.assertEqual(body[0]["generatedFromGroupeDiagnosticMode"], Diagnostic.CentralKitchenDiagnosticMode.ALL)
+        # the groupe declared all the volets: thematiques stats
+        self.assertEqual(len(body[0]["generatedFromGroupeDiagnosticThematiquesStats"]), 4)
+        self.assertIsNone(body[0]["canteenDiagnosticThematiquesStats"])
 
 
 @freeze_time(date_in_campaign(2025))
