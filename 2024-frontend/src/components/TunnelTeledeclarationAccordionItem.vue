@@ -48,7 +48,7 @@ const getPrettyDiagnosticValue = (field) => {
 
 const getRowName = (field) => {
   if (props.accordion.isCanteenFields) return { label: field }
-  const { labelRecap, hint } = tunnelTeledeclarationService.getField(field)
+  const { labelRecap, hint } = tunnelTeledeclarationService.getField(field, canteenInformations.value)
   return { label: labelRecap, hint }
 }
 
