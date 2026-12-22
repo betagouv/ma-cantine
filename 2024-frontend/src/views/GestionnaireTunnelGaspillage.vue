@@ -59,16 +59,20 @@ const canteenEditLink = computed(() => ({
   </div>
   <div class="fr-mb-9w ma-cantine--fields-group">
     <TunnelTeledeclarationGroupTitle title="Dons alimentaires" />
-    <DsfrHighlight class="fr-ml-0">
+    <DsfrHighlight v-if="displayBannerDonsAlimentaire" class="fr-ml-0">
       <p>
-        L’obligation de proposer une convention de don à une association d’aide alimentaire habilitée s’applique uniquement aux opérateurs servant plus de 3000 couverts par jour (loi EGalim). Vous pouvez en proposer une même si vous n’êtes pas soumis à l’obligation, c’est même recommandé !
-      </p>
-      <p v-if="displayBannerDonsAlimentaire">
         <span class="fr-text--bold">
           Votre établissement est concerné par cette obligation car il sert plus de 3000 couverts par jour.
         </span>
         <br />
         Cette information ne semble pas correcte ? Vous <AppLinkRouter :to="canteenEditLink" title="pouvez la corriger ici" />.
+        <br />
+        Si aucune association habilitée n’est disponible sur votre territoire, sélectionnez “Non concerné”.
+      </p>
+    </DsfrHighlight>
+    <DsfrHighlight v-else class="fr-ml-0">
+      <p>
+        L’obligation de proposer une convention de don à une association d’aide alimentaire habilitée s’applique uniquement aux opérateurs servant plus de 3000 couverts par jour (loi EGalim). Vous pouvez en proposer une même si vous n’êtes pas soumis à l’obligation, c’est même recommandé !
       </p>
     </DsfrHighlight>
     <TunnelTeledeclarationField name="donsConvention" @change="updateDonsConvention" />
