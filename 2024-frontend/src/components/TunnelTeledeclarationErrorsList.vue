@@ -1,9 +1,12 @@
 <script setup>
 import { computed } from 'vue'
+import { storeToRefs } from 'pinia'
+import { useStoreCanteen } from '@/stores/canteen'
 import tunnelTeledeclarationService from '@/services/tunnelTeledeclaration.js'
 import cantines from '@/data/cantines.json'
 
 const props = defineProps(["errors"])
+const { canteenInformations } = storeToRefs(useStoreCanteen())
 const badge = computed(() => {
   const count = props.errors.length
   const sentence = count > 1 ? 'erreurs détectées' : 'erreur détectée'
@@ -12,7 +15,7 @@ const badge = computed(() => {
 
 /* Labels */
 const getTeledeclarationFieldLabel = (fieldName) => {
-  const field = tunnelTeledeclarationService.getField(fieldName)
+  const field = tunnelTeledeclarationService.getField(fieldName, canteenInformations.value)
   return field?.labelRecap || null
 }
 
