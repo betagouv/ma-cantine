@@ -286,7 +286,7 @@ class BrevoUserSyncOnlyChangedTest(TestCase):
 
         create_contact_mock.assert_called_once()
         self.user.refresh_from_db()
-        self.assertEqual(self.user.brevo_last_payload, create_contact_mock.call_args.args[0].attributes)
+        self.assertEqual(self.user.brevo_snapshot, create_contact_mock.call_args.args[0].attributes)
         self.assertFalse(self.user.has_brevo_data_changed())
 
     def test_unchanged_user_not_sent(self, batch_update_mock, create_contact_mock, _):
@@ -313,7 +313,7 @@ class BrevoUserSyncOnlyChangedTest(TestCase):
 
                 self.assertEqual(self._sent_emails(batch_update_mock), [self.user.email])
                 self.user.refresh_from_db()
-                self.assertEqual(self.user.brevo_last_payload, self.user.get_brevo_data())
+                self.assertEqual(self.user.brevo_snapshot, self.user.get_brevo_data())
                 self.assertFalse(self.user.has_brevo_data_changed())
 
     def test_batch_stores_each_user_payload(self, batch_update_mock, create_contact_mock, _):
@@ -325,8 +325,8 @@ class BrevoUserSyncOnlyChangedTest(TestCase):
         self.assertEqual(sorted(self._sent_emails(batch_update_mock)), sorted([self.user.email, other_user.email]))
         for user in [self.user, other_user]:
             user.refresh_from_db()
-            self.assertEqual(user.brevo_last_payload, user.get_brevo_data())
-        self.assertNotEqual(self.user.brevo_last_payload, other_user.brevo_last_payload)
+            self.assertEqual(user.brevo_snapshot, user.get_brevo_data())
+        self.assertNotEqual(self.user.brevo_snapshot, other_user.brevo_snapshot)
 
     def test_all_sends_unchanged_users(self, batch_update_mock, create_contact_mock, _):
         self._sync()  # create
@@ -346,26 +346,26 @@ class BrevoUserSyncOnlyChangedTest(TestCase):
 
     def test_batch_error_keeps_payload(self, batch_update_mock, create_contact_mock, _):
         self._sync()  # create
-        payload = User.objects.get(id=self.user.id).brevo_last_payload
+        payload = User.objects.get(id=self.user.id).brevo_snapshot
         User.objects.filter(id=self.user.id).update(last_name="Nouveau nom")
         batch_update_mock.side_effect = Exception("Brevo error")
 
         self._sync()
 
         self.user.refresh_from_db()
-        self.assertEqual(self.user.brevo_last_payload, payload)
+        self.assertEqual(self.user.brevo_snapshot, payload)
         self.assertTrue(self.user.has_brevo_data_changed())  # retried the next night
 
     def test_email_change_resets_payload(self, batch_update_mock, create_contact_mock, _):
         self._sync()  # create
         self.user.refresh_from_db()
-        self.assertIsNotNone(self.user.brevo_last_payload)
+        self.assertIsNotNone(self.user.brevo_snapshot)
 
         self.user.email = "nouvel-email@example.com"
         self.user.save()
 
         self.user.refresh_from_db()
-        self.assertIsNone(self.user.brevo_last_payload)
+        self.assertIsNone(self.user.brevo_snapshot)
         self.assertIsNone(self.user.brevo_last_update_date)
 
 

@@ -12,7 +12,7 @@ class Migration(migrations.Migration):
     operations = [
         migrations.AddField(
             model_name='user',
-            name='brevo_last_payload',
+            name='brevo_snapshot',
             field=models.JSONField(blank=True, null=True, verbose_name='Dernières données envoyées à Brevo'),
         ),
     ]

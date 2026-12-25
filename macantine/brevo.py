@@ -135,7 +135,7 @@ def _update_brevo_contacts_batch(chunk, today):
     Update one batch of Brevo contacts
     If it fails because some contacts are missing in Brevo,
     flag them and retry the batch without them (CONTACT_BULK_UPDATE_MAX_RETRIES)
-    The payloads sent are stored in brevo_last_payload (see User.has_brevo_data_changed)
+    The data sent is stored in brevo_snapshot (see User.has_brevo_data_changed)
     Return the flagged user ids
     """
     from data.models import User
@@ -149,8 +149,8 @@ def _update_brevo_contacts_batch(chunk, today):
             # direct update: skips User.save() (validations, avatar optimization...)
             for user, contact in zip(chunk, contacts):
                 user.brevo_last_update_date = today
-                user.brevo_last_payload = contact.attributes
-            User.objects.bulk_update(chunk, ["brevo_last_update_date", "brevo_last_payload"])
+                user.brevo_snapshot = contact.attributes
+            User.objects.bulk_update(chunk, ["brevo_last_update_date", "brevo_snapshot"])
             break
         except ApiException as e:
             missing_users = get_batch_missing_contact_users(chunk, e)
@@ -183,7 +183,7 @@ def create_new_brevo_contact(user, today):
     """
     Create (or update) one Brevo contact
     - errors are logged, not raised: brevo_last_update_date then stays empty (retried by the next sync)
-    - the payload sent is stored in brevo_last_payload (see User.has_brevo_data_changed)
+    - the data sent is stored in brevo_snapshot (see User.has_brevo_data_changed)
     """
     from data.models import User
 
@@ -191,7 +191,7 @@ def create_new_brevo_contact(user, today):
         contact = user_to_brevo_payload(user, bulk=False)
         contacts_api_instance.create_contact(contact)
         # direct update: skips User.save() (validations, avatar optimization...)
-        User.objects.filter(id=user.id).update(brevo_last_update_date=today, brevo_last_payload=contact.attributes)
+        User.objects.filter(id=user.id).update(brevo_last_update_date=today, brevo_snapshot=contact.attributes)
     except Exception as e:
         logger.exception(f"Error creating/updating an individual Brevo user {e}", stack_info=True)
 

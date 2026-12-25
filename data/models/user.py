@@ -269,7 +269,7 @@ class User(DirtyFieldsMixin, AbstractUser):
         null=True, blank=True, verbose_name="Date de la dernière mise à jour Brevo"
     )
     brevo_is_deleted = models.BooleanField(default=False, verbose_name="Indique si le contact a été supprimé de Brevo")
-    brevo_last_payload = models.JSONField(null=True, blank=True, verbose_name="Dernières données envoyées à Brevo")
+    brevo_snapshot = models.JSONField(null=True, blank=True, verbose_name="Dernières données envoyées à Brevo")
 
     data = models.JSONField(blank=True, null=True, verbose_name="Données calculées")
 
@@ -347,7 +347,7 @@ class User(DirtyFieldsMixin, AbstractUser):
     def reset_brevo_fields(self, with_save=True):
         self.brevo_last_update_date = None
         self.brevo_is_deleted = False
-        self.brevo_last_payload = None
+        self.brevo_snapshot = None
         if with_save:
             self.save()
 
@@ -396,9 +396,9 @@ class User(DirtyFieldsMixin, AbstractUser):
 
     def has_brevo_data_changed(self):
         """
-        Compare with the last payload sent to Brevo (stored as JSON)
+        Compare with the last data sent to Brevo (brevo_snapshot)
         """
-        return self.get_brevo_data() != self.brevo_last_payload
+        return self.get_brevo_data() != self.brevo_snapshot
 
 
 @receiver(pre_save, sender=TOTPDevice)
