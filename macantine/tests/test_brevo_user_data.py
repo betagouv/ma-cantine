@@ -262,7 +262,111 @@ class BrevoUserSyncDateTest(TestCase):
         with self.assertLogs("macantine.management.commands.user_update_brevo_contacts", level="INFO") as logs:
             call_command("user_update_brevo_contacts")
         # counted before the sync
-        self.assertTrue(any("(2 to create, 1 to update)" in message for message in logs.output))
+        self.assertTrue(any("(2 to create, 1 to update, 0 unchanged)" in message for message in logs.output))
+
+
+@mock.patch("macantine.brevo.time.sleep")
+@mock.patch("macantine.brevo.contacts_api_instance.create_contact")
+@mock.patch("macantine.brevo.contacts_api_instance.update_batch_contacts")
+class BrevoUserSyncOnlyChangedTest(TestCase):
+    def setUp(self):
+        self.user = UserFactory()
+        self.two_days_ago = timezone.now() - timezone.timedelta(days=2)
+
+    def _sync(self, *args):
+        call_command("user_update_brevo_contacts", *args)
+        # next night: the user matches brevo_to_update again
+        User.objects.filter(id=self.user.id).update(brevo_last_update_date=self.two_days_ago)
+
+    def _sent_emails(self, batch_update_mock):
+        return [contact.email for call in batch_update_mock.call_args_list for contact in call.args[0].contacts]
+
+    def test_create_stores_payload(self, batch_update_mock, create_contact_mock, _):
+        self._sync()
+
+        create_contact_mock.assert_called_once()
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.brevo_snapshot, create_contact_mock.call_args.args[0].attributes)
+        self.assertFalse(self.user.has_brevo_data_changed())
+
+    def test_unchanged_user_not_sent(self, batch_update_mock, create_contact_mock, _):
+        self._sync()  # create
+        self._sync()  # update: nothing changed
+
+        batch_update_mock.assert_not_called()
+        self.user.refresh_from_db()
+        # not sent: brevo_last_update_date not updated
+        self.assertEqual(self.user.brevo_last_update_date, self.two_days_ago)
+
+    def test_changed_user_sent(self, batch_update_mock, create_contact_mock, _):
+        for field, value in [
+            ("last_name", "Nouveau nom"),
+            ("last_seen", timezone.now() + timezone.timedelta(days=1)),
+            ("data", {"nb_cantines": 3}),
+        ]:
+            with self.subTest(field=field):
+                batch_update_mock.reset_mock()
+                self._sync()  # create (or update, from the previous subtest)
+                User.objects.filter(id=self.user.id).update(**{field: value})
+
+                self._sync()
+
+                self.assertEqual(self._sent_emails(batch_update_mock), [self.user.email])
+                self.user.refresh_from_db()
+                self.assertEqual(self.user.brevo_snapshot, self.user.get_brevo_data())
+                self.assertFalse(self.user.has_brevo_data_changed())
+
+    def test_batch_stores_each_user_payload(self, batch_update_mock, create_contact_mock, _):
+        other_user = UserFactory(last_name="Autre")
+        User.objects.update(brevo_last_update_date=self.two_days_ago)
+
+        call_command("user_update_brevo_contacts")
+
+        self.assertEqual(sorted(self._sent_emails(batch_update_mock)), sorted([self.user.email, other_user.email]))
+        for user in [self.user, other_user]:
+            user.refresh_from_db()
+            self.assertEqual(user.brevo_snapshot, user.get_brevo_data())
+        self.assertNotEqual(self.user.brevo_snapshot, other_user.brevo_snapshot)
+
+    def test_all_sends_unchanged_users(self, batch_update_mock, create_contact_mock, _):
+        self._sync()  # create
+
+        self._sync("--all")
+
+        self.assertEqual(self._sent_emails(batch_update_mock), [self.user.email])
+
+    def test_unchanged_count_logged(self, batch_update_mock, create_contact_mock, _):
+        self._sync()  # create
+
+        logging.disable(logging.NOTSET)
+        self.addCleanup(logging.disable, logging.CRITICAL)
+        with self.assertLogs("macantine.management.commands.user_update_brevo_contacts", level="INFO") as logs:
+            call_command("user_update_brevo_contacts")
+        self.assertTrue(any("(0 to create, 0 to update, 1 unchanged)" in message for message in logs.output))
+
+    def test_batch_error_keeps_payload(self, batch_update_mock, create_contact_mock, _):
+        self._sync()  # create
+        payload = User.objects.get(id=self.user.id).brevo_snapshot
+        User.objects.filter(id=self.user.id).update(last_name="Nouveau nom")
+        batch_update_mock.side_effect = Exception("Brevo error")
+
+        self._sync()
+
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.brevo_snapshot, payload)
+        self.assertTrue(self.user.has_brevo_data_changed())  # retried the next night
+
+    def test_email_change_resets_payload(self, batch_update_mock, create_contact_mock, _):
+        self._sync()  # create
+        self.user.refresh_from_db()
+        self.assertIsNotNone(self.user.brevo_snapshot)
+
+        self.user.email = "nouvel-email@example.com"
+        self.user.save()
+
+        self.user.refresh_from_db()
+        self.assertIsNone(self.user.brevo_snapshot)
+        self.assertIsNone(self.user.brevo_last_update_date)
 
 
 def brevo_api_exception(status, body):
