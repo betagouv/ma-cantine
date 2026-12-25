@@ -34,8 +34,8 @@ const button = computed(() => {
       </p>
       <DsfrAlert v-if="hasDiagnostic" type="error" small>
         <p>
-          <span class="fr-text--bold">Attention vous n’avez pas télédéclarés vos approvisionnements additionnels,</span>
-          ils ne s’afficheront pas dans votre page publique.
+          <span class="fr-text--bold">Attention vous n’avez pas télédéclaré vos approvisionnements additionnels.</span>
+          Ils ne s’afficheront pas dans votre page publique tans que vous n’avez pas valider votre télédéclaration.
         </p>
       </DsfrAlert>
       <AppBannerOSASmall v-else>
