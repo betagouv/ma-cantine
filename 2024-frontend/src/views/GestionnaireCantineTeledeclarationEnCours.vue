@@ -33,6 +33,7 @@ const router = useRouter()
 const currentYear = new Date().getFullYear()
 const { canteenInformations } = storeToRefs(canteenStore)
 const isConceded = computed(() => canteenInformations.value.managementType === "conceded")
+const isInGroupe = computed(() => !!canteenInformations.value.groupe) // satellite or site
 const publicPageLink = computed(() => ({ name: "CanteenPage", params: { canteenUrlComponent: urlService.getCanteenUrl(canteenInformations.value) } }))
 
 /* Teledeclaration */
@@ -57,17 +58,17 @@ const buttonTop = computed(() => {
 const onClickButtonTop = () => openTunnel(buttonTop.value.pageName)
 
 const openTunnel = (pageName) => {
-  if (!pageName) createDiagnostic()
+  if (!pageName) createDiagnostic({ year, diagnosticType: "SIMPLE" }, "GestionnaireTunnelApproInformations")
   else goToTunnel(pageName)
 }
 
-const createDiagnostic = () => {
-  diagnosticService.createDiagnostic(canteenInformations.value.id, { year, diagnosticType: "SIMPLE" })
+const createDiagnostic = (payload, pageName) => {
+  diagnosticService.createDiagnostic(canteenInformations.value.id, payload)
     .then((response) => {
       if(response.status === "error") showError(response.message)
       else {
         teledeclarationStore.setDiagnostic(response)
-        goToTunnel("GestionnaireTunnelApproInformations")
+        goToTunnel(pageName)
       }
     })
     .catch((error) => showError(error.message))
@@ -135,21 +136,38 @@ const editLinks = [
   { label: "Modifier mes volets thématiques", to: { name: "GestionnaireTunnelConvives" } },
 ]
 
+/* Canteens in a groupe */
+const navCanteenWithGroup = [
+  { label: "Approvisionnements additionnels", emitEvent: "" }, // TODO: add the page name
+  { label: "Volets thématiques", emitEvent: "GestionnaireTunnelConvives" },
+]
+const openTunnelCanteenWithGroup = (pageName) => {
+  if (hasDiagnostic.value) goToTunnel(pageName)
+  else createDiagnostic({ year, diagnosticType: "COMPLETE" }, pageName)
+}
+
 /* Cancel teledeclaration */
 const showCancelModal = ref(false)
 </script>
 <template>
   <DsfrAlert class="fr-mb-4w" title="Nouvelle télédéclaration en cours de développement" description="Dans le cadre d'amélioration de la télédéclaration 2027, cette page est en cours de développement et n'est pas encore complète ou stabilisée. Vous pouvez toutefois déjà commencer à l'utiliser mais il est possible que vous rencontriez des bugs ou des fonctionnalités non disponibles." type="warning" />
   <GestionnaireSidebarTitle :title="pageTitle">
+    <AppDropdownMenu
+      v-if="isInGroupe"
+      label="Compléter ma télédéclaration"
+      icon="fr-icon-edit-line"
+      :links="navCanteenWithGroup"
+      @click="openTunnelCanteenWithGroup"
+    />
     <DsfrButton
-      v-if="buttonTop"
+      v-else-if="buttonTop"
       primary
       @click="onClickButtonTop"
       :label="buttonTop.label"
       :icon="buttonTop.icon"
     />
     <AppDropdownMenu
-      v-if="isTeledeclared"
+      v-else-if="isTeledeclared"
       label="Modifier ma télédéclaration"
       icon="fr-icon-edit-line"
       :links="editLinks"
@@ -169,6 +187,9 @@ const showCancelModal = ref(false)
       <p v-if="canteenInformations.isGroupe">
         Vous allez télédéclarer de manière mutualisée au sein d’une même entité de gestion. Les montants d’achats seront répartis automatiquement au prorata du nombre de couverts annuels de chaque cantine du groupe.
         <strong>Les gestionnaires des cantines n’auront pas accès aux montants d’achats, mais uniquement aux résultats (en %).</strong>
+      </p>
+      <p v-else-if="isInGroupe">
+        En complément de la télédéclaration réalisée par votre groupe, vous pouvez renseigner des données propres à votre cantine.
       </p>
       <div v-else>
         <p>
