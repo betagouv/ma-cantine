@@ -207,6 +207,8 @@ class CanteenQuerySet(SoftDeletionQuerySet):
             central_kitchen_diagnostic_mode__isnull=False
         ).exclude(central_kitchen_diagnostic_mode="")
         diagnostics_teledeclared = diagnostics.teledeclared()
+        # the canteen's diagnostic (without its groupe's)
+        canteen_diagnostics = Diagnostic.objects.filter(canteen=OuterRef("pk"), year=year)
         return self.annotate(
             diagnostic_for_year=Subquery(diagnostics.values("id")[:1]),
             diagnostic_for_year_status=Subquery(diagnostics.values("status")[:1]),
@@ -218,6 +220,8 @@ class CanteenQuerySet(SoftDeletionQuerySet):
             ),
             has_diagnostic_teledeclared_for_year=Exists(diagnostics_teledeclared),
             has_groupe_diagnostic_teledeclared_for_year=Exists(groupe_diagnostics.teledeclared()),
+            has_canteen_diagnostic_fill_clean_for_year=Exists(canteen_diagnostics.filled_and_clean()),
+            has_canteen_diagnostic_teledeclared_for_year=Exists(canteen_diagnostics.teledeclared()),
         )
 
     def annotate_with_requires_line_ministry(self):
@@ -351,6 +355,26 @@ class CanteenQuerySet(SoftDeletionQuerySet):
             )
         else:
             # from 2026: the groupe always declares for its satellites
+            if is_in_teledeclaration():
+                # the canteen can also teledeclare its additional purchases (its own diagnostic)
+                satellite_can_teledeclare = (
+                    Q(
+                        groupe_id__isnull=False,
+                        has_canteen_diagnostic_fill_clean_for_year=True,
+                        has_canteen_diagnostic_teledeclared_for_year=False,
+                    )
+                    & is_filled_query()
+                    & is_clean_query()
+                )
+                conditions.append(
+                    When(
+                        satellite_can_teledeclare & Q(has_groupe_diagnostic_teledeclared_for_year=True),
+                        then=Value(Canteen.Actions.SATELLITE_TELEDECLARE_GROUPE_TELEDECLARED),
+                    )
+                )
+                conditions.append(
+                    When(satellite_can_teledeclare, then=Value(Canteen.Actions.SATELLITE_TELEDECLARE_WAITING))
+                )
             conditions.append(
                 When(
                     Q(groupe_id__isnull=False, has_groupe_diagnostic_teledeclared_for_year=True),
@@ -444,6 +468,14 @@ class Canteen(DirtyFieldsMixin, SoftDeletionModel):
         NOTHING_SATELLITE_TELEDECLARED = (
             "91_nothing_satellite_teledeclared",
             "Rien à faire (télédéclaré par votre groupe)",
+        )
+        SATELLITE_TELEDECLARE_WAITING = (
+            "92_satellite_teledeclare_waiting",
+            "Télédéclarer vos approvisionnements additionnels (en attente de votre groupe)",
+        )
+        SATELLITE_TELEDECLARE_GROUPE_TELEDECLARED = (
+            "93_satellite_teledeclare_groupe_teledeclared",
+            "Télédéclarer vos approvisionnements additionnels (télédéclaré par votre groupe)",
         )
         NOTHING = "95_nothing", "Rien à faire !"
 

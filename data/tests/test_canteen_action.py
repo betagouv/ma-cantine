@@ -628,6 +628,40 @@ class CanteenActionTestCase(TestCase):
         for canteen in satellites:
             self.assertEqual(canteen_qs.get(id=canteen.id).action, Canteen.Actions.NOTHING_SATELLITE_TELEDECLARED)
 
+    @freeze_time(date_in_campaign(2026))
+    def test_groupe_satellite_teledeclare_additional_purchases_actions_2026(self):
+        canteen_satellite = self.canteen_satellite_11
+
+        # satellite with its own diagnostic not filled
+        diagnostic_satellite = DiagnosticFactory(canteen=canteen_satellite, year=2026, valeur_totale=None)
+        canteen_qs = Canteen.objects.annotate_with_action_for_year(2026)
+        self.assertEqual(canteen_qs.get(id=canteen_satellite.id).action, Canteen.Actions.NOTHING_SATELLITE)
+
+        # satellite with its own diagnostic filled, groupe not teledeclared
+        diagnostic_satellite.valeur_totale = 100
+        diagnostic_satellite.save()
+        canteen_qs = Canteen.objects.annotate_with_action_for_year(2026)
+        self.assertEqual(canteen_qs.get(id=canteen_satellite.id).action, Canteen.Actions.SATELLITE_TELEDECLARE_WAITING)
+
+        # groupe has teledeclared
+        DiagnosticFactory(
+            canteen=self.canteen_groupe_1_with_satellites,
+            year=2026,
+            status=Diagnostic.DiagnosticStatus.SUBMITTED,
+        )
+        canteen_qs = Canteen.objects.annotate_with_action_for_year(2026)
+        self.assertEqual(
+            canteen_qs.get(id=canteen_satellite.id).action,
+            Canteen.Actions.SATELLITE_TELEDECLARE_GROUPE_TELEDECLARED,
+        )
+
+        # satellite has teledeclared its own diagnostic
+        Diagnostic.objects.filter(id=diagnostic_satellite.id).update(status=Diagnostic.DiagnosticStatus.SUBMITTED)
+        canteen_qs = Canteen.objects.annotate_with_action_for_year(2026)
+        self.assertEqual(
+            canteen_qs.get(id=canteen_satellite.id).action, Canteen.Actions.NOTHING_SATELLITE_TELEDECLARED
+        )
+
     def test_canteen_site_cancel_teledeclaration_actions(self):
         with freeze_time(date_in_campaign(2024)):
             diagnostic_site = DiagnosticFactory(canteen=self.canteen_site, year=2024)

@@ -24,7 +24,7 @@ const useStoreTeledeclaration = defineStore("teledeclaration", () => {
   const isSaved = ref(true)
   const forceRenderRefresh = ref(0)
   const isTeledeclared = computed(() => diagnostic.value?.isTeledeclared)
-  const canBeTeledeclared = computed(() => canteensActionsService.isToTeledeclare(canteenAction.value))
+  const canBeTeledeclared = computed(() => canteensActionsService.isToTeledeclare(canteenAction.value) || canteensActionsService.isSatelliteToTeledeclare(canteenAction.value))
   const hasSatellitesErrors = computed(() => canteenAction.value === canteensActionsService.actions.fillSatelliteCanteenData)
   const visitedPagesSeparator = ","
   const tunnelApproVisitedPages = computed(() => diagnostic.value?.tunnelAppro?.split(visitedPagesSeparator) || [])
