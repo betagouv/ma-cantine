@@ -50,14 +50,6 @@ const autofill = async () => {
       <p>
         Ce volet additionnel permet aux restaurants membres d’un groupe de télédéclarer des achats liés à des approvisionnements et/ou prestations non inclus dans la télédéclaration groupée (goûters, repas hors prestation groupée, pain, desserts, etc.).
       </p>
-      <TunnelTeledeclarationCalloutField
-        v-if="groupeMealCount !== null"
-        text="Nombre de couverts"
-        mention="Télédéclarés par votre groupe"
-        :value="groupeMealCount"
-        class="fr-mb-4w"
-      />
-      <TunnelTeledeclarationField name="nombreRepasAn" />
     </div>
     <div class="fr-col-12 fr-col-md-5">
       <AppHelpCard title="Informations utiles">
@@ -67,6 +59,18 @@ const autofill = async () => {
           </li>
         </ul>
       </AppHelpCard>
+    </div>
+  </div>
+  <div class="fr-grid-row fr-grid-row--gutters">
+    <div class="fr-col-12 fr-col-md-7">
+      <TunnelTeledeclarationCalloutField
+        v-if="groupeMealCount !== null"
+        text="Nombre de couverts"
+        mention="Télédéclarés par votre groupe"
+        :value="groupeMealCount"
+        class="fr-mb-4w"
+      />
+      <TunnelTeledeclarationField name="nombreRepasAn" />
     </div>
   </div>
   <DiagnosticPurchasesLinked class="fr-mt-4w fr-mb-6w">
