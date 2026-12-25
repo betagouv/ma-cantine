@@ -74,7 +74,7 @@ const useStoreTeledeclaration = defineStore("teledeclaration", () => {
       diagnosticRecap.value = null
       return
     }
-    const response = await diagnosticService.fetchDiagnosticRecap(diagnostic.value.canteenId, diagnostic.value.id)
+    const response = await diagnosticService.fetchDiagnosticYearRecap(diagnostic.value.canteenId, year)
     diagnosticRecap.value = response.status === "error" ? null : response
   }
 
