@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from "vue"
+import { computed, ref } from "vue"
 import { storeToRefs } from "pinia"
 import { useRoute } from "vue-router"
 import { useStorePurchaseSummary } from "@/stores/purchaseSummary.js"
@@ -9,6 +9,7 @@ import documentation from "@/data/documentation.json"
 import AppHelpCard from "@/components/AppHelpCard.vue"
 import AppLoader from "@/components/AppLoader.vue"
 import TunnelTeledeclarationField from "@/components/TunnelTeledeclarationField.vue"
+import TunnelTeledeclarationCalloutField from "@/components/TunnelTeledeclarationCalloutField.vue"
 import DiagnosticPurchasesLinked from "@/components/DiagnosticPurchasesLinked.vue"
 import DiagnosticModalPrefillComplete from "@/components/DiagnosticModalPrefillComplete.vue"
 
@@ -17,6 +18,10 @@ const storeTeledeclaration = useStoreTeledeclaration()
 const storePurchaseSummary = useStorePurchaseSummary()
 const rootStore = useRootStore()
 const route = useRoute()
+
+/* Groupe */
+const { diagnosticRecap } = storeToRefs(storeTeledeclaration)
+const groupeMealCount = computed(() => diagnosticRecap.value?.groupeDiagnosticNombreRepasAn ?? null)
 
 /* OSA */
 const { hasPurchaseTotal } = storeToRefs(storePurchaseSummary)
@@ -45,6 +50,13 @@ const autofill = async () => {
       <p>
         Ce volet additionnel permet aux restaurants membres d’un groupe de télédéclarer des achats liés à des approvisionnements et/ou prestations non inclus dans la télédéclaration groupée (goûters, repas hors prestation groupée, pain, desserts, etc.).
       </p>
+      <TunnelTeledeclarationCalloutField
+        v-if="groupeMealCount !== null"
+        text="Nombre de couverts"
+        mention="Télédéclarés par votre groupe"
+        :value="groupeMealCount"
+        class="fr-mb-4w"
+      />
       <TunnelTeledeclarationField name="nombreRepasAn" />
     </div>
     <div class="fr-col-12 fr-col-md-5">
