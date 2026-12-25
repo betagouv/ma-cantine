@@ -77,6 +77,13 @@ class UserModelTest(TestCase):
 
         call_command("canteen_fill_declaration_donnees_year_field", year=2025)
 
+    def test_boolean_fields_default(self):
+        # before being saved (e.g. the Brevo contact created at signup)
+        user = User(email="jean@example.com")
+        for field in ["email_confirmed", "is_dev", "created_with_mcp", "opt_out_reminder_emails"]:
+            with self.subTest(field=field):
+                self.assertIs(getattr(user, field), False)
+
     def test_queryset_brevo_to_create(self):
         self.assertEqual(User.objects.count(), 2)
         self.assertEqual(User.objects.brevo_to_create().count(), 2)
@@ -386,6 +393,16 @@ class UserBrevoContactCreationTest(TestCase):
         create_contact_mock.assert_called_once()
         user.refresh_from_db()
         self.assertIsNone(user.brevo_last_update_date)  # the nightly sync will retry
+
+    def test_user_creation_brevo_contact_with_boolean_fields(self, create_contact_mock):
+        # not UserFactory (sets is_dev explicitly): the model defaults are used
+        user = User.objects.create_user(email="jean@example.com", password="mot-de-passe-123")
+
+        attributes = create_contact_mock.call_args[0][0].attributes
+        self.assertIs(attributes["MA_CANTINE_COMPTE_DEV"], False)
+        user.refresh_from_db()
+        self.assertEqual(user.brevo_snapshot, attributes)
+        self.assertFalse(user.has_brevo_data_changed())
 
     def test_user_update_does_not_create_brevo_contact(self, create_contact_mock):
         user = UserFactory()
