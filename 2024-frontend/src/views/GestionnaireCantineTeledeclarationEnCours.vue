@@ -9,6 +9,7 @@ import diagnosticService from "@/services/diagnostics.js"
 import diagnosticsMacaron from "@/services/diagnosticsMacaron.js"
 import urlService from "@/services/urls.js"
 import documentation from "@/data/documentation.json"
+import { formatNumber } from "@/utils.js"
 import GestionnaireSidebarTitle from "@/components/GestionnaireSidebarTitle.vue"
 import AppDropdownMenu from "@/components/AppDropdownMenu.vue"
 import AppHelpCard from "@/components/AppHelpCard.vue"
@@ -41,6 +42,7 @@ const publicPageLink = computed(() => ({ name: "CanteenPage", params: { canteenU
 const teledeclarationStore = useStoreTeledeclaration()
 const { diagnosticRecap, hasDiagnostic, isTeledeclared } = storeToRefs(teledeclarationStore)
 const year = teledeclarationStore.getYear()
+const groupeMealCount = computed(() => diagnosticRecap.value?.groupeDiagnosticNombreRepasAn ?? null)
 
 /* Content */
 const pageTitle = computed(() => canteenInformations.value.isGroupe ? `Télédéclaration ${currentYear}` : `Ma télédéclaration ${currentYear}`)
@@ -175,6 +177,16 @@ const showCancelModal = ref(false)
       @click="showEditApproModal = true"
     />
   </GestionnaireSidebarTitle>
+  <DsfrAlert v-if="isInGroupe" type="info" small class="fr-mb-4w">
+    <p v-if="groupeMealCount === null">
+      <span class="fr-text--bold">Votre groupe n'a pas encore télédéclaré les approvisionnements pour le compte de votre cantine.</span>
+      Il a jusqu'à la clôture de la campagne pour le faire. N'hésitez pas à prendre contact avec le gestionnaire du groupe pour anticiper l'organisation de la télédéclaration.
+    </p>
+    <p v-else>
+      <span class="fr-text--bold">Votre groupe a télédéclaré les approvisionnements pour le compte de votre cantine, sur la base de {{ formatNumber(groupeMealCount) }} couverts annuels.</span>
+      Si ce nombre ne vous paraît pas cohérent, contactez le gestionnaire de votre groupe.
+    </p>
+  </DsfrAlert>
 
   <div class="fr-mb-5w fr-grid-row fr-grid-row--gutters fr-grid-row--top">
     <div v-if="isTeledeclared" class="fr-col-12 fr-col-md-7">
