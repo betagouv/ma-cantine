@@ -207,7 +207,7 @@ class User(DirtyFieldsMixin, AbstractUser):
 
     avatar = models.ImageField("Photo de profil", null=True, blank=True)
     email = models.EmailField(_("email address"), unique=True)
-    email_confirmed = models.BooleanField(default="False", verbose_name="adresse email confirmée")
+    email_confirmed = models.BooleanField(default=False, verbose_name="adresse email confirmée")
 
     law_awareness = ChoiceArrayField(
         base_field=models.CharField(max_length=255, choices=LawAwareness.choices),
@@ -217,10 +217,10 @@ class User(DirtyFieldsMixin, AbstractUser):
         verbose_name="Les affirmations suivantes concernent l'article 24 de la loi EGalim, encadrant les objectifs d'approvisionnements (50% de produits durables et de qualité dont 20% de bio). Parmi ces affirmations, plusieurs choix sont possibles. Choisissez celles qui correspondent à votre situation :",
     )
 
-    is_dev = models.BooleanField(default="False", verbose_name="Compte développeur / technique")
+    is_dev = models.BooleanField(default=False, verbose_name="Compte développeur / technique")
 
     # MonComptePro
-    created_with_mcp = models.BooleanField(default="False", verbose_name="Compte créé avec MonComptePro")
+    created_with_mcp = models.BooleanField(default=False, verbose_name="Compte créé avec MonComptePro")
     mcp_id = models.TextField(blank=True, null=True, verbose_name="ID MonComptePro")
     mcp_organizations = models.JSONField(blank=True, null=True, verbose_name="Organisations sous MonComptePro")
 
@@ -264,7 +264,7 @@ class User(DirtyFieldsMixin, AbstractUser):
     )
 
     # Emails
-    opt_out_reminder_emails = models.BooleanField(default="False", verbose_name="Désactiver les emails de rappel")
+    opt_out_reminder_emails = models.BooleanField(default=False, verbose_name="Désactiver les emails de rappel")
     brevo_last_update_date = models.DateTimeField(
         null=True, blank=True, verbose_name="Date de la dernière mise à jour Brevo"
     )
