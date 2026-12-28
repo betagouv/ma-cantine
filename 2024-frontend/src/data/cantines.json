@@ -10,6 +10,8 @@
     "didNotTeledeclare": "45_did_not_teledeclare",
     "nothingSatellite": "90_nothing_satellite",
     "nothingSatelliteTeledeclared": "91_nothing_satellite_teledeclared",
+    "satelliteTeledeclareWaiting": "92_satellite_teledeclare_waiting",
+    "satelliteTeledeclareGroupeTeledeclared": "93_satellite_teledeclare_groupe_teledeclared",
     "nothing": "95_nothing"
   },
   "centralProducerSiret": "SIRET de la cuisine centrale",

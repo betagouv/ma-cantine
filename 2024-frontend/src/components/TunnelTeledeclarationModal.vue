@@ -21,7 +21,9 @@ const { diagnostic } = storeToRefs(storeTeledeclaration)
 const storeCanteen = useStoreCanteen()
 const { canteenInformations } = storeToRefs(storeCanteen)
 const isGroupe = computed(() => canteenInformations.value?.isGroupe)
+const isInGroupe = computed(() => !!canteenInformations.value?.groupe)
 const title = computed(() => {
+  if (isInGroupe.value) return 'Télédéclarer mes approvisionnements additionnels'
   if (!isGroupe.value) return 'Plus qu’une étape pour valider votre télédéclaration'
   const count = canteenInformations.value.satellitesCount
   const restaurants = count > 1 ? `vos ${count} restaurants` : 'votre restaurant'
@@ -102,15 +104,27 @@ const displayError = (error) => {
       {{ pendingInvitationsCount }} {{ pendingInvitationsCount > 1 ? 'cantines n’ont pas accepté leur invitation' : 'cantine n’a pas accepté son invitation' }} à rejoindre le groupe, en télédéclarant vos données {{ pendingInvitationsCount > 1 ? 'ces cantines ne pourront' : 'cette cantine ne pourra plus' }} accepter l'invitation.
       <AppLinkRouter :to="{ name: 'GestionnaireCantineGroupe', query: { tab: 'cantines-invitees' } }" title="Accéder à la page des cantines invitées" />
     </DsfrAlert>
-    <p v-if="isGroupe">
-      Vous allez effectuer une déclaration pour l’ensemble des cantines de votre groupe. Les cantines de votre groupe pourront ajouter des approvisionnements additionnels et compléter les volets thématiques.
-    </p>
-    <p>
-      Une fois votre télédéclaration effectuée, vous retrouverez votre justificatif de télédéclaration et la synthèse de votre positionnement par rapport aux obligations de la loi dans la page de votre {{ isGroupe ? 'groupe' : 'cantine' }}.
-    </p>
-    <p>
-      Votre télédéclaration reste modifiable jusqu'à la fin de la campagne de correction. Passé ce délai, si vous constatez des erreurs, il vous sera uniquement possible de masquer les données de votre télédéclaration affichées sur votre page publique.
-    </p>
+    <template v-if="isInGroupe">
+      <p>
+        Vos approvisionnements additionnels seront ajoutés à ceux déclarés par votre groupe, sans modifier la télédéclaration de ce dernier.
+        <br />
+        Ils seront pris en compte dans votre justificatif de télédéclaration.
+      </p>
+      <p>
+        Vous pourrez modifier votre télédéclaration d'approvisionnements additionnels jusqu'à la fin de la campagne de correction.
+      </p>
+    </template>
+    <template v-else>
+      <p v-if="isGroupe">
+        Vous allez effectuer une déclaration pour l’ensemble des cantines de votre groupe. Les cantines de votre groupe pourront ajouter des approvisionnements additionnels et compléter les volets thématiques.
+      </p>
+      <p>
+        Une fois votre télédéclaration effectuée, vous retrouverez votre justificatif de télédéclaration et la synthèse de votre positionnement par rapport aux obligations de la loi dans la page de votre {{ isGroupe ? 'groupe' : 'cantine' }}.
+      </p>
+      <p>
+        Votre télédéclaration reste modifiable jusqu'à la fin de la campagne de correction. Passé ce délai, si vous constatez des erreurs, il vous sera uniquement possible de masquer les données de votre télédéclaration affichées sur votre page publique.
+      </p>
+    </template>
     <DsfrCheckbox
       v-model="checkBoxeConfirmed"
       name="checkBoxeConfirmed"

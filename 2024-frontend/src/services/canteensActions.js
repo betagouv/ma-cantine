@@ -12,8 +12,9 @@ const toCompleteActions = [
   actions.fillSatelliteCanteenData,
 ]
 const toTeledeclareActions = [actions.teledeclare]
-const isTeledeclaredActions = [actions.nothingSatelliteTeledeclared, actions.nothing]
-const isWaitingActions = [actions.nothingSatellite]
+const isTeledeclaredActions = [actions.nothingSatelliteTeledeclared, actions.satelliteTeledeclareGroupeTeledeclared, actions.nothing]
+const isWaitingActions = [actions.nothingSatellite, actions.satelliteTeledeclareWaiting]
+const satelliteToTeledeclareActions = [actions.satelliteTeledeclareWaiting, actions.satelliteTeledeclareGroupeTeledeclared]
 const notTeledeclaredActions = [actions.didNotTeledeclare]
 
 /* Check action type */
@@ -22,6 +23,7 @@ const isToTeledeclare = (action) => toTeledeclareActions.includes(action)
 const isTeledeclared = (action) => isTeledeclaredActions.includes(action)
 const isWaiting = (action) => isWaitingActions.includes(action)
 const isNotTeledeclared = (action) => notTeledeclaredActions.includes(action)
+const isSatelliteToTeledeclare = (action) => satelliteToTeledeclareActions.includes(action)
 
 export default {
   actions,
@@ -30,4 +32,5 @@ export default {
   isTeledeclared,
   isWaiting,
   isNotTeledeclared,
+  isSatelliteToTeledeclare,
 }
