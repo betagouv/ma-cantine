@@ -6,6 +6,7 @@ import { useStoreInvitations } from "@/stores/invitations.js"
 import { useStoreCampaignDates } from "@/stores/campaignDates.js"
 import { getDefaultErrorMessage } from "@/services/api.js"
 import urlService from "@/services/urls.js"
+import canteensActionsService from "@/services/canteensActions.js"
 import AppLinkRouter from "@/components/AppLinkRouter.vue"
 
 const props = defineProps(["opened", "invitation", "canteenAction"])
@@ -23,7 +24,7 @@ const invitedCanteenName = computed(() => props.invitation?.invitedCanteen.name)
 const title = computed(() => `Souhaitez-vous que la cantine «\u00A0${invitedCanteenName.value}\u00A0» rejoigne le groupe «\u00A0${creationCanteenName.value}\u00A0»\u00A0?`)
 
 /* Teledeclaration: a canteen that teledeclared cannot join a groupe during the campaign (see validate_invitation_accept) */
-const isTeledeclared = computed(() => props.canteenAction === "95_nothing")
+const isTeledeclared = computed(() => canteensActionsService.isTeledeclared(props.canteenAction))
 const cannotAcceptBecauseTeledeclared = computed(() => currentCampaignIsOpen.value && isTeledeclared.value)
 const cancelTeledeclarationLink = computed(() => ({
   name: "GestionnaireCantineTeledeclarationEnCours",

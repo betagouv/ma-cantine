@@ -1,5 +1,6 @@
 import urlService from "@/services/urls.js"
 import diagnosticService from "@/services/diagnosticsBadge.js"
+import canteensActionsService from "@/services/canteensActions.js"
 import cantines from "@/data/cantines.json"
 import stringService from "@/services/strings.js"
 
@@ -82,8 +83,7 @@ const searchCanteens = (search, allCanteens, { searchById = true } = {}) => {
 
 const filterCanteensByTeledeclaration = (hasTeledeclaration, allCanteens) => {
   if (hasTeledeclaration === null) return allCanteens
-  const teledeclareActions = ['95_nothing', '91_nothing_satellite_teledeclared']
-  return allCanteens.filter((canteen) => hasTeledeclaration ? teledeclareActions.includes(canteen.action) : !teledeclareActions.includes(canteen.action))
+  return allCanteens.filter((canteen) => canteensActionsService.isTeledeclared(canteen.action) === hasTeledeclaration)
 }
 
 export default {

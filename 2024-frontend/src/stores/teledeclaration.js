@@ -5,6 +5,7 @@ import { useStorePurchaseSummary } from "@/stores/purchaseSummary.js"
 import diagnosticService from "@/services/diagnostics.js"
 import canteenService from "@/services/canteens.js"
 import tunnelTeledeclaration from "@/services/tunnelTeledeclaration.js"
+import canteensActionsService from "@/services/canteensActions.js"
 
 const useStoreTeledeclaration = defineStore("teledeclaration", () => {
   const diagnostic = ref(null)
@@ -23,8 +24,8 @@ const useStoreTeledeclaration = defineStore("teledeclaration", () => {
   const isSaved = ref(true)
   const forceRenderRefresh = ref(0)
   const isTeledeclared = computed(() => diagnostic.value?.isTeledeclared)
-  const canBeTeledeclared = computed(() => canteenAction.value === "40_teledeclare")
-  const hasSatellitesErrors = computed(() => canteenAction.value === "36_fill_satellite_canteen_data")
+  const canBeTeledeclared = computed(() => canteensActionsService.isToTeledeclare(canteenAction.value))
+  const hasSatellitesErrors = computed(() => canteenAction.value === canteensActionsService.actions.fillSatelliteCanteenData)
   const visitedPagesSeparator = ","
   const tunnelApproVisitedPages = computed(() => diagnostic.value?.tunnelAppro?.split(visitedPagesSeparator) || [])
   const voletTunnelProgressionFields = {
