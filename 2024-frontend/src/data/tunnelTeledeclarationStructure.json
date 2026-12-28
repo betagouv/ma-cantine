@@ -4,6 +4,7 @@
     "informationsGroupe": ["name", "sirenUniteLegale", "productionType", "managementType", "dailyMealCount", "yearlyMealCount", "centralProducerSiret"],
     "couverts": ["nombreRepasAn"],
     "couvertsGroupe": ["nombreRepasAn", "satellitesNombreRepasAnList"],
+    "couvertsAdditionnels": ["nombreRepasAn"],
     "saisie": ["diagnosticType"],
     "egalimTotal": ["valeurTotale"],
     "egalimSimpleBio": ["valeurBio", "valeurBioDontCommerceEquitable"],
@@ -49,6 +50,7 @@
     },
     "GestionnaireTunnelApproCouverts": ["couverts"],
     "GestionnaireTunnelApproCouvertsGroupe": ["couvertsGroupe"],
+    "GestionnaireTunnelApproCouvertsAdditionnels": ["couvertsAdditionnels"],
     "GestionnaireTunnelApproSaisie": ["saisie"],
     "GestionnaireTunnelApproEgalim": {
       "simple": ["egalimTotal", "egalimSimpleBio", "egalimSimpleSiqo", "egalimSimpleAutres", "egalimSimpleExternalites", "egalimSimpleViandes", "egalimSimplePoissons"],
@@ -68,7 +70,7 @@
     "GestionnaireTunnelPlastique": ["plastiqueBouteilles", "plastiqueUstensiles", "plastiqueVaisselle", "plastiqueContenants", "plastiqueEmporter"]
   },
   "volets": {
-    "approvisionnement": ["GestionnaireTunnelApproInformations", "GestionnaireTunnelApproCouverts", "GestionnaireTunnelApproCouvertsGroupe", "GestionnaireTunnelApproSaisie", "GestionnaireTunnelApproEgalim", "GestionnaireTunnelApproOrigine", "GestionnaireTunnelApproLocalCircuitCourt"],
+    "approvisionnement": ["GestionnaireTunnelApproInformations", "GestionnaireTunnelApproCouverts", "GestionnaireTunnelApproCouvertsGroupe", "GestionnaireTunnelApproCouvertsAdditionnels", "GestionnaireTunnelApproSaisie", "GestionnaireTunnelApproEgalim", "GestionnaireTunnelApproOrigine", "GestionnaireTunnelApproLocalCircuitCourt"],
     "information": ["GestionnaireTunnelConvives"],
     "gaspillage": ["GestionnaireTunnelGaspillage"],
     "diversification": ["GestionnaireTunnelVegetarien"],

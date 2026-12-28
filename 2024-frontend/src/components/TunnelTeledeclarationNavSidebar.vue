@@ -17,6 +17,7 @@ const route = useRoute()
 const emit = defineEmits(["save"])
 const storeTeledeclaration = useStoreTeledeclaration()
 const { diagnostic } = storeToRefs(storeTeledeclaration)
+const isInGroupe = computed(() => !!props.canteen?.groupe)
 
 /* Badge */
 const diagnosticTypeLabel = computed(() => {
@@ -72,8 +73,8 @@ const goToThematique = (link) => {
         </div>
         <AppSeparator class="fr-mb-2w" />
         <div>
-          <h3 class="fr-text--sm ma-cantine--text-uppercase fr-mb-1w">Approvisionnements</h3>
-          <div v-if="diagnosticTypeLabel && !displayTeledeclaredBadge" class="fr-mb-1w fr-mt-n1w">
+          <h3 class="fr-text--sm ma-cantine--text-uppercase fr-mb-1w">{{ isInGroupe ? "Approvisionnements additionnels" : "Approvisionnements" }}</h3>
+          <div v-if="diagnosticTypeLabel && !displayTeledeclaredBadge && !isInGroupe" class="fr-mb-1w fr-mt-n1w">
             <DsfrBadge :label="diagnosticTypeLabel" no-icon type="info" small />
           </div>
           <DsfrBadge v-if="displayTeledeclaredBadge" label="Télédéclaré" type="success" />

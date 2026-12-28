@@ -33,7 +33,7 @@ const router = useRouter()
 const currentYear = new Date().getFullYear()
 const { canteenInformations } = storeToRefs(canteenStore)
 const isConceded = computed(() => canteenInformations.value.managementType === "conceded")
-const isInGroupe = computed(() => !!canteenInformations.value.groupe) // satellite or site
+const isInGroupe = computed(() => !!canteenInformations.value.groupe)
 const publicPageLink = computed(() => ({ name: "CanteenPage", params: { canteenUrlComponent: urlService.getCanteenUrl(canteenInformations.value) } }))
 
 /* Teledeclaration */

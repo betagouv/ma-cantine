@@ -57,8 +57,24 @@ const { volets, pages, groups } = tunnelStructure
 // additionals last: diagnostic_type is also in champs.json, but is fully customised in the fields file
 const fields = { ...generateBackendFields(), ...generateAdditionalsFields() }
 
+/* fFr canteen in a groupe nombreRepasAn has a different wording */
+const getCustomFieldNombreRepasAn = (field) => {
+  const shortName = "Nombre de couverts supplémentaires liés à vos approvisionnements additionnels"
+  return {
+    ...field,
+    shortName,
+    labelRecap: shortName,
+    hint: "Si vos achats concernent uniquement des couverts déjà déclarés par votre groupe (achats de pains, desserts, etc.), renseignez 0.",
+  }
+}
+
 /* Actions */
-const getField = (fieldName) => fields[fieldName]
+const getField = (fieldName, canteen) => {
+  const field = fields[fieldName]
+  const isInGroupe = !!canteen?.groupe
+  if (fieldName === "nombreRepasAn" && isInGroupe) return getCustomFieldNombreRepasAn(field)
+  return field
+}
 const getFieldsWithAutofill = () => Object.keys(fields).filter((field) => fields[field].autofill)
 const getFieldsLocal = () => getFieldsFromGroup("local")
 const getFieldsFromGroup = (groupName) => groups[groupName] || []
