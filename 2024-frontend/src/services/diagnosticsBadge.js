@@ -30,7 +30,7 @@ const getBadge = (name, campaignDates) => {
       type = "warning"
       break
     case isInCampaign && waitingCentral: // If central did not teledeclare its diagnostic
-      label = "En attente"
+      label = "En attente du groupe"
       type = "warning"
       break
   }
