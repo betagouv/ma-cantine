@@ -44,6 +44,20 @@ const redirectCouvertsIfIsGroupe = (to) => {
   return { name: "GestionnaireTunnelApproCouvertsGroupe", params: to.params }
 }
 
+const redirectIfInGroupe = (to) => {
+  const canteenStore = useStoreCanteen()
+  if (!canteenStore.canteenInformations.groupe) return true
+  return { name: "GestionnaireTunnelApproCouvertsAdditionnels", params: to.params }
+}
+
+const redirectCouvertsIfNotInGroupe = (to) => {
+  const canteenStore = useStoreCanteen()
+  const canteen = canteenStore.canteenInformations
+  if (canteen.groupe) return true
+  const name = canteen.isGroupe ? "GestionnaireTunnelApproCouvertsGroupe" : "GestionnaireTunnelApproCouverts"
+  return { name, params: to.params }
+}
+
 /* Route */
 const tunnelRoutes = {
   path: "teledeclaration",
@@ -63,7 +77,7 @@ const tunnelRoutes = {
           path: "informations",
           name: "GestionnaireTunnelApproInformations",
           component: GestionnaireTunnelApproInformations,
-          beforeEnter: redirectIfTeledeclared,
+          beforeEnter: [redirectIfTeledeclared, redirectIfInGroupe],
           meta: {
             slug: "informations",
             title: "Informations",
@@ -75,7 +89,7 @@ const tunnelRoutes = {
           path: "couverts-annuels",
           name: "GestionnaireTunnelApproCouverts",
           component: GestionnaireTunnelApproCouverts,
-          beforeEnter: [redirectIfTeledeclared, redirectCouvertsIfIsGroupe],
+          beforeEnter: [redirectIfTeledeclared, redirectCouvertsIfIsGroupe, redirectIfInGroupe],
           meta: {
             slug: "couverts",
             title: "Couverts annuels",
@@ -101,7 +115,7 @@ const tunnelRoutes = {
           path: "couverts-additionnels",
           name: "GestionnaireTunnelApproCouvertsAdditionnels",
           component: GestionnaireTunnelApproCouvertsAdditionnels,
-          beforeEnter: redirectIfTeledeclared,
+          beforeEnter: [redirectIfTeledeclared, redirectCouvertsIfNotInGroupe],
           meta: {
             slug: "couverts-additionnels",
             title: "Couverts additionnels",
@@ -113,7 +127,7 @@ const tunnelRoutes = {
           path: "mode-saisie",
           name: "GestionnaireTunnelApproSaisie",
           component: GestionnaireTunnelApproSaisie,
-          beforeEnter: redirectIfTeledeclared,
+          beforeEnter: [redirectIfTeledeclared, redirectIfInGroupe],
           meta: {
             slug: "saisie",
             title: "Mode de saisie",
