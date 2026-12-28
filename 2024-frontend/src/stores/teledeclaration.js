@@ -42,8 +42,10 @@ const useStoreTeledeclaration = defineStore("teledeclaration", () => {
     const diagnosticsResponse = await diagnosticService.fetchDiagnostics(canteenId, "v2")
     if (diagnosticsResponse?.status === "error") useRootStore().notifyServerError(diagnosticsResponse)
     const diagnosticYear = diagnosticsResponse?.results?.find((result) => result.year === year) || null
-    if (!diagnosticYear) deleteStore()
-    else {
+    if (!diagnosticYear) {
+      deleteStore()
+      await setDiagnosticRecap(canteenId)
+    } else {
       setDiagnostic(diagnosticYear)
       setCanteenId(canteenId)
       await setCanteenAction()
@@ -68,13 +70,13 @@ const useStoreTeledeclaration = defineStore("teledeclaration", () => {
     return check
   }
 
-  /* Fetch the recap of the diagnostic */
-  async function setDiagnosticRecap() {
-    if (!diagnostic.value) {
+  /* Fetch the recap of the diagnostic for the year */
+  async function setDiagnosticRecap(canteenId = diagnostic.value?.canteenId) {
+    if (!canteenId) {
       diagnosticRecap.value = null
       return
     }
-    const response = await diagnosticService.fetchDiagnosticRecap(diagnostic.value.canteenId, diagnostic.value.id)
+    const response = await diagnosticService.fetchDiagnosticYearRecap(canteenId, year)
     diagnosticRecap.value = response.status === "error" ? null : response
   }
 

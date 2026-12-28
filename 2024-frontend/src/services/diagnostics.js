@@ -102,8 +102,8 @@ const fetchDiagnosticsRecap = (canteenId) => {
     .catch((e) => e)
 }
 
-const fetchDiagnosticRecap = (canteenId, diagnosticId) => {
-  return fetch(`/api/v1/canteens/${canteenId}/diagnostics/${diagnosticId}/recap`, {
+const fetchDiagnosticYearRecap = (canteenId, year) => {
+  return fetch(`/api/v1/canteens/${canteenId}/diagnostics/recap/${year}`, {
     method: "GET",
     headers: {
       "X-CSRFToken": window.CSRF_TOKEN || "",
@@ -185,7 +185,7 @@ export default {
   fetchDiagnostic,
   fetchDiagnostics,
   fetchDiagnosticsRecap,
-  fetchDiagnosticRecap,
+  fetchDiagnosticYearRecap,
   fetchGroupeCanteensMealCountDetailled,
   updateGroupeCanteenMealCount,
   teledeclareDiagnostic,
