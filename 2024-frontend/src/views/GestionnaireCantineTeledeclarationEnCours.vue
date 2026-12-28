@@ -15,6 +15,7 @@ import AppHelpCard from "@/components/AppHelpCard.vue"
 import AppLinkRouter from "@/components/AppLinkRouter.vue"
 import DiagnosticSatellitesLinked from "@/components/DiagnosticSatellitesLinked.vue"
 import DiagnosticPurchasesLinked from "@/components/DiagnosticPurchasesLinked.vue"
+import DiagnosticApprovisionnementsAdditionnels from "@/components/DiagnosticApprovisionnementsAdditionnels.vue"
 import DiagnosticSummaryAccordions from "@/components/DiagnosticSummaryAccordions.vue"
 import DiagnosticPdf from "@/components/DiagnosticPdf.vue"
 import DiagnosticModalCancel from "@/components/DiagnosticModalCancel.vue"
@@ -222,6 +223,11 @@ const showCancelModal = ref(false)
       </AppHelpCard>
     </div>
   </div>
+  <DiagnosticApprovisionnementsAdditionnels
+    v-if="isInGroupe"
+    class="fr-mb-5w"
+    @click="openTunnelCanteenWithGroup('GestionnaireTunnelApproCouvertsAdditionnels')"
+  />
   <div v-if="hasDiagnostic" class="fr-mb-5w">
     <h3 class="fr-h5 fr-mb-4w">Mon bilan EGalim</h3>
     <DiagnosticSummaryAccordions
@@ -230,7 +236,7 @@ const showCancelModal = ref(false)
       :diagnostic-recap="diagnosticRecap"
     />
   </div>
-  <div v-else>
+  <div v-else-if="!isInGroupe">
     <h3 class="fr-h5 fr-mb-4w">Avant de débuter :</h3>
     <DiagnosticSatellitesLinked class="fr-mt-4w" :canteen-informations="canteenInformations" />
     <DiagnosticPurchasesLinked class="fr-mt-4w">
