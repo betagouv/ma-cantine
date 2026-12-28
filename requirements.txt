@@ -371,7 +371,7 @@ pyhanko-certvalidator==0.32.0
     # via
     #   pyhanko
     #   xhtml2pdf
-pypdf==6.21.4
+pypdf==7.2.0
     # via xhtml2pdf
 python-bidi==0.6.11
     # via xhtml2pdf
