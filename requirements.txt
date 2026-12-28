@@ -443,7 +443,7 @@ soupsieve==4.1.3
     # via beautifulsoup4
 sqlglot==30.18.0
     # via metricflow
-sqlparse==0.6.0
+sqlparse==0.6.1
     # via
     #   dbt-core
     #   django
