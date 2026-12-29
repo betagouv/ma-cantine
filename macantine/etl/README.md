@@ -9,14 +9,16 @@ L'ETL extrait les données de la plateforme vers deux destinations :
 |---|---|---|---|
 | `export_dataset --model Raw --destination analysis` | `ETL_ANALYSIS_RAW` | toutes les nuits (prod) | tables `*_raw` dans le data warehouse |
 | `export_dataset --model Canteen --destination opendata` | `ETL_OPEN_DATA_CANTEEN` | toutes les nuits (prod) | `registre_cantines.csv/.xlsx` |
-| `export_dataset --model Teledeclaration --destination opendata` | `ETL_OPEN_DATA_TELEDECLARATIONS` | manuelle, une fois par campagne | `campagne_td_{année}.csv/.xlsx` |
+| `export_dataset --model Teledeclaration --destination opendata --year {année} --mode historique` | `ETL_OPEN_DATA_TELEDECLARATIONS` | manuelle (jusqu'à 2024) | `campagne_td_{année}.csv/.xlsx` |
+| `export_dataset --model Teledeclaration --destination opendata --year {année} --mode 1td1site` | `ETL_OPEN_DATA_TELEDECLARATIONS_1TD1SITE` | manuelle, une fois par campagne | `campagne_td_{année}_1td1site.csv/.xlsx` |
 
 Les planifications sont dans `clevercloud/cron.json` (cf `docs/cron.md`). Pour lancer un export manuellement :
 
 ```sh
 python manage.py export_dataset --model Raw --destination analysis
 python manage.py export_dataset --model Canteen --destination opendata
-python manage.py export_dataset --model Teledeclaration --destination opendata
+python manage.py export_dataset --model Teledeclaration --destination opendata --year 2024 --mode historique
+python manage.py export_dataset --model Teledeclaration --destination opendata --year 2024 --mode 1td1site
 ```
 
 ## Open Data
@@ -36,7 +38,7 @@ Fonctionnement :
 
 Les fichiers sont référencés depuis l'interface d'administration de data.gouv.fr (compte perso, affiliation nécessaire à l'organisme MASA). Voir aussi `opendata/README.md`.
 
-Les exports 1TD1Site des télédéclarations sont générés pour les années dont le rapport est publié (`rapport_parlement_url` dans `teledeclaration/<année>/campagne.json`, voir `get_teledeclaration_opendata_datasets()` dans `macantine/etl/datasets.py`) : il reste à créer les ressources sur data.gouv.fr.
+Les exports des télédéclarations se lancent par année et par mode (`--year` et `--mode` obligatoires, un fichier par lancement). Les exports 1TD1Site ne sont possibles que pour les années dont le rapport est publié (`rapport_parlement_url` dans `teledeclaration/<année>/campagne.json`, voir `get_teledeclaration_opendata_datasets()` dans `macantine/etl/datasets.py`) : il reste à créer les ressources sur data.gouv.fr.
 
 Lors d'une nouvelle campagne : ajouter la colonne `declaration_donnees_{année}` dans le serializer et le schéma des cantines. Cette colonne reste vide tant que le rapport de la campagne n'est pas publié (`rapport_parlement_url` dans `teledeclaration/<année>/campagne.json`).
 

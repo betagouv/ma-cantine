@@ -32,7 +32,8 @@ Pour chacun des fichiers (cantines & télédéclarations), un schéma au format 
 3. lancer les exports
 ```
 python manage.py export_dataset --model Canteen --destination opendata
-python manage.py export_dataset --model Teledeclaration --destination opendata
+python manage.py export_dataset --model Teledeclaration --destination opendata --year 2024 --mode historique
+python manage.py export_dataset --model Teledeclaration --destination opendata --year 2024 --mode 1td1site
 ```
 4. copier les données dans le dossier opendata
 ```

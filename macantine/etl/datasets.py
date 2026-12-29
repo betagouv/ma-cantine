@@ -82,23 +82,38 @@ def get_raw_analysis_datasets():
     }
 
 
-def get_teledeclaration_opendata_datasets():
+# the years with a "historique" export (1 row per teledeclaration). From 2025, only the 1TD1Site export exists
+TELEDECLARATION_OPENDATA_HISTORIQUE_YEARS = [2021, 2022, 2023, 2024]
+TELEDECLARATION_OPENDATA_MODE_HISTORIQUE = "historique"
+TELEDECLARATION_OPENDATA_MODE_1TD1SITE = "1td1site"
+TELEDECLARATION_OPENDATA_MODES = [TELEDECLARATION_OPENDATA_MODE_HISTORIQUE, TELEDECLARATION_OPENDATA_MODE_1TD1SITE]
+
+
+def get_teledeclaration_opendata_datasets(year: int, mode: str):
     """
-    The Teledeclaration datasets for opendata (data.gouv.fr) (1 per year)
-    These datasets are updated every year by adding a new campaign
-    1TD1Site years: 1 row per site (same data.gouv dataset). From 2025, it is the only export
-    - only the years whose report is published (rapport_parlement_url in teledeclaration/<year>/campagne.json)
+    The Teledeclaration dataset for opendata (data.gouv.fr), for a year & a mode
+    (the mode of the export, not to be confused with the diagnostic's teledeclaration_mode)
+    - historique: 1 row per teledeclaration (until 2024)
+    - 1td1site: 1 row per site (same data.gouv dataset). From 2025, it is the only export
+      only the 1TD1Site years whose report is published (rapport_parlement_url in teledeclaration/<year>/campagne.json)
     """
-    datasets = {
-        "teledeclarations_2021_opendata": ETL_OPEN_DATA_TELEDECLARATIONS(2021),
-        "teledeclarations_2022_opendata": ETL_OPEN_DATA_TELEDECLARATIONS(2022),
-        "teledeclarations_2023_opendata": ETL_OPEN_DATA_TELEDECLARATIONS(2023),
-        "teledeclarations_2024_opendata": ETL_OPEN_DATA_TELEDECLARATIONS(2024),
-    }
-    for year in YEARS_WITH_1TD1SITE:
-        if is_report_published(year):
-            datasets[f"teledeclarations_{year}_1td1site_opendata"] = ETL_OPEN_DATA_TELEDECLARATIONS_1TD1SITE(year)
-    return datasets
+    if mode == TELEDECLARATION_OPENDATA_MODE_HISTORIQUE:
+        if year not in TELEDECLARATION_OPENDATA_HISTORIQUE_YEARS:
+            raise ValueError(
+                f"No '{mode}' export for {year}. Years: {TELEDECLARATION_OPENDATA_HISTORIQUE_YEARS} "
+                f"(from 2025, use the '{TELEDECLARATION_OPENDATA_MODE_1TD1SITE}' mode)"
+            )
+        return {f"teledeclarations_{year}_opendata": ETL_OPEN_DATA_TELEDECLARATIONS(year)}
+    if mode == TELEDECLARATION_OPENDATA_MODE_1TD1SITE:
+        if year not in YEARS_WITH_1TD1SITE:
+            raise ValueError(f"No '{mode}' export for {year}. Years with 1TD1Site: {YEARS_WITH_1TD1SITE}")
+        if not is_report_published(year):
+            raise ValueError(
+                f"No '{mode}' export for {year}: the report is not published yet "
+                f"(rapport_parlement_url in teledeclaration/{year}/campagne.json)"
+            )
+        return {f"teledeclarations_{year}_1td1site_opendata": ETL_OPEN_DATA_TELEDECLARATIONS_1TD1SITE(year)}
+    raise ValueError(f"Unknown mode '{mode}'. Choices: {TELEDECLARATION_OPENDATA_MODES}")
 
 
 def get_canteen_opendata_datasets():
