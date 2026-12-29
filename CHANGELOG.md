@@ -6,6 +6,51 @@ Ressources :
 - [release-please](https://github.com/google-github-actions/release-please-action) (automated releases)
 - [Semantic Versioning](https://semver.org/) & [Calendar Versioning](https://calver.org/)
 
+## [2026.70.1](https://github.com/betagouv/ma-cantine/compare/v2026.70.0...v2026.70.1) (2026-12-29)
+
+
+### Améliorations
+
+* **Bilans:** nouvel endpoint récapitulatif pour une année (/diagnostics/recap/&lt;year&gt;), même sans bilan ([#8017](https://github.com/betagouv/ma-cantine/issues/8017)) ([e7bda67](https://github.com/betagouv/ma-cantine/commit/e7bda67c7c9849bc4d0b43d4248af27678370f23))
+* **Bilans:** publicly_visible : se baser sur le ministère du snapshot à partir de 2023 (comme dbt/Metabase) ([#8058](https://github.com/betagouv/ma-cantine/issues/8058)) ([3b706a9](https://github.com/betagouv/ma-cantine/commit/3b706a996ace8c59ae804f38f79fc1fdc76844dc))
+* **Bilans:** récapitulatif : bilan télédéclaré du groupe pour une cantine rattachée (pourcentages appro et couverts, avant 1TD1Site) ([#8018](https://github.com/betagouv/ma-cantine/issues/8018)) ([58c00b0](https://github.com/betagouv/ma-cantine/commit/58c00b0cf6284b847f3b5ce69559eb661df3effe))
+* **Bilans:** récapitulatif : objectifs des volets thématiques du bilan généré par 1TD1Site et du bilan du groupe ([#8019](https://github.com/betagouv/ma-cantine/issues/8019)) ([6ceb2f8](https://github.com/betagouv/ma-cantine/commit/6ceb2f8dc456497e4c23c0b17da6272d3d2964e9))
+* **Cantines:** declaration_donnees_YEAR : même queryset que l'Observatoire pour les années 1TD1Site (valid_td_site_by_year) ([#8049](https://github.com/betagouv/ma-cantine/issues/8049)) ([9ff3883](https://github.com/betagouv/ma-cantine/commit/9ff388377b74584788e531de59823533faf86b1d))
+* **dbt:** Cantines : ajout de la colonne declaration_donnees_2026 ([#8053](https://github.com/betagouv/ma-cantine/issues/8053)) ([486188d](https://github.com/betagouv/ma-cantine/commit/486188db7101124f9ddf71c114456d3ab75548a9))
+* **Observatoire:** viandes et poissons EGalim : même échantillon que le rapport et l'open data (2 familles et montants EGalim renseignés) ([#8059](https://github.com/betagouv/ma-cantine/issues/8059)) ([df13dda](https://github.com/betagouv/ma-cantine/commit/df13dda9ce096a6e835ffc1862991ba8512b5154))
+* **Open Data:** Cantines : colonne declaration_donnees_2026, vide tant que le rapport de la campagne n'est pas publié ([#8051](https://github.com/betagouv/ma-cantine/issues/8051)) ([078f1ad](https://github.com/betagouv/ma-cantine/commit/078f1ad03c2a862f863b77044b734e9eeaf1ca3a))
+* **Open Data:** export_dataset : --year et --mode obligatoires pour les télédéclarations (un fichier par lancement) ([#8055](https://github.com/betagouv/ma-cantine/issues/8055)) ([1aed172](https://github.com/betagouv/ma-cantine/commit/1aed172ac1b4927a7235bad069a65c6bb7ce426e))
+* **Open Data:** TD 1TD1Site : colonne teledeclaration_ratio_viandes_poissons_egalim (même échantillon que le rapport) ([#8057](https://github.com/betagouv/ma-cantine/issues/8057)) ([507eb9b](https://github.com/betagouv/ma-cantine/commit/507eb9b1d207664734a347d0f04cfd8884866b9a))
+* **Open Data:** TD 1TD1Site : exporter les années dont le rapport est publié (plus de liste à la main) ([#8052](https://github.com/betagouv/ma-cantine/issues/8052)) ([35101b3](https://github.com/betagouv/ma-cantine/commit/35101b3d3cdd51c018e94ed24b4e954185ca2619))
+* **Open Data:** Télédéclarations : données géo issues du snapshot de la cantine (plus de recalcul via le code INSEE) ([#8044](https://github.com/betagouv/ma-cantine/issues/8044)) ([61bdc72](https://github.com/betagouv/ma-cantine/commit/61bdc72d28bd83171922e5f12de8e4ba647926e3))
+* **Open Data:** Télédéclarations : nouvel export 1TD1Site (1 ligne par site, même queryset que l'Observatoire) ([#8046](https://github.com/betagouv/ma-cantine/issues/8046)) ([c54b6b3](https://github.com/betagouv/ma-cantine/commit/c54b6b32a4e9d7b907e164dee997e660249c9012))
+* **Open Data:** Télédéclarations 1TD1Site : schéma dédié, nouvelles colonnes teledeclaration_id & canteen_city ([#8047](https://github.com/betagouv/ma-cantine/issues/8047)) ([5ebaf22](https://github.com/betagouv/ma-cantine/commit/5ebaf22aa91cede32a5a4b51cd577665166919cb))
+* **Sessions:** Sécurité: durée de session réduite de 1 an à 2 semaines (défaut Django) ([#8031](https://github.com/betagouv/ma-cantine/issues/8031)) ([ebb8dc4](https://github.com/betagouv/ma-cantine/commit/ebb8dc4ba70feb949f9603cbc7e8889745fa6386))
+* **Sessions:** session renouvelée au plus une fois par jour par LastSeenMiddleware (expiration glissante) ([#8032](https://github.com/betagouv/ma-cantine/issues/8032)) ([59600b0](https://github.com/betagouv/ma-cantine/commit/59600b0c43f24ad90b1ddda246b661c5409bfffc))
+* **Utilisateurs:** nouveau champ last_seen (dernière activité, mis à jour au plus une fois par jour) ([#8028](https://github.com/betagouv/ma-cantine/issues/8028)) ([b4a48b2](https://github.com/betagouv/ma-cantine/commit/b4a48b29078d8224bae142b55565040448f6168d))
+* **Utilisateurs:** synchro Brevo : n'envoyer que les contacts dont les données ont changé (User.brevo_snapshot) ([#8034](https://github.com/betagouv/ma-cantine/issues/8034)) ([276ac10](https://github.com/betagouv/ma-cantine/commit/276ac1004bd393ff5a54ba4e46942657cf48c614))
+* **Utilisateurs:** user_update_data : ne mettre à jour User.data que si les stats ont changé ([#8016](https://github.com/betagouv/ma-cantine/issues/8016)) ([855eab2](https://github.com/betagouv/ma-cantine/commit/855eab27e8d2cef49bd441a9e806983a4df96267))
+
+
+### Corrections (bugs, typos...)
+
+* **Diagnostics:** commande pour reprendre valeur_viandes_volailles_france depuis les anciennes télédéclarations (valeurs supprimées en 12/2025) ([#8061](https://github.com/betagouv/ma-cantine/issues/8061)) ([a869e76](https://github.com/betagouv/ma-cantine/commit/a869e76fcf6a42b21685eb4e70e8ac813c627d15))
+* **Diagnostics:** publicly_visible : ne plus masquer les bilans dont le snapshot n'a pas de ministère (Observatoire 2021 vide) ([#8065](https://github.com/betagouv/ma-cantine/issues/8065)) ([2906017](https://github.com/betagouv/ma-cantine/commit/29060171dba48453a4a683dbd1fa9ef847ba720d))
+* **Observatoire:** calculer le taux de viandes origine France sur l'échantillon du rapport (viandes &gt; 0 et valeur France renseignée) ([#8062](https://github.com/betagouv/ma-cantine/issues/8062)) ([300a19a](https://github.com/betagouv/ma-cantine/commit/300a19a021c92738c8d963650f8a9bc1628e15cb))
+* **Tests:** SKIP_TESTS_THAT_REQUIRE_INTERNET ne vaut vrai que pour "True" (comme les autres réglages booléens) ([#8042](https://github.com/betagouv/ma-cantine/issues/8042)) ([bff3219](https://github.com/betagouv/ma-cantine/commit/bff32199dd6b1aae2894aacbf16f7a59accf433c))
+* **Utilisateurs:** valeur par défaut False (booléen) au lieu de la chaîne "False" ([#8040](https://github.com/betagouv/ma-cantine/issues/8040)) ([388398e](https://github.com/betagouv/ma-cantine/commit/388398e2829f79bcc4d6491740862f01d7ad4ec2))
+
+
+### Technique
+
+* **PAT:** nouveau mapping id → nom (map_pats_id_name) ([#8043](https://github.com/betagouv/ma-cantine/issues/8043)) ([cc7da11](https://github.com/betagouv/ma-cantine/commit/cc7da11d7b8e51aed072c251e89af99c291a16ee))
+* **Télédéclaration:** helper is_report_published (rapport_parlement_url de campagne.json) ([#8050](https://github.com/betagouv/ma-cantine/issues/8050)) ([07b8ed9](https://github.com/betagouv/ma-cantine/commit/07b8ed9c5d4a685f1aaf9d9a723929f8c39b886f))
+
+
+### Documentation
+
+* **Télédéclaration:** avant la campagne : étapes open data, dbt et Metabase ([#8056](https://github.com/betagouv/ma-cantine/issues/8056)) ([1940c39](https://github.com/betagouv/ma-cantine/commit/1940c393722269368c94664ba9d5aa6da300e25b))
+
 ## [2026.70.0](https://github.com/betagouv/ma-cantine/compare/v2026.69.0...v2026.70.0) (2026-12-22)
 
 
