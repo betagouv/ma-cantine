@@ -3,6 +3,8 @@ import json
 import os
 from decimal import Decimal
 
+from unittest.mock import patch
+
 import openpyxl
 import requests_mock
 from django.core.files.storage import default_storage
@@ -17,6 +19,7 @@ from common.api.validata import VALIDATA_PROD_API_URL, mock_post_validate_file_a
 from common.tests.utils import date_in_campaign
 from data.factories import CanteenFactory, DiagnosticFactory
 from data.models import Canteen, Diagnostic
+from data.models.diagnostic_teledeclaration_dates import CAMPAIGN_DATES
 from macantine.etl.open_data import (
     ETL_OPEN_DATA_CANTEEN,
     ETL_OPEN_DATA_TELEDECLARATIONS,
@@ -76,7 +79,9 @@ class CanteenETLOpenDataTest(TestCase):
         self.assertEqual(canteen_site["sector_list"], "Hôpitaux,Crèche")
         self.assertIsNone(canteen_site["line_ministry"])
         self.assertTrue(canteen_site["declaration_donnees_2022"])
-        self.assertFalse(canteen_site["declaration_donnees_2025"])
+        # report not published yet: empty
+        self.assertIsNone(canteen_site["declaration_donnees_2025"])
+        self.assertIsNone(canteen_site["declaration_donnees_2026"])
         self.assertTrue(canteen_site["active_on_ma_cantine"])
 
         canteen_site_without_manager = rows[self.canteen_site_without_manager.id]
@@ -89,6 +94,25 @@ class CanteenETLOpenDataTest(TestCase):
 
         canteen_satellite = rows[self.canteen_satellite.id]
         self.assertEqual(canteen_satellite["groupe_id"], self.canteen_groupe.id)
+
+    def test_canteen_transform_declaration_donnees_report_published(self, mock):
+        """
+        declaration_donnees_YEAR: empty until the year's report is published (rapport_parlement_url)
+        """
+        Canteen.objects.filter(id=self.canteen_site.id).update(
+            declaration_donnees_2024=True, declaration_donnees_2025=True
+        )
+
+        # 2024: report published / 2025: not yet
+        rows = {row["id"]: row for row in ETL_OPEN_DATA_CANTEEN().get_rows()}
+        self.assertTrue(rows[self.canteen_site.id]["declaration_donnees_2024"])
+        self.assertIsNone(rows[self.canteen_site.id]["declaration_donnees_2025"])
+
+        # 2025: report published
+        with patch.dict(CAMPAIGN_DATES[2025], {"rapport_parlement_url": "https://example.com/rapport.pdf"}):
+            rows = {row["id"]: row for row in ETL_OPEN_DATA_CANTEEN().get_rows()}
+        self.assertTrue(rows[self.canteen_site.id]["declaration_donnees_2025"])
+        self.assertIsNone(rows[self.canteen_site.id]["declaration_donnees_2026"])
 
     def test_canteen_load_dataset(self, mock):
         mock_post_validate_file_against_schema(mock)

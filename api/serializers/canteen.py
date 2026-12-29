@@ -6,6 +6,8 @@ from rest_framework import serializers
 
 from api.serializers.utils import ReadOnlySerializerMixin, set_help_text_from_verbose_name
 from data.models import Canteen
+from data.models.diagnostic_teledeclaration_dates import is_report_published
+from data.models.diagnostic_teledeclaration_fields import TELEDECLARATION_YEARS
 
 from .canteen_managers import CanteenManagerInvitationSerializer, CanteenManagerSerializer
 from .diagnostic import (
@@ -592,9 +594,21 @@ class CanteenOpenDataSerializer(serializers.ModelSerializer):
             "declaration_donnees_2023",
             "declaration_donnees_2024",
             "declaration_donnees_2025",
+            "declaration_donnees_2026",
             # TODO teledeclaration_campaign: add new year
             "active_on_ma_cantine",
         )
+
+    def to_representation(self, instance):
+        """
+        declaration_donnees_YEAR: empty until the year's report is published
+        """
+        data = super().to_representation(instance)
+        for year in TELEDECLARATION_YEARS:
+            field_name = f"declaration_donnees_{year}"
+            if field_name in data and not is_report_published(year):
+                data[field_name] = None
+        return data
 
     def get_pat_list(self, obj):
         return ",".join(obj.pat_list)

@@ -40,5 +40,6 @@ Les données d'une année ne sont publiques qu'une fois le rapport (bilan statis
 L'interrupteur : `rapport_parlement_url` dans `teledeclaration/<année>/campagne.json` (voir `is_report_published` dans [models/diagnostic_teledeclaration_dates.py](../data/models/diagnostic_teledeclaration_dates.py)). Tant qu'il est vide :
 
 * Observatoire : le détail des stats de l'année est masqué
+* Open data, registre des cantines : la colonne `declaration_donnees_<année>` est vide
 
 TODO (dbt)

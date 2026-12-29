@@ -176,38 +176,45 @@
       "type": "string"
     },
     {
-      "description": "A télédéclaré ses données lors de la campagne 2022 (portant sur les données 2021)",
+      "description": "A télédéclaré ses données lors de la campagne 2022 (portant sur les données 2021). Vide tant que le rapport de la campagne n'est pas publié",
       "example": "true",
       "name": "declaration_donnees_2021",
       "title": "A déclaré en 2022 ses données de 2021",
       "type": "boolean"
     },
     {
-      "description": "A télédéclaré ses données lors de la campagne 2023 (portant sur les données 2022)",
+      "description": "A télédéclaré ses données lors de la campagne 2023 (portant sur les données 2022). Vide tant que le rapport de la campagne n'est pas publié",
       "example": "true",
       "name": "declaration_donnees_2022",
       "title": "A déclaré en 2023 ses données de 2022",
       "type": "boolean"
     },
     {
-      "description": "A télédéclaré ses données lors de la campagne 2024 (portant sur les données 2023)",
+      "description": "A télédéclaré ses données lors de la campagne 2024 (portant sur les données 2023). Vide tant que le rapport de la campagne n'est pas publié",
       "example": "true",
       "name": "declaration_donnees_2023",
       "title": "A déclaré en 2024 ses données de 2023",
       "type": "boolean"
     },
     {
-      "description": "A télédéclaré ses données lors de la campagne 2025 (portant sur les données 2024)",
+      "description": "A télédéclaré ses données lors de la campagne 2025 (portant sur les données 2024). Vide tant que le rapport de la campagne n'est pas publié",
       "example": "true",
       "name": "declaration_donnees_2024",
       "title": "A déclaré en 2025 ses données de 2024",
       "type": "boolean"
     },
     {
-      "description": "A télédéclaré ses données lors de la campagne 2026 (portant sur les données 2025)",
+      "description": "A télédéclaré ses données lors de la campagne 2026 (portant sur les données 2025). Vide tant que le rapport de la campagne n'est pas publié",
       "example": "true",
       "name": "declaration_donnees_2025",
       "title": "A déclaré en 2026 ses données de 2025",
+      "type": "boolean"
+    },
+    {
+      "description": "A télédéclaré ses données lors de la campagne 2027 (portant sur les données 2026). Vide tant que le rapport de la campagne n'est pas publié",
+      "example": "true",
+      "name": "declaration_donnees_2026",
+      "title": "A déclaré en 2027 ses données de 2026",
       "type": "boolean"
     },
     {
