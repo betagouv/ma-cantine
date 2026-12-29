@@ -1,11 +1,12 @@
 import locale
 import logging
 
-from django.db.models import Count, Sum
+from django.db.models import Count, F, Sum
 from django.utils import timezone
 from rest_framework import serializers
 
 from data.models import Canteen, SectorCategory
+from data.models.diagnostic import viandes_poissons_egalim_is_filled_query
 from data.models.diagnostic_teledeclaration_dates import (
     CAMPAIGN_DATES,
     get_year_campaign_end_date_or_today_date,
@@ -55,6 +56,17 @@ def calculate_statistics_teledeclarations(teledeclarations, data):
         Sum("valeur_viandes_volailles_france", default=0),
         Sum("valeur_produits_de_la_mer", default=0),
         Sum("valeur_produits_de_la_mer_egalim", default=0),
+        # viandes & poissons: only the diagnostics with both families > 0 and both EGalim values filled
+        viandes_poissons_sample_sum=Sum(
+            F("valeur_viandes_volailles") + F("valeur_produits_de_la_mer"),
+            filter=viandes_poissons_egalim_is_filled_query(),
+            default=0,
+        ),
+        viandes_poissons_egalim_sample_sum=Sum(
+            F("valeur_viandes_volailles_egalim") + F("valeur_produits_de_la_mer_egalim"),
+            filter=viandes_poissons_egalim_is_filled_query(),
+            default=0,
+        ),
     )
     # count
     data["teledeclarations_count"] = agg["id__count"]
@@ -92,12 +104,10 @@ def calculate_statistics_teledeclarations(teledeclarations, data):
         )
     else:
         data["produits_de_la_mer_egalim_percent"] = 0
-    # percent of meat+fish egalim
-    if (agg["valeur_viandes_volailles__sum"] + agg["valeur_produits_de_la_mer__sum"]) > 0:
+    # percent of meat+fish egalim (same sample as the report & the open data, see viandes_poissons_egalim_is_filled_query)
+    if agg["viandes_poissons_sample_sum"] > 0:
         data["viandes_volailles_produits_de_la_mer_egalim_percent"] = round(
-            100
-            * (agg["valeur_viandes_volailles_egalim__sum"] + agg["valeur_produits_de_la_mer_egalim__sum"])
-            / (agg["valeur_viandes_volailles__sum"] + agg["valeur_produits_de_la_mer__sum"])
+            100 * agg["viandes_poissons_egalim_sample_sum"] / agg["viandes_poissons_sample_sum"]
         )
     else:
         data["viandes_volailles_produits_de_la_mer_egalim_percent"] = 0
