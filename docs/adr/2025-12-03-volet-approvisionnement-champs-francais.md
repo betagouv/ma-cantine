@@ -228,7 +228,7 @@ Les champs du bilan détaillé (une famille de produits × un label ou une carac
 
 - **Réponses : inchangées.** Seuls les noms de colonnes changent (`RenameField`), sauf `value_meat_poultry_france_ht`, supprimé sans reprise de ses valeurs (migration `0224`).
 - Les bilans simplifiés renseignent désormais `valeur_viandes_volailles_france`, comme les bilans détaillés.
-- Correctif (12/2026) : les valeurs supprimées sont reprises depuis les anciennes télédéclarations (`Teledeclaration.declared_data`, qui en garde une copie) vers `valeur_viandes_volailles_france`, avec la commande `diagnostic_restore_valeur_viandes_volailles_france --year <année>` (années 2021 à 2024, uniquement si le champ est vide).
+- Correctif (12/2026) : les valeurs supprimées sont reprises depuis les anciennes télédéclarations (`Teledeclaration.declared_data`, qui en garde une copie) vers `valeur_viandes_volailles_france`, avec la commande `diagnostic_restore_valeur_viandes_volailles_france --year <année>` (années 2021 à 2024). La valeur télédéclarée fait foi : le champ est rempli s'il est vide, remplacé s'il contient une autre valeur (reliquat du champ « détaillé », qui ne faisait pas partie de la télédéclaration). Les bilans détaillés ne sont pas modifiés. Un CSV de sauvegarde liste chaque changement.
 
 ### Entrepôt, dbt & Metabase
 
