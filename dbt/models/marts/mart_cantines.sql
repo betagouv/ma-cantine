@@ -43,6 +43,7 @@ cantines as (
         declaration_donnees_2023,
         declaration_donnees_2024,
         declaration_donnees_2025,
+        declaration_donnees_2026,
         is_petite_structure,
         has_manager,
         manager_count,
@@ -134,6 +135,7 @@ select
     declaration_donnees_2023,
     declaration_donnees_2024,
     declaration_donnees_2025,
+    declaration_donnees_2026,
 
     -- expérimentation « Petites structures » : champ calculé par l'application
     -- (data/models/canteen_petite_structure.py)

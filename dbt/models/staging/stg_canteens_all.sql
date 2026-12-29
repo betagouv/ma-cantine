@@ -76,6 +76,7 @@ renamed as (
         declaration_donnees_2023,
         declaration_donnees_2024,
         declaration_donnees_2025,
+        declaration_donnees_2026,
 
         redacted_appro_years,
         publication_comments,
