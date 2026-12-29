@@ -15,7 +15,7 @@ Les tâches régulières (export des données, mise à jour des contacts Brevo, 
 
 | Commande | UTC (`cron.json`) | Paris (été) | Paris (hiver) | Prod uniquement | Remarque |
 |---|---|---|---|---|---|
-| `canteen_fill_declaration_donnees_year_field --year YEAR` | toutes les 6h à :10 (4h, 10h, 16h, 22h) | 0h10, 6h10, 12h10, 18h10 | 23h10, 5h10, 11h10, 17h10 | | Liée à la campagne (année à mettre à jour). Nécessaire pour `user_update_data` |
+| `canteen_fill_declaration_donnees_year_field --year YEAR` | toutes les 6h à :10 (4h, 10h, 16h, 22h) | 0h10, 6h10, 12h10, 18h10 | 23h10, 5h10, 11h10, 17h10 | | Liée à la campagne (année à mettre à jour, voir le TODO 1TD1Site dans [teledeclaration_campaign.md](./teledeclaration_campaign.md)). Nécessaire pour `user_update_data` |
 | `user_update_data` | 22h20 | 0h20 | 23h20 | | Nécessaire pour `user_update_brevo_contacts` |
 | `user_update_brevo_contacts` | 22h30 | 0h30 | 23h30 | ✅ | |
 | `export_dataset --model Raw --destination analysis` | 23h00 | 1h00 | 0h00 | ✅ | Nécessaire pour `dbt_run` |
