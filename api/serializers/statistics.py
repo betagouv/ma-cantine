@@ -6,7 +6,11 @@ from django.utils import timezone
 from rest_framework import serializers
 
 from data.models import Canteen, SectorCategory
-from data.models.diagnostic_teledeclaration_dates import CAMPAIGN_DATES, get_year_campaign_end_date_or_today_date
+from data.models.diagnostic_teledeclaration_dates import (
+    CAMPAIGN_DATES,
+    get_year_campaign_end_date_or_today_date,
+    is_report_published,
+)
 from data.models.diagnostic_teledeclaration_egalim_objectives import get_egalim_objectives_notes
 
 logger = logging.getLogger(__name__)
@@ -185,7 +189,7 @@ class CanteenStatisticsSerializer(serializers.Serializer):
                 data["notes"]["campaign_info"] = (
                     f"Aucune campagne de télédéclaration trouvée pour l'année {year}. Veuillez vérifier l'année saisie."
                 )
-        elif not CAMPAIGN_DATES[year].get("rapport_parlement_url"):
+        elif not is_report_published(year):
             for field in CanteenStatisticsSerializer.FIELDS_TO_HIDE_IF_REPORT_NOT_PUBLISHED:
                 data[field] = None
             data["notes"]["campaign_info"] = (
