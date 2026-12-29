@@ -137,6 +137,8 @@ models:
         description: La cantine a déclaré ses données pour 2024. = `declaration_donnees_2024` dans le RNC.
       - name: declaration_donnees_2025
         description: La cantine a déclaré ses données pour 2025. = `declaration_donnees_2025` dans le RNC.
+      - name: declaration_donnees_2026
+        description: La cantine a déclaré ses données pour 2026. = `declaration_donnees_2026` dans le RNC.
       - name: is_petite_structure
         description: >
           Vrai si la cantine est éligible à l'expérimentation « Petites structures ». Champ
@@ -1134,6 +1136,8 @@ models:
         description: La cantine a télédéclaré ses données 2024 (campagne 2025).
       - name: declaration_donnees_2025
         description: La cantine a télédéclaré ses données 2025 (campagne 2026).
+      - name: declaration_donnees_2026
+        description: La cantine a télédéclaré ses données 2026 (campagne 2027).
       - name: modele_economique_code
         description: >
           Modèle économique, en code (public, private) : valeur ciblée par le filtre « Modèle

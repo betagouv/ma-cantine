@@ -78,6 +78,7 @@ select
     c.declaration_donnees_2023,
     c.declaration_donnees_2024,
     c.declaration_donnees_2025,
+    c.declaration_donnees_2026,
 
     -- code : valeur ciblée par le filtre « Modèle économique » du tableau 70
     c.modele_economique                                         as modele_economique_code,
