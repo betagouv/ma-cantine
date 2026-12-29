@@ -46,7 +46,7 @@ L'interrupteur : `rapport_parlement_url` dans `teledeclaration/<année>/campagne
 Une fois le rapport publié :
 
 1. renseigner `rapport_parlement_url` et mettre en production
-2. lancer l'export : `python manage.py export_dataset --model Teledeclaration --destination opendata`
+2. lancer l'export : `python manage.py export_dataset --model Teledeclaration --destination opendata --year <année> --mode 1td1site` (un seul fichier par lancement : `--year` et `--mode` sont obligatoires)
 3. créer à la main, sur data.gouv.fr, les ressources (CSV et XLSX) qui pointent vers les nouveaux fichiers
 
 TODO (dbt)
