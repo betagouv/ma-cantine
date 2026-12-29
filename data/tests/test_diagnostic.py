@@ -1897,6 +1897,37 @@ class DiagnosticQuerySetTest(TestCase):
     def test_publicly_visible(self):
         self.assertEqual(Diagnostic.objects.publicly_visible().count(), 16)  # army excluded
 
+    def test_publicly_visible_armee_snapshot_or_canteen(self):
+        canteen_armee = CanteenFactory(
+            economic_model=Canteen.EconomicModel.PUBLIC,
+            line_ministry=Canteen.Ministries.ARMEE,
+            sector_list=[Sector.ADMINISTRATION_ARMEE],
+        )
+        canteen_not_armee = CanteenFactory(line_ministry=None)
+        snapshot_armee = {"line_ministry": Canteen.Ministries.ARMEE}
+        snapshot_not_armee = {"line_ministry": None}
+
+        def create_diagnostic(canteen, year, canteen_snapshot):
+            diagnostic = DiagnosticFactory(canteen=canteen, year=year)
+            Diagnostic.objects.filter(id=diagnostic.id).update(canteen_snapshot=canteen_snapshot)
+            return diagnostic
+
+        # armee in the snapshot: hidden (whatever the year & the canteen today)
+        hidden_snapshot_2022 = create_diagnostic(canteen_not_armee, 2022, snapshot_armee)
+        hidden_snapshot_2024 = create_diagnostic(canteen_not_armee, 2024, snapshot_armee)
+        # armee only today: hidden before 2023, visible from 2023 (same as dbt/Metabase)
+        hidden_canteen_2022 = create_diagnostic(canteen_armee, 2022, snapshot_not_armee)
+        visible_canteen_2023 = create_diagnostic(canteen_armee, 2023, snapshot_not_armee)
+        visible_canteen_2025 = create_diagnostic(canteen_armee, 2025, snapshot_not_armee)
+        # armee today & no snapshot (not teledeclared): hidden
+        hidden_no_snapshot_2026 = create_diagnostic(canteen_armee, 2026, None)
+
+        diagnostics = Diagnostic.objects.publicly_visible()
+        for diagnostic in [hidden_snapshot_2022, hidden_snapshot_2024, hidden_canteen_2022, hidden_no_snapshot_2026]:
+            self.assertNotIn(diagnostic, diagnostics)
+        for diagnostic in [visible_canteen_2023, visible_canteen_2025]:
+            self.assertIn(diagnostic, diagnostics)
+
     def test_with_appro_percent_stats(self):
         diagnostics = Diagnostic.objects.with_appro_percent_stats()
         self.assertEqual(diagnostics.count(), 18)

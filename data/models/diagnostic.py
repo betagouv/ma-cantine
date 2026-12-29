@@ -177,6 +177,11 @@ def commerce_equitable_sup_bio_query():
     )
 
 
+# publicly_visible: from this year, only the canteen snapshot tells if a diagnostic is from the armee
+# (in the 2022 snapshots, no canteen has line_ministry=armee, whereas 47 are armee today)
+PUBLICLY_VISIBLE_SNAPSHOT_FROM_YEAR = 2023
+
+
 def has_invalid_reason_list_query():
     return ~has_arrayfield_missing_query("invalid_reason_list")
 
@@ -355,10 +360,20 @@ class DiagnosticQuerySet(models.QuerySet):
         return results.select_related("canteen")
 
     def publicly_visible(self):
+        """
+        Hide the diagnostics of the canteens of the armee (stats of the Observatoire, open data)
+        - the line_ministry of the canteen snapshot (at the time of the teledeclaration): same rule as dbt/Metabase
+        - the line_ministry of the canteen today, only when the snapshot cannot be trusted:
+            - before PUBLICLY_VISIBLE_SNAPSHOT_FROM_YEAR (armee was not set in the snapshots yet)
+            - no snapshot (diagnostic not teledeclared)
+        """
         return (
             self.select_related("canteen")
-            .exclude(canteen__line_ministry=Canteen.Ministries.ARMEE)
             .exclude(canteen_snapshot__line_ministry=Canteen.Ministries.ARMEE)
+            .exclude(
+                Q(canteen__line_ministry=Canteen.Ministries.ARMEE)
+                & (Q(year__lt=PUBLICLY_VISIBLE_SNAPSHOT_FROM_YEAR) | Q(canteen_snapshot__isnull=True))
+            )
         )
 
     def with_appro_percent_stats(self):
