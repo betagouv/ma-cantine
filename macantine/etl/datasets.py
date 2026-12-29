@@ -17,6 +17,7 @@ from data.models import (
     User,
     WasteMeasurement,
 )
+from data.models.diagnostic_teledeclaration_dates import YEARS_WITH_1TD1SITE, is_report_published
 
 from .analysis import ETL_ANALYSIS_RAW
 from .open_data import (
@@ -86,16 +87,18 @@ def get_teledeclaration_opendata_datasets():
     The Teledeclaration datasets for opendata (data.gouv.fr) (1 per year)
     These datasets are updated every year by adding a new campaign
     1TD1Site years: 1 row per site (same data.gouv dataset). From 2025, it is the only export
+    - only the years whose report is published (rapport_parlement_url in teledeclaration/<year>/campagne.json)
     """
-    return {
+    datasets = {
         "teledeclarations_2021_opendata": ETL_OPEN_DATA_TELEDECLARATIONS(2021),
         "teledeclarations_2022_opendata": ETL_OPEN_DATA_TELEDECLARATIONS(2022),
         "teledeclarations_2023_opendata": ETL_OPEN_DATA_TELEDECLARATIONS(2023),
         "teledeclarations_2024_opendata": ETL_OPEN_DATA_TELEDECLARATIONS(2024),
-        "teledeclarations_2024_1td1site_opendata": ETL_OPEN_DATA_TELEDECLARATIONS_1TD1SITE(2024),
-        # wait for report to be published
-        # "teledeclarations_2025_1td1site_opendata": ETL_OPEN_DATA_TELEDECLARATIONS_1TD1SITE(2025),
     }
+    for year in YEARS_WITH_1TD1SITE:
+        if is_report_published(year):
+            datasets[f"teledeclarations_{year}_1td1site_opendata"] = ETL_OPEN_DATA_TELEDECLARATIONS_1TD1SITE(year)
+    return datasets
 
 
 def get_canteen_opendata_datasets():
