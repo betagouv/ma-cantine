@@ -9,6 +9,10 @@
 * ajouter les groupes de champs dans [models/diagnostic_teledeclaration_field_groups.py](../data/models/diagnostic_teledeclaration_field_groups.py)
 * ajouter le nouveau champ `Canteen.declaration_donnees_YEAR`
 * modifier les endroits avec `# TODO teledeclaration_campaign`
+* open data, registre des cantines : ajouter la colonne `declaration_donnees_<année>` dans [schema_cantines.json](../data/schemas/export_opendata/schema_cantines.json) et dans `CanteenOpenDataSerializer`, avec une entrée dans [CHANGELOG_CANTINES.MD](../data/schemas/CHANGELOG_CANTINES.MD). La colonne reste vide tant que le rapport n'est pas publié (voir « Publication des données »), elle peut donc être ajoutée avant la campagne
+* dbt, cantines : ajouter la colonne `declaration_donnees_<année>` dans `stg_canteens_all`, `mart_cantines`, `mart_petites_structures` et [marts/schema.yml](../dbt/models/marts/schema.yml). Nécessaire pour les tableaux de bord pendant la campagne
+* dbt, `mart_teledeclarations` : ajouter les colonnes de l'année (`declaration_donnees_<année>`, `cantine_declaration_donnees_<année>` et les colonnes multi-années `iso_…`)
+* Metabase : vérifier que la DGAL a téléversé la ligne de la nouvelle campagne dans le calendrier des campagnes (`spe_campagnes`, lu par `stg_spe_campagnes`)
 * dans [clevercloud/cron.json](../clevercloud/cron.json) : mettre à jour l'année de `canteen_fill_declaration_donnees_year_field --year YEAR` (pas de commentaire possible dans un fichier JSON)
     * ⚠️ TODO : ne pas passer ce cron sur la nouvelle année tant que les TD des satellites (1TD1Site) ne sont pas générées en temps réel. La commande se base sur ces TD générées (même queryset que l'Observatoire) : pendant la campagne, elle repasserait les satellites des groupes à `False`. En attendant, le champ est mis à jour en direct lors de la télédéclaration / annulation
 
