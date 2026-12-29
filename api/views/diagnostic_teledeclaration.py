@@ -494,3 +494,18 @@ class DiagnosticTeledeclaredOpenDataListView(ListAPIView):
 
     def get_queryset(self, year):
         return Diagnostic.objects.publicly_visible().valid_td_by_year(year).order_by("teledeclaration_date")
+
+
+class DiagnosticTeledeclaredSiteOpenDataListView(DiagnosticTeledeclaredOpenDataListView):
+    """
+    1TD1Site: 1 diagnostic per site (same queryset as the stats of the Observatoire)
+    - the diagnostics generated for the satellites of a groupe are included
+    - the diagnostics of the groupes are excluded
+    """
+
+    def get_queryset(self, year):
+        return (
+            Diagnostic.all_objects.publicly_visible()
+            .valid_td_site_by_year(year)
+            .order_by("teledeclaration_date", "id")
+        )

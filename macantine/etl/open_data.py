@@ -18,10 +18,14 @@ from common.api.datagouv.ma_cantine import (
     MA_CANTINE_DATAGOUV_TELEDECLARATION_SCHEMA_URL,
 )
 from api.views.canteen import CanteenOpenDataListView
-from api.views.diagnostic_teledeclaration import DiagnosticTeledeclaredOpenDataListView
+from api.views.diagnostic_teledeclaration import (
+    DiagnosticTeledeclaredOpenDataListView,
+    DiagnosticTeledeclaredSiteOpenDataListView,
+)
 from common.api.datagouv.client import update_dataset_resources
 from common.api.datagouv.pat import fetch_pat_name, map_pats_id_name
 from common.api.decoupage_administratif import fetch_epci_name, map_epcis_code_name
+from data.models.diagnostic_teledeclaration_dates import YEARS_WITH_1TD1SITE
 from data.models.geo import Department, Region
 from macantine.etl import etl
 from macantine.etl.etl import logger
@@ -83,11 +87,11 @@ class OPEN_DATA(etl.TRANSFORMER_LOADER):
         serializer_class = self.view().get_serializer_class()
         ids = set()
         for chunk in batched(self.get_queryset().iterator(chunk_size=CHUNK_SIZE), CHUNK_SIZE):
-            for item in serializer_class(chunk, many=True).data:
-                # no duplicates
-                if item["id"] in ids:
+            for obj, item in zip(chunk, serializer_class(chunk, many=True).data):
+                # no duplicates (on the object's id: the "id" column is not always unique, see 1TD1Site)
+                if obj.id in ids:
                     continue
-                ids.add(item["id"])
+                ids.add(obj.id)
                 yield self.transform_row(self.format_row(item))
 
     def extract_dataset(self):
@@ -214,3 +218,17 @@ class ETL_OPEN_DATA_TELEDECLARATIONS(OPEN_DATA):
         row["canteen_department_lib"] = format_geo_name(row["canteen_department"], geo_names["department_names"])
         row["canteen_region_lib"] = format_geo_name(row["canteen_region"], geo_names["region_names"])
         return row
+
+
+class ETL_OPEN_DATA_TELEDECLARATIONS_1TD1SITE(ETL_OPEN_DATA_TELEDECLARATIONS):
+    """
+    1TD1Site: 1 row per site (same queryset as the stats of the Observatoire)
+    Exported alongside ETL_OPEN_DATA_TELEDECLARATIONS (same data.gouv dataset), for the 1TD1Site years only
+    """
+
+    def __init__(self, year: int):
+        if year not in YEARS_WITH_1TD1SITE:
+            raise ValueError(f"{year} is not a 1TD1Site year")
+        super().__init__(year)
+        self.dataset_name = f"campagne_td_{year}_1td1site"
+        self.view = DiagnosticTeledeclaredSiteOpenDataListView
