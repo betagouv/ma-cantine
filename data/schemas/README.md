@@ -3,6 +3,7 @@
 Dans ce dossier sont traités les schémas de données utilisés pour publier les jeux de données suivants en open_data :
 * Registre des cantines : `schema_cantine.json`
 * Résultats des campagnes de télédéclaration : `schema_teledeclaration.json`
+    * fichiers « 1TD1Site » (une ligne par site, à partir des données 2024) : `schema_teledeclarations_1td1site.json`
 
 ## Documentation
 

@@ -2,6 +2,16 @@
 
 Tous les changements notables apportés aux jeux de données exposés sur data.gouv.fr vont être documentés ici.
 
+## 2026-12-29
+
+### Ajouts
+
+* Nouveaux fichiers « 1TD1Site » (`campagne_td_<année>_1td1site`), à partir des données 2024 : une ligne par site (les bilans des groupes sont répartis sur leurs satellites), comme dans l'Observatoire
+* Ces fichiers ont leur propre schéma (`schema_teledeclarations_1td1site.json`), avec 2 colonnes en plus :
+    * `teledeclaration_id` : identifiant de la télédéclaration, partagé par les sites d'un même groupe (`id` devient l'identifiant unique de la ligne)
+    * `canteen_city` : nom de la commune de la cantine
+* Les fichiers existants (une ligne par télédéclaration) ne changent pas
+
 ## 2026-01-30
 
 ### Modification

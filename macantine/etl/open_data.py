@@ -13,6 +13,8 @@ from common.api.datagouv.ma_cantine import (
     MA_CANTINE_DATAGOUV_CANTEEN_DATASET_ID,
     MA_CANTINE_DATAGOUV_CANTEEN_SCHEMA_FILE_PATH,
     MA_CANTINE_DATAGOUV_CANTEEN_SCHEMA_URL,
+    MA_CANTINE_DATAGOUV_TELEDECLARATION_1TD1SITE_SCHEMA_FILE_PATH,
+    MA_CANTINE_DATAGOUV_TELEDECLARATION_1TD1SITE_SCHEMA_URL,
     MA_CANTINE_DATAGOUV_TELEDECLARATION_DATASET_ID,
     MA_CANTINE_DATAGOUV_TELEDECLARATION_SCHEMA_FILE_PATH,
     MA_CANTINE_DATAGOUV_TELEDECLARATION_SCHEMA_URL,
@@ -24,7 +26,12 @@ from api.views.diagnostic_teledeclaration import (
 )
 from common.api.datagouv.client import update_dataset_resources
 from common.api.datagouv.pat import fetch_pat_name, map_pats_id_name
-from common.api.decoupage_administratif import fetch_epci_name, map_epcis_code_name
+from common.api.decoupage_administratif import (
+    fetch_commune_detail,
+    fetch_epci_name,
+    map_communes_infos,
+    map_epcis_code_name,
+)
 from data.models.diagnostic_teledeclaration_dates import YEARS_WITH_1TD1SITE
 from data.models.geo import Department, Region
 from macantine.etl import etl
@@ -224,6 +231,9 @@ class ETL_OPEN_DATA_TELEDECLARATIONS_1TD1SITE(ETL_OPEN_DATA_TELEDECLARATIONS):
     """
     1TD1Site: 1 row per site (same queryset as the stats of the Observatoire)
     Exported alongside ETL_OPEN_DATA_TELEDECLARATIONS (same data.gouv dataset), for the 1TD1Site years only
+    It has its own schema:
+    - id: the diagnostic's id (unique). teledeclaration_id is shared by the satellites of a groupe
+    - canteen_city: the name of the commune, looked up from the city_insee_code of the canteen snapshot
     """
 
     def __init__(self, year: int):
@@ -231,4 +241,23 @@ class ETL_OPEN_DATA_TELEDECLARATIONS_1TD1SITE(ETL_OPEN_DATA_TELEDECLARATIONS):
             raise ValueError(f"{year} is not a 1TD1Site year")
         super().__init__(year)
         self.dataset_name = f"campagne_td_{year}_1td1site"
+        self.schema = json.load(open(MA_CANTINE_DATAGOUV_TELEDECLARATION_1TD1SITE_SCHEMA_FILE_PATH))
+        self.schema_url = MA_CANTINE_DATAGOUV_TELEDECLARATION_1TD1SITE_SCHEMA_URL
+        self.columns = [field["name"] for field in self.schema["fields"]]
         self.view = DiagnosticTeledeclaredSiteOpenDataListView
+        self.communes_infos = None
+
+    def get_communes_infos(self):
+        """
+        Mapping city_insee_code -> commune details
+        Fetched once (external API), at the first row
+        """
+        if self.communes_infos is None:
+            logger.info("Start fetching communes details")
+            self.communes_infos = map_communes_infos()
+        return self.communes_infos
+
+    def transform_row(self, row: dict) -> dict:
+        row = super().transform_row(row)
+        row["canteen_city"] = fetch_commune_detail(row["canteen_city_insee_code"], self.get_communes_infos(), "city")
+        return row
