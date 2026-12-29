@@ -175,6 +175,8 @@ class BrevoUserDataTest(TestCase):
                 central_kitchen_diagnostic_mode=Diagnostic.CentralKitchenDiagnosticMode.APPRO,
             ).teledeclare(applicant=user_with_canteen_groupe)
 
+        # 2025 is a 1TD1Site year: generate the diagnostic of the satellite
+        call_command("teledeclaration_generate_1td1site", year=2025, apply=True)
         # run tasks to fill the Canteen.declaration_donnees_year & User.data fields
         call_command("canteen_fill_declaration_donnees_year_field", year=2025)
         call_command("user_update_data")
@@ -207,8 +209,9 @@ class BrevoUserDataTest(TestCase):
         self.assertEqual(attributes.get("MA_CANTINE_NB_CANTINES"), 1)
         self.assertEqual(attributes.get("MA_CANTINE_NB_CANTINES_GROUPE"), 0)
         self.assertEqual(attributes.get("MA_CANTINE_NB_CANTINES_SATELLITE"), 1)
-        self.assertEqual(attributes.get("MA_CANTINE_NB_CANTINES_BILAN_2025"), 0)
-        self.assertEqual(attributes.get("MA_CANTINE_NB_CANTINES_BILAN_TODO_2025"), 1)  # TODO: should we set to 0?
+        # the diagnostic generated from the groupe's one counts as the satellite's bilan
+        self.assertEqual(attributes.get("MA_CANTINE_NB_CANTINES_BILAN_2025"), 1)
+        self.assertEqual(attributes.get("MA_CANTINE_NB_CANTINES_BILAN_TODO_2025"), 0)
         self.assertEqual(attributes.get("MA_CANTINE_NB_CANTINES_TD_2025"), 1)  # groupe has td
 
 

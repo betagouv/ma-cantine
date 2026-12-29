@@ -10,6 +10,7 @@
 * ajouter le nouveau champ `Canteen.declaration_donnees_YEAR`
 * modifier les endroits avec `# TODO teledeclaration_campaign`
 * dans [clevercloud/cron.json](../clevercloud/cron.json) : mettre à jour l'année de `canteen_fill_declaration_donnees_year_field --year YEAR` (pas de commentaire possible dans un fichier JSON)
+    * ⚠️ TODO : ne pas passer ce cron sur la nouvelle année tant que les TD des satellites (1TD1Site) ne sont pas générées en temps réel. La commande se base sur ces TD générées (même queryset que l'Observatoire) : pendant la campagne, elle repasserait les satellites des groupes à `False`. En attendant, le champ est mis à jour en direct lors de la télédéclaration / annulation
 
 ## Pendant la campagne
 
