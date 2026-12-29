@@ -102,9 +102,26 @@ class DiagnosticTeledeclaredSiteOpenDataSerializer(DiagnosticTeledeclaredOpenDat
     1TD1Site: 1 diagnostic per site
     - id: the diagnostic's id (unique)
     - teledeclaration_id: shared by the diagnostics generated for the satellites of a groupe
+    - teledeclaration_ratio_viandes_poissons_egalim: share of EGalim in the meat & fish purchases
     """
 
     id = serializers.IntegerField()
+    teledeclaration_ratio_viandes_poissons_egalim = serializers.SerializerMethodField()
 
     class Meta(DiagnosticTeledeclaredOpenDataSerializer.Meta):
-        fields = ("id", "teledeclaration_id", *DiagnosticTeledeclaredOpenDataSerializer.Meta.fields[1:])
+        fields = (
+            "id",
+            "teledeclaration_id",
+            *DiagnosticTeledeclaredOpenDataSerializer.Meta.fields[1:],
+            "teledeclaration_ratio_viandes_poissons_egalim",
+        )
+
+    def get_teledeclaration_ratio_viandes_poissons_egalim(self, obj):
+        """
+        Only for the diagnostics with both families > 0 and both EGalim values filled
+        (same rule as the report & the stats of the Observatoire, see Diagnostic.ratio_viandes_poissons_egalim)
+        """
+        ratio = obj.ratio_viandes_poissons_egalim
+        if ratio is not None:
+            return round(float(ratio), 4)
+        return None

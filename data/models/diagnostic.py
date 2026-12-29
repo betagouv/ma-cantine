@@ -87,6 +87,21 @@ def valeur_bio_agg_is_filled_query():
     return Q(valeur_bio_agg__isnull=False)
 
 
+def viandes_poissons_egalim_is_filled_query():
+    """
+    The sample used for the "viandes et poissons EGalim" ratio (report, Observatoire, open data)
+    - valeur_viandes_volailles > 0 and valeur_produits_de_la_mer > 0
+    - valeur_viandes_volailles_egalim and valeur_produits_de_la_mer_egalim are filled (0 included)
+    See also Diagnostic.ratio_viandes_poissons_egalim
+    """
+    return Q(
+        valeur_viandes_volailles__gt=0,
+        valeur_produits_de_la_mer__gt=0,
+        valeur_viandes_volailles_egalim__isnull=False,
+        valeur_produits_de_la_mer_egalim__isnull=False,
+    )
+
+
 def is_filled_query():
     return Q(is_filled=True)
 
@@ -205,6 +220,9 @@ class DiagnosticQuerySet(models.QuerySet):
 
     def has_invalid_reason(self):
         return self.filter(has_invalid_reason_list_query())
+
+    def viandes_poissons_egalim_is_filled(self):
+        return self.filter(viandes_poissons_egalim_is_filled_query())
 
     def in_year(self, year):
         return self.filter(year=int(year))
@@ -995,6 +1013,25 @@ class Diagnostic(
     def compute_cout_repas(self):
         if self.valeur_totale and self.canteen_yearly_meal_count:
             return round(to_decimal(self.valeur_totale) / to_decimal(self.canteen_yearly_meal_count), 2)
+        return None
+
+    @property
+    def ratio_viandes_poissons_egalim(self):
+        """
+        Share of EGalim in the meat & fish purchases (between 0 and 1)
+        None if the diagnostic is not in the sample (same rule as viandes_poissons_egalim_is_filled_query)
+        """
+        if (
+            self.valeur_viandes_volailles is not None
+            and self.valeur_viandes_volailles > 0
+            and self.valeur_produits_de_la_mer is not None
+            and self.valeur_produits_de_la_mer > 0
+            and self.valeur_viandes_volailles_egalim is not None
+            and self.valeur_produits_de_la_mer_egalim is not None
+        ):
+            return (self.valeur_viandes_volailles_egalim + self.valeur_produits_de_la_mer_egalim) / (
+                self.valeur_viandes_volailles + self.valeur_produits_de_la_mer
+            )
         return None
 
     @property

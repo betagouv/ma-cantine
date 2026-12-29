@@ -208,6 +208,13 @@
       "type": "number"
     },
     {
+      "description": "Part des achats EGalim dans les achats de viandes, volailles et produits de la mer de l'année. Renseignée uniquement pour les cantines ayant déclaré des achats de viandes et volailles supérieurs à 0 €, des achats de produits de la mer supérieurs à 0 €, et les montants EGalim de ces deux familles. Vide sinon. Même échantillon que dans l'Observatoire et le bilan statistique annuel",
+      "example": 0.3,
+      "name": "teledeclaration_ratio_viandes_poissons_egalim",
+      "title": "Télédéclaration Ratio Viandes et Poissons EGalim",
+      "type": "number"
+    },
+    {
       "description": "Date de création de la télédéclaration",
       "example": "2019-04-01T00:00:00.000Z",
       "name": "creation_date",
