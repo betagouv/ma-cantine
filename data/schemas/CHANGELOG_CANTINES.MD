@@ -2,6 +2,16 @@
 
 Tous les changements notables apportés aux jeux de données exposés sur data.gouv.fr vont être documentés ici.
 
+## 2026-12-29
+
+### Ajout
+
+* Colonne 'declaration_donnees_2026'
+
+### Modification
+
+* Les colonnes 'declaration_donnees_<année>' sont vides tant que le rapport de la campagne n'est pas publié (c'est le cas de 'declaration_donnees_2025' et 'declaration_donnees_2026')
+
 ## 2026-01-05
 
 ### Ajout

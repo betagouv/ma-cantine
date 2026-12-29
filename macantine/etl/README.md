@@ -36,7 +36,7 @@ Fonctionnement :
 
 Les fichiers sont référencés depuis l'interface d'administration de data.gouv.fr (compte perso, affiliation nécessaire à l'organisme MASA). Voir aussi `opendata/README.md`.
 
-Lors d'une nouvelle campagne : ajouter l'année dans `get_teledeclaration_opendata_datasets()` (`macantine/etl/datasets.py`, une fois le rapport publié), ainsi que la colonne `declaration_donnees_{année}` dans le serializer et le schéma des cantines.
+Lors d'une nouvelle campagne : ajouter l'année dans `get_teledeclaration_opendata_datasets()` (`macantine/etl/datasets.py`, une fois le rapport publié), ainsi que la colonne `declaration_donnees_{année}` dans le serializer et le schéma des cantines. Cette colonne reste vide tant que le rapport de la campagne n'est pas publié (`rapport_parlement_url` dans `teledeclaration/<année>/campagne.json`).
 
 ## Data Warehouse
 
