@@ -38,6 +38,15 @@ CAMPAIGN_DATES = {year: get_campaign_dates_config(year) for year in TELEDECLARAT
 YEARS_WITH_1TD1SITE = [year for year, config in CAMPAIGN_DATES.items() if config["with_1td1site"]]
 
 
+def is_report_published(year):
+    """
+    Check if the report of the year's campaign is published (rapport_parlement_url in campagne.json)
+    Until then, the year's data is not public: stats of the Observatoire, open data
+    """
+    year = int(year)
+    return year in CAMPAIGN_DATES and bool(CAMPAIGN_DATES[year]["rapport_parlement_url"])
+
+
 def get_current_campaign_year():
     """
     The year of the diagnostics of the current campaign: the previous year (or TELEDECLARATION_YEAR_OVERRIDE)

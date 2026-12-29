@@ -1,15 +1,18 @@
 from datetime import datetime
+from unittest.mock import patch
 
 from django.test import TestCase, override_settings
 from freezegun import freeze_time
 
 from data.models.diagnostic_teledeclaration_dates import (
     CAMPAIGN_DATE_FIELDS,
+    CAMPAIGN_DATES,
     YEARS_WITH_1TD1SITE,
     get_campaign_dates_config,
     is_in_correction,
     is_in_teledeclaration,
     is_in_teledeclaration_or_correction,
+    is_report_published,
 )
 from data.models.diagnostic_teledeclaration_fields import TELEDECLARATION_YEARS
 
@@ -186,3 +189,19 @@ class TestCampaignDatesConfig(TestCase):
         config = get_campaign_dates_config(latest_year - 1)
         self.assertNotEqual(config["teledeclaration_start_date"].year, 2020)
         self.assertNotEqual(config["correction_end_date"].year, 2020)
+
+
+class TestIsReportPublished(TestCase):
+    def test_report_published(self):
+        self.assertTrue(is_report_published(2024))
+        self.assertTrue(is_report_published("2024"))
+
+    def test_report_not_published(self):
+        with patch.dict(CAMPAIGN_DATES[2024], {"rapport_parlement_url": None}):
+            self.assertFalse(is_report_published(2024))
+        with patch.dict(CAMPAIGN_DATES[2024], {"rapport_parlement_url": ""}):
+            self.assertFalse(is_report_published(2024))
+
+    def test_year_without_campaign(self):
+        self.assertFalse(is_report_published(2020))
+        self.assertFalse(is_report_published(2099))

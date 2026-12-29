@@ -33,4 +33,12 @@ TODO: temps réel au moment du save/cancel des TD
 
 ## Après la campagne
 
+### Publication des données
+
+Les données d'une année ne sont publiques qu'une fois le rapport (bilan statistique annuel) publié.
+
+L'interrupteur : `rapport_parlement_url` dans `teledeclaration/<année>/campagne.json` (voir `is_report_published` dans [models/diagnostic_teledeclaration_dates.py](../data/models/diagnostic_teledeclaration_dates.py)). Tant qu'il est vide :
+
+* Observatoire : le détail des stats de l'année est masqué
+
 TODO (dbt)
