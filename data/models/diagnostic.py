@@ -102,6 +102,14 @@ def viandes_poissons_egalim_is_filled_query():
     )
 
 
+def viandes_volailles_france_is_filled_query():
+    """
+    Sample used for the "viandes & volailles origine France" rate (same rule as the report):
+    viandes & volailles > 0 and the France value filled (0 included)
+    """
+    return Q(valeur_viandes_volailles__gt=0, valeur_viandes_volailles_france__isnull=False)
+
+
 def is_filled_query():
     return Q(is_filled=True)
 

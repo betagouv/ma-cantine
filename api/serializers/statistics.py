@@ -6,7 +6,7 @@ from django.utils import timezone
 from rest_framework import serializers
 
 from data.models import Canteen, SectorCategory
-from data.models.diagnostic import viandes_poissons_egalim_is_filled_query
+from data.models.diagnostic import viandes_poissons_egalim_is_filled_query, viandes_volailles_france_is_filled_query
 from data.models.diagnostic_teledeclaration_dates import (
     CAMPAIGN_DATES,
     get_year_campaign_end_date_or_today_date,
@@ -56,6 +56,13 @@ def calculate_statistics_teledeclarations(teledeclarations, data):
         Sum("valeur_viandes_volailles_france", default=0),
         Sum("valeur_produits_de_la_mer", default=0),
         Sum("valeur_produits_de_la_mer_egalim", default=0),
+        # viandes origine France: only the diagnostics with viandes > 0 and the France value filled
+        viandes_volailles_france_sample_sum=Sum(
+            "valeur_viandes_volailles", filter=viandes_volailles_france_is_filled_query(), default=0
+        ),
+        viandes_volailles_france_in_sample_sum=Sum(
+            "valeur_viandes_volailles_france", filter=viandes_volailles_france_is_filled_query(), default=0
+        ),
         # viandes & poissons: only the diagnostics with both families > 0 and both EGalim values filled
         viandes_poissons_sample_sum=Sum(
             F("valeur_viandes_volailles") + F("valeur_produits_de_la_mer"),
@@ -86,16 +93,19 @@ def calculate_statistics_teledeclarations(teledeclarations, data):
         data["bio_percent"] = 0
         data["sustainable_percent"] = 0
     data["egalim_percent"] = data["bio_percent"] + data["sustainable_percent"]  # same denominator
-    # percent of meat egalim & france
+    # percent of meat egalim
     if agg["valeur_viandes_volailles__sum"] > 0:
         data["viandes_volailles_egalim_percent"] = round(
             100 * agg["valeur_viandes_volailles_egalim__sum"] / agg["valeur_viandes_volailles__sum"]
         )
-        data["viandes_volailles_france_percent"] = round(
-            100 * agg["valeur_viandes_volailles_france__sum"] / agg["valeur_viandes_volailles__sum"]
-        )
     else:
         data["viandes_volailles_egalim_percent"] = 0
+    # percent of meat france (same sample as the report, see viandes_volailles_france_is_filled_query)
+    if agg["viandes_volailles_france_sample_sum"] > 0:
+        data["viandes_volailles_france_percent"] = round(
+            100 * agg["viandes_volailles_france_in_sample_sum"] / agg["viandes_volailles_france_sample_sum"]
+        )
+    else:
         data["viandes_volailles_france_percent"] = 0
     # percent of fish egalim
     if agg["valeur_produits_de_la_mer__sum"] > 0:

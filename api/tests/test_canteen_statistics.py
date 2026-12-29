@@ -319,6 +319,48 @@ class CanteenStatsApiTest(APITestCase):
         self.assertEqual(body["viandesVolaillesProduitsDeLaMerEgalimPercent"], 51)  # 9% with all the diagnostics
         self.assertEqual(body["viandesVolaillesEgalimPercent"], 8)  # all the diagnostics: 100 / 1200
 
+    def test_stats_viandes_volailles_france_sample(self):
+        """
+        viandesVolaillesFrancePercent: only the diagnostics with viandes & volailles > 0
+        and the France value filled (same sample as the report)
+        """
+        past_year = 2021
+        with freeze_time(date_in_campaign(2021)):
+            user = UserFactory()
+            common = {
+                "diagnostic_type": Diagnostic.DiagnosticType.SIMPLE,
+                "year": past_year,
+                "creation_date": date_in_campaign(2021),
+                "valeur_totale": 10000,
+                "valeur_bio": 2000,
+            }
+            # in the sample: 150 / 200 = 75%
+            diagnostic_in_sample = DiagnosticFactory(
+                canteen=CanteenFactory(managers=[user]),
+                valeur_viandes_volailles=200,
+                valeur_viandes_volailles_egalim=100,
+                valeur_viandes_volailles_france=150,
+                **common,
+            )
+            # not in the sample: France value not filled
+            diagnostic_not_in_sample = DiagnosticFactory(
+                canteen=CanteenFactory(managers=[user]),
+                valeur_viandes_volailles=1000,
+                valeur_viandes_volailles_egalim=0,
+                valeur_viandes_volailles_france=None,
+                **common,
+            )
+            diagnostic_in_sample.teledeclare(applicant=user)
+            diagnostic_not_in_sample.teledeclare(applicant=user)
+
+        response = self.client.get(self.url, {"year": past_year})
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        body = response.json()
+        self.assertEqual(body["teledeclarationsCount"], 2)
+        self.assertEqual(body["viandesVolaillesFrancePercent"], 75)  # 13% with all the diagnostics
+        self.assertEqual(body["viandesVolaillesEgalimPercent"], 8)  # all the diagnostics: 100 / 1200
+
     def test_stats_diagnostic_complete(self):
         """
         The endpoint must take into consideration the complete diagnostic
