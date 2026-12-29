@@ -381,13 +381,19 @@ class DiagnosticQuerySet(models.QuerySet):
         """
         Hide the diagnostics of the canteens of the armee (stats of the Observatoire, open data)
         - the line_ministry of the canteen snapshot (at the time of the teledeclaration): same rule as dbt/Metabase
+            - a snapshot without line_ministry (e.g. 2021) is not armee in the snapshot
         - the line_ministry of the canteen today, only when the snapshot cannot be trusted:
             - before PUBLICLY_VISIBLE_SNAPSHOT_FROM_YEAR (armee was not set in the snapshots yet)
             - no snapshot (diagnostic not teledeclared)
         """
         return (
             self.select_related("canteen")
-            .exclude(canteen_snapshot__line_ministry=Canteen.Ministries.ARMEE)
+            # has_key: without it, a snapshot without the line_ministry key (e.g. 2021) is excluded as well
+            # (the comparison is NULL in SQL, and NOT NULL is not true)
+            .exclude(
+                Q(canteen_snapshot__has_key="line_ministry")
+                & Q(canteen_snapshot__line_ministry=Canteen.Ministries.ARMEE)
+            )
             .exclude(
                 Q(canteen__line_ministry=Canteen.Ministries.ARMEE)
                 & (Q(year__lt=PUBLICLY_VISIBLE_SNAPSHOT_FROM_YEAR) | Q(canteen_snapshot__isnull=True))

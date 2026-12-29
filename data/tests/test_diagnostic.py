@@ -1921,11 +1921,30 @@ class DiagnosticQuerySetTest(TestCase):
         visible_canteen_2025 = create_diagnostic(canteen_armee, 2025, snapshot_not_armee)
         # armee today & no snapshot (not teledeclared): hidden
         hidden_no_snapshot_2026 = create_diagnostic(canteen_armee, 2026, None)
+        # not armee & no snapshot: visible
+        visible_no_snapshot_2026 = create_diagnostic(canteen_not_armee, 2026, None)
+        # snapshot without the line_ministry key (e.g. 2021): only the canteen today counts
+        snapshot_without_ministry = {"name": "Cantine"}
+        visible_snapshot_without_ministry_2021 = create_diagnostic(canteen_not_armee, 2021, snapshot_without_ministry)
+        hidden_snapshot_without_ministry_2021 = create_diagnostic(canteen_armee, 2021, snapshot_without_ministry)
+        visible_snapshot_without_ministry_2024 = create_diagnostic(canteen_armee, 2024, snapshot_without_ministry)
 
         diagnostics = Diagnostic.objects.publicly_visible()
-        for diagnostic in [hidden_snapshot_2022, hidden_snapshot_2024, hidden_canteen_2022, hidden_no_snapshot_2026]:
+        for diagnostic in [
+            hidden_snapshot_2022,
+            hidden_snapshot_2024,
+            hidden_canteen_2022,
+            hidden_no_snapshot_2026,
+            hidden_snapshot_without_ministry_2021,
+        ]:
             self.assertNotIn(diagnostic, diagnostics)
-        for diagnostic in [visible_canteen_2023, visible_canteen_2025]:
+        for diagnostic in [
+            visible_canteen_2023,
+            visible_canteen_2025,
+            visible_no_snapshot_2026,
+            visible_snapshot_without_ministry_2021,
+            visible_snapshot_without_ministry_2024,
+        ]:
             self.assertIn(diagnostic, diagnostics)
 
     def test_viandes_poissons_egalim_is_filled(self):
