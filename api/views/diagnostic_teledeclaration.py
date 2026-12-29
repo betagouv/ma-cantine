@@ -21,7 +21,7 @@ from api.permissions import (
     IsAuthenticatedOrTokenHasResourceScope,
     IsCanteenManagerUrlParam,
 )
-from api.serializers import DiagnosticTeledeclaredOpenDataSerializer
+from api.serializers import DiagnosticTeledeclaredOpenDataSerializer, DiagnosticTeledeclaredSiteOpenDataSerializer
 from data.models import Canteen, Diagnostic, Teledeclaration
 from data.fields import ChoiceArrayField
 from data.models.diagnostic_teledeclaration_dates import (
@@ -502,6 +502,8 @@ class DiagnosticTeledeclaredSiteOpenDataListView(DiagnosticTeledeclaredOpenDataL
     - the diagnostics generated for the satellites of a groupe are included
     - the diagnostics of the groupes are excluded
     """
+
+    serializer_class = DiagnosticTeledeclaredSiteOpenDataSerializer
 
     def get_queryset(self, year):
         return (

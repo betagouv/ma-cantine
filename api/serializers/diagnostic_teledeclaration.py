@@ -95,3 +95,16 @@ class DiagnosticTeledeclaredOpenDataSerializer(ReadOnlySerializerMixin, serializ
     def get_teledeclaration_ratio_egalim_hors_bio(self, obj):
         if obj.pourcentage_egalim_hors_bio:
             return obj.pourcentage_egalim_hors_bio / 100
+
+
+class DiagnosticTeledeclaredSiteOpenDataSerializer(DiagnosticTeledeclaredOpenDataSerializer):
+    """
+    1TD1Site: 1 diagnostic per site
+    - id: the diagnostic's id (unique)
+    - teledeclaration_id: shared by the diagnostics generated for the satellites of a groupe
+    """
+
+    id = serializers.IntegerField()
+
+    class Meta(DiagnosticTeledeclaredOpenDataSerializer.Meta):
+        fields = ("id", "teledeclaration_id", *DiagnosticTeledeclaredOpenDataSerializer.Meta.fields[1:])

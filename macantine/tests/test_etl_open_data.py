@@ -11,7 +11,7 @@ from django.test import TestCase
 from freezegun import freeze_time
 
 from common.api.datagouv.pat import mock_get_pat_csv, mock_get_pat_dataset_resource
-from common.api.decoupage_administratif import mock_fetch_epcis
+from common.api.decoupage_administratif import mock_fetch_communes, mock_fetch_epcis
 from common.api.datagouv.client import update_dataset_resources
 from common.api.validata import VALIDATA_PROD_API_URL, mock_post_validate_file_against_schema
 from common.tests.utils import date_in_campaign
@@ -403,7 +403,7 @@ class TeledeclarationETLOpenDataTest(TestCase):
 class Teledeclaration1Td1SiteETLOpenDataTest(TestCase):
     """
     1TD1Site: 1 row per site (same queryset as the stats of the Observatoire)
-    Exported alongside ETL_OPEN_DATA_TELEDECLARATIONS, for the 1TD1Site years only
+    Exported alongside ETL_OPEN_DATA_TELEDECLARATIONS, for the 1TD1Site years only, with its own schema
     """
 
     @classmethod
@@ -414,6 +414,7 @@ class Teledeclaration1Td1SiteETLOpenDataTest(TestCase):
         call_command("teledeclaration_generate_1td1site", year=2024, apply=True)
 
     def mock_geo_apis(self, mock):
+        mock_fetch_communes(mock)
         mock_fetch_epcis(mock)
         mock_get_pat_dataset_resource(mock)
         mock_get_pat_csv(mock)
@@ -426,8 +427,10 @@ class Teledeclaration1Td1SiteETLOpenDataTest(TestCase):
 
     def test_teledeclaration_1td1site_extract(self, mock):
         self.mock_geo_apis(mock)
-        schema = json.load(open("data/schemas/export_opendata/schema_teledeclarations.json"))
+        schema = json.load(open("data/schemas/export_opendata/schema_teledeclarations_1td1site.json"))
         schema_cols = [i["name"] for i in schema["fields"]]
+        self.assertIn("teledeclaration_id", schema_cols)
+        self.assertIn("canteen_city", schema_cols)
 
         # 2024: 2 sites + 1 groupe (replaced by the diagnostic generated for its satellite)
         etl_td_2024 = ETL_OPEN_DATA_TELEDECLARATIONS_1TD1SITE(2024)
@@ -440,6 +443,11 @@ class Teledeclaration1Td1SiteETLOpenDataTest(TestCase):
         )
         self.assertEqual(rows_2024[self.canteen_satellite.id]["teledeclaration_mode"], "SITE")
         self.assertEqual(rows_2024[self.canteen_satellite.id]["canteen_production_type"], "site_cooked_elsewhere")
+        # id: the diagnostic's id
+        self.assertEqual(rows_2024[self.canteen_site.id]["id"], self.canteen_site_diagnostic_2024.id)
+        self.assertEqual(
+            rows_2024[self.canteen_site.id]["teledeclaration_id"], self.canteen_site_diagnostic_2024.teledeclaration_id
+        )
 
         # 2025: 1 groupe (replaced by the diagnostic generated for its satellite)
         etl_td_2025 = ETL_OPEN_DATA_TELEDECLARATIONS_1TD1SITE(2025)
@@ -447,13 +455,16 @@ class Teledeclaration1Td1SiteETLOpenDataTest(TestCase):
 
         self.assertEqual(etl_td_2025.len_dataset(), 1)
 
-        # the existing export is not impacted: 1 row per teledeclaration (the groupe's one)
+        # the existing export is not impacted: 1 row per teledeclaration (the groupe's one), same schema as before
         rows_2025_existing = {row["canteen_id"]: row for row in ETL_OPEN_DATA_TELEDECLARATIONS(2025).get_rows()}
         self.assertEqual(set(rows_2025_existing.keys()), {self.canteen_groupe.id})
+        self.assertNotIn("teledeclaration_id", rows_2025_existing[self.canteen_groupe.id])
+        self.assertNotIn("canteen_city", rows_2025_existing[self.canteen_groupe.id])
 
     def test_teledeclaration_1td1site_extract_groupe_with_multiple_satellites(self, mock):
         """
         The diagnostic of a groupe is replaced by the diagnostics generated for its satellites: 1 row per satellite
+        These rows have their own id, and share the teledeclaration_id of their groupe's diagnostic
         """
         self.mock_geo_apis(mock)
         groupe = CanteenFactory(production_type=Canteen.ProductionType.GROUPE, managers=[self.canteen_groupe_manager])
@@ -471,9 +482,16 @@ class Teledeclaration1Td1SiteETLOpenDataTest(TestCase):
 
         # the groupes are not in the dataset, all their satellites are
         self.assertEqual(set(rows.keys()), {self.canteen_satellite.id, satellite_1.id, satellite_2.id})
-        # the rows of the satellites share the teledeclaration id of their groupe's diagnostic
+        # every row has its own id
+        self.assertEqual(len({row["id"] for row in rows.values()}), 3)
         for satellite in [satellite_1, satellite_2]:
-            self.assertEqual(rows[satellite.id]["id"], groupe_diagnostic.teledeclaration_id)
+            generated_diagnostic = Diagnostic.all_objects.get(
+                canteen=satellite, year=2025, generated_from_groupe_diagnostic=True
+            )
+            self.assertEqual(rows[satellite.id]["id"], generated_diagnostic.id)
+            self.assertNotEqual(rows[satellite.id]["id"], groupe_diagnostic.id)
+            # the rows of the satellites share the teledeclaration id of their groupe's diagnostic
+            self.assertEqual(rows[satellite.id]["teledeclaration_id"], groupe_diagnostic.teledeclaration_id)
 
     def test_teledeclaration_1td1site_extract_invalid_reason(self, mock):
         """
@@ -488,3 +506,53 @@ class Teledeclaration1Td1SiteETLOpenDataTest(TestCase):
         rows = {row["canteen_id"]: row for row in etl_td_2024.get_rows()}
 
         self.assertEqual(set(rows.keys()), {self.canteen_site_earlier.id, self.canteen_satellite.id})
+
+    def test_teledeclaration_1td1site_transform_canteen_city(self, mock):
+        """
+        canteen_city: the name of the commune, looked up from the city_insee_code of the canteen snapshot
+        (not the canteen's current one)
+        """
+        self.mock_geo_apis(mock)
+        # the canteen moved since its teledeclaration
+        Canteen.objects.filter(id=self.canteen_site.id).update(city_insee_code="34172", city="Montpellier")
+        # unknown city_insee_code in a canteen snapshot
+        diagnostic = self.canteen_site_earlier_diagnostic_2024
+        Diagnostic.objects.filter(id=diagnostic.id).update(
+            canteen_snapshot={**diagnostic.canteen_snapshot, "city_insee_code": "00000"}
+        )
+
+        etl_td_2024 = ETL_OPEN_DATA_TELEDECLARATIONS_1TD1SITE(2024)
+        rows = {row["canteen_id"]: row for row in etl_td_2024.get_rows()}
+
+        self.assertEqual(rows[self.canteen_site.id]["canteen_city_insee_code"], "38185")
+        self.assertEqual(rows[self.canteen_site.id]["canteen_city"], "Grenoble")
+        self.assertEqual(rows[self.canteen_site_earlier.id]["canteen_city_insee_code"], "00000")
+        self.assertIsNone(rows[self.canteen_site_earlier.id]["canteen_city"])
+
+        # since 2025, the diagnostics generated for the satellites keep the geo data of the satellite
+        etl_td_2025 = ETL_OPEN_DATA_TELEDECLARATIONS_1TD1SITE(2025)
+        rows = {row["canteen_id"]: row for row in etl_td_2025.get_rows()}
+
+        self.assertEqual(rows[self.canteen_satellite.id]["canteen_city_insee_code"], "38185")
+        self.assertEqual(rows[self.canteen_satellite.id]["canteen_city"], "Grenoble")
+
+    def test_teledeclaration_1td1site_load_dataset(self, mock):
+        self.mock_geo_apis(mock)
+        mock_post_validate_file_against_schema(mock)
+        schema = json.load(open("data/schemas/export_opendata/schema_teledeclarations_1td1site.json"))
+        schema_cols = [i["name"] for i in schema["fields"]]
+
+        etl = ETL_OPEN_DATA_TELEDECLARATIONS_1TD1SITE(2024)
+        etl.dataset_name += "_test"  # Avoid interferring with other files
+        etl.extract_dataset()
+        etl.load_dataset()
+
+        with default_storage.open(f"open_data/{etl.dataset_name}.csv", "r") as csv_file:
+            csv_rows = list(csv.reader(csv_file))
+        self.assertEqual(csv_rows[0], schema_cols)
+        self.assertEqual(len(csv_rows), 1 + 3)
+        self.assertIn("Grenoble", {csv_row[schema_cols.index("canteen_city")] for csv_row in csv_rows[1:]})
+
+        default_storage.delete(f"open_data/{etl.dataset_name}.csv")
+        default_storage.delete(f"open_data/{etl.dataset_name}.xlsx")
+        default_storage.delete(f"open_data/{etl.dataset_name}_to_validate.csv")
