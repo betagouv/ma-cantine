@@ -10,7 +10,7 @@ from django.test import TestCase
 from freezegun import freeze_time
 
 from common.api.datagouv.pat import mock_get_pat_csv, mock_get_pat_dataset_resource
-from common.api.decoupage_administratif import mock_fetch_communes, mock_fetch_epcis
+from common.api.decoupage_administratif import mock_fetch_epcis
 from common.api.datagouv.client import update_dataset_resources
 from common.api.validata import VALIDATA_PROD_API_URL, mock_post_validate_file_against_schema
 from common.tests.utils import date_in_campaign
@@ -143,7 +143,6 @@ class TeledeclarationETLOpenDataTest(TestCase):
         ETLCommonSetUpTestData(cls, with_diagnostics=True)
 
     def mock_geo_apis(self, mock):
-        mock_fetch_communes(mock)
         mock_fetch_epcis(mock)
         mock_get_pat_dataset_resource(mock)
         mock_get_pat_csv(mock)
@@ -234,6 +233,67 @@ class TeledeclarationETLOpenDataTest(TestCase):
         self.assertIsNone(canteen_site_diagnostic_2024["canteen_line_ministry"])
         self.assertEqual(canteen_site_diagnostic_2024["teledeclaration_ratio_bio"], Decimal("0.4"))
         self.assertEqual(canteen_site_diagnostic_2024["teledeclaration_ratio_egalim_hors_bio"], Decimal("0.3"))
+
+    def test_teledeclaration_transform_geo_from_canteen_snapshot(self, mock):
+        """
+        The geo columns follow the canteen snapshot (codes, and names looked up from these codes),
+        not the canteen's current geo data
+        """
+        self.mock_geo_apis(mock)
+        # the canteen moved since its teledeclaration
+        Canteen.objects.filter(id=self.canteen_site.id).update(
+            city_insee_code="34172",
+            epci="243400017",
+            epci_lib="Montpellier Méditerranée Métropole",
+            pat_list=["1554"],
+            pat_lib_list=["PAT de Montpellier Méditerranée Métropole"],
+            department="34",
+            department_lib="Hérault",
+            region="76",
+            region_lib="Occitanie",
+        )
+
+        etl_td_2024 = ETL_OPEN_DATA_TELEDECLARATIONS(2024)
+        rows = {row["canteen_id"]: row for row in etl_td_2024.get_rows()}
+
+        row = rows[self.canteen_site.id]
+        self.assertEqual(row["canteen_city_insee_code"], "38185")
+        self.assertEqual(row["canteen_epci"], "200040715")
+        self.assertEqual(row["canteen_epci_lib"], "Grenoble-Alpes-Métropole")
+        self.assertEqual(row["canteen_pat_list"], "1294,1295")
+        self.assertEqual(
+            row["canteen_pat_lib_list"],
+            "PAT du Département de l'Isère,Projet Alimentaire inter Territorial de la Grande région grenobloise",
+        )
+        self.assertEqual(row["canteen_department"], "38")
+        self.assertEqual(row["canteen_department_lib"], "Isère")
+        self.assertEqual(row["canteen_region"], "84")
+        self.assertEqual(row["canteen_region_lib"], "Auvergne-Rhône-Alpes")
+
+    def test_teledeclaration_transform_geo_unknown_codes(self, mock):
+        """
+        Codes missing or unknown in the canteen snapshot: the names are empty (no error)
+        """
+        self.mock_geo_apis(mock)
+        diagnostic = self.canteen_site_diagnostic_2024
+        diagnostic.canteen_snapshot = {
+            **diagnostic.canteen_snapshot,
+            "epci": "000000000",
+            "pat_list": ["1294", "0000"],
+            "department": None,
+            "region": "00",
+        }
+        Diagnostic.objects.filter(id=diagnostic.id).update(canteen_snapshot=diagnostic.canteen_snapshot)
+
+        etl_td_2024 = ETL_OPEN_DATA_TELEDECLARATIONS(2024)
+        rows = {row["canteen_id"]: row for row in etl_td_2024.get_rows()}
+
+        row = rows[self.canteen_site.id]
+        self.assertIsNone(row["canteen_epci_lib"])
+        self.assertEqual(row["canteen_pat_list"], "1294,0000")
+        self.assertEqual(row["canteen_pat_lib_list"], "PAT du Département de l'Isère")
+        self.assertIsNone(row["canteen_department_lib"])
+        self.assertIsNone(row["canteen_region_lib"])
 
     def test_teledeclaration_load_dataset(self, mock):
         self.mock_geo_apis(mock)

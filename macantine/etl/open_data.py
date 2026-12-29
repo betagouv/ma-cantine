@@ -20,13 +20,8 @@ from common.api.datagouv.ma_cantine import (
 from api.views.canteen import CanteenOpenDataListView
 from api.views.diagnostic_teledeclaration import DiagnosticTeledeclaredOpenDataListView
 from common.api.datagouv.client import update_dataset_resources
-from common.api.datagouv.pat import fetch_commune_pat_list, map_pat_list_to_communes_insee_code
-from common.api.decoupage_administratif import (
-    fetch_commune_detail,
-    fetch_epci_name,
-    map_communes_infos,
-    map_epcis_code_name,
-)
+from common.api.datagouv.pat import fetch_pat_name, map_pats_id_name
+from common.api.decoupage_administratif import fetch_epci_name, map_epcis_code_name
 from data.models.geo import Department, Region
 from macantine.etl import etl
 from macantine.etl.etl import logger
@@ -171,8 +166,9 @@ class ETL_OPEN_DATA_CANTEEN(OPEN_DATA):
 
 class ETL_OPEN_DATA_TELEDECLARATIONS(OPEN_DATA):
     """
-    The geo data of the canteens is computed from their city_insee_code (not the one of the canteen snapshot)
-    TODO: use the geo data of the canteen snapshot for the new TD datasets (we store geo data now)
+    The geo data of the canteens comes from their canteen snapshot (same as the stats of the Observatoire)
+    - the codes (city_insee_code, epci, pat_list, department, region) are read from the snapshot
+    - the names (_lib columns) are not stored in the snapshot: we look them up from the snapshot's codes
     """
 
     def __init__(self, year: int):
@@ -184,41 +180,37 @@ class ETL_OPEN_DATA_TELEDECLARATIONS(OPEN_DATA):
         self.schema_url = MA_CANTINE_DATAGOUV_TELEDECLARATION_SCHEMA_URL
         self.columns = [field["name"] for field in self.schema["fields"]]
         self.view = DiagnosticTeledeclaredOpenDataListView
-        self.geo_mappings = None
+        self.geo_names = None
 
     def get_queryset(self):
         return self.view().get_queryset(self.year)
 
-    def get_geo_mappings(self):
+    def get_geo_names(self):
         """
-        Fetched once (external APIs), at the first row
+        Mappings code -> name
+        Fetched once (external APIs for the EPCI & PAT), at the first row
         """
-        if self.geo_mappings is None:
-            logger.info("Start fetching communes details")
-            self.geo_mappings = {
-                "communes_infos": map_communes_infos(),
+        if self.geo_names is None:
+            logger.info("Start fetching EPCI & PAT names")
+            self.geo_names = {
                 "epcis_names": map_epcis_code_name(),
-                "pat_mapping": map_pat_list_to_communes_insee_code(),
+                "pats_names": map_pats_id_name(),
                 "department_names": {i.value: i.label for i in Department},
                 "region_names": {i.value: i.label for i in Region},
             }
-        return self.geo_mappings
+        return self.geo_names
 
     def transform_row(self, row: dict) -> dict:
         for column in ["teledeclaration_ratio_bio", "teledeclaration_ratio_egalim_hors_bio"]:
             if row[column] is not None:
                 row[column] = round(row[column], 4)
 
-        geo_mappings = self.get_geo_mappings()
-        city_insee_code = row["canteen_city_insee_code"]
-        for geo_detail_type in ["department", "region", "epci"]:
-            row[f"canteen_{geo_detail_type}"] = fetch_commune_detail(
-                city_insee_code, geo_mappings["communes_infos"], geo_detail_type
-            )
-        row["canteen_epci_lib"] = fetch_epci_name(row["canteen_epci"], geo_mappings["epcis_names"])
-        for column, geo_detail_type in [("canteen_pat_list", "id"), ("canteen_pat_lib_list", "lib")]:
-            pat_list = fetch_commune_pat_list(city_insee_code, geo_mappings["pat_mapping"], geo_detail_type)
-            row[column] = ",".join(pat_list or [])
-        row["canteen_department_lib"] = format_geo_name(row["canteen_department"], geo_mappings["department_names"])
-        row["canteen_region_lib"] = format_geo_name(row["canteen_region"], geo_mappings["region_names"])
+        # geo names: from the codes of the canteen snapshot
+        geo_names = self.get_geo_names()
+        row["canteen_epci_lib"] = fetch_epci_name(row["canteen_epci"], geo_names["epcis_names"])
+        pat_id_list = row["canteen_pat_list"].split(",") if row["canteen_pat_list"] else []
+        pat_name_list = [fetch_pat_name(pat_id, geo_names["pats_names"]) for pat_id in pat_id_list]
+        row["canteen_pat_lib_list"] = ",".join(pat_name for pat_name in pat_name_list if pat_name)
+        row["canteen_department_lib"] = format_geo_name(row["canteen_department"], geo_names["department_names"])
+        row["canteen_region_lib"] = format_geo_name(row["canteen_region"], geo_names["region_names"])
         return row

@@ -19,6 +19,6 @@ def format_geo_name(geo_code: int, geo_names: Dict[int, str]):
     """
     Format the name of a region or department from its code
     """
-    if isinstance(geo_code, str) and geo_code not in ["978", "987", "975", "988"]:
+    if isinstance(geo_code, str) and geo_code in geo_names and geo_code not in ["978", "987", "975", "988"]:
         geo_name = geo_names[geo_code].split(" - ")[1].lstrip()
         return geo_name
