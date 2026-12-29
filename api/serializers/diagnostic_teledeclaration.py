@@ -118,12 +118,10 @@ class DiagnosticTeledeclaredSiteOpenDataSerializer(DiagnosticTeledeclaredOpenDat
 
     def get_teledeclaration_ratio_viandes_poissons_egalim(self, obj):
         """
-        Same formula as the stats of the Observatoire (viandes_volailles_produits_de_la_mer_egalim_percent):
-        - viandes & volailles + produits de la mer, an empty value counts as 0
-        - empty if the total is 0
+        Only for the diagnostics with both families > 0 and both EGalim values filled
+        (same rule as the report & the stats of the Observatoire, see Diagnostic.ratio_viandes_poissons_egalim)
         """
-        total = (obj.valeur_viandes_volailles or 0) + (obj.valeur_produits_de_la_mer or 0)
-        if total > 0:
-            egalim = (obj.valeur_viandes_volailles_egalim or 0) + (obj.valeur_produits_de_la_mer_egalim or 0)
-            return round(float(egalim / total), 4)
+        ratio = obj.ratio_viandes_poissons_egalim
+        if ratio is not None:
+            return round(float(ratio), 4)
         return None

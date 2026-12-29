@@ -10,7 +10,7 @@ Tous les changements notables apportés aux jeux de données exposés sur data.g
 * Ces fichiers ont leur propre schéma (`schema_teledeclarations_1td1site.json`), avec 3 colonnes en plus :
     * `teledeclaration_id` : identifiant de la télédéclaration, partagé par les sites d'un même groupe (`id` devient l'identifiant unique de la ligne)
     * `canteen_city` : nom de la commune de la cantine
-    * `teledeclaration_ratio_viandes_poissons_egalim` : part des achats EGalim dans les achats de viandes, volailles et produits de la mer (même calcul que dans l'Observatoire)
+    * `teledeclaration_ratio_viandes_poissons_egalim` : part des achats EGalim dans les achats de viandes, volailles et produits de la mer, renseignée uniquement pour les cantines ayant déclaré les 2 familles (achats supérieurs à 0 €) et leurs montants EGalim
 * Les fichiers existants (une ligne par télédéclaration) ne changent pas
 
 ## 2026-01-30

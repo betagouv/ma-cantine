@@ -1928,6 +1928,38 @@ class DiagnosticQuerySetTest(TestCase):
         for diagnostic in [visible_canteen_2023, visible_canteen_2025]:
             self.assertIn(diagnostic, diagnostics)
 
+    def test_viandes_poissons_egalim_is_filled(self):
+        """
+        The queryset filter & the property follow the same rule
+        """
+        canteen = CanteenFactory()
+        cases = [
+            # (viandes_volailles, viandes_volailles_egalim, produits_de_la_mer, produits_de_la_mer_egalim), ratio
+            ((600, 200, 400, 100), Decimal("0.3")),  # in the sample
+            ((600, 0, 400, 0), Decimal("0")),  # in the sample: EGalim values filled with 0
+            ((600, 200, 0, 0), None),  # produits_de_la_mer = 0
+            ((0, 0, 400, 100), None),  # viandes_volailles = 0
+            ((600, 200, None, None), None),  # produits_de_la_mer empty
+            ((600, None, 400, 100), None),  # viandes_volailles_egalim empty
+            ((600, 200, 400, None), None),  # produits_de_la_mer_egalim empty
+            ((None, None, None, None), None),  # empty
+        ]
+        for index, (values, ratio) in enumerate(cases):
+            with self.subTest(values=values):
+                diagnostic = DiagnosticFactory(canteen=canteen, year=2000 + index)
+                Diagnostic.objects.filter(id=diagnostic.id).update(
+                    valeur_viandes_volailles=values[0],
+                    valeur_viandes_volailles_egalim=values[1],
+                    valeur_produits_de_la_mer=values[2],
+                    valeur_produits_de_la_mer_egalim=values[3],
+                )
+                diagnostic.refresh_from_db()
+                self.assertEqual(diagnostic.ratio_viandes_poissons_egalim, ratio)
+                self.assertEqual(
+                    Diagnostic.objects.viandes_poissons_egalim_is_filled().filter(id=diagnostic.id).exists(),
+                    ratio is not None,
+                )
+
     def test_with_appro_percent_stats(self):
         diagnostics = Diagnostic.objects.with_appro_percent_stats()
         self.assertEqual(diagnostics.count(), 18)
