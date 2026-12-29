@@ -42,7 +42,7 @@ const approColor = diagnosticsMacaron.getColor("approvisionnement")
           :descriptionCustom="`Pour la recherche ${storeFilters.getSelectionLabels()}`"
         />
       </li>
-      <li class="fr-hidden">
+      <li>
         <ObservatoryGraphMeatFrance :viandesVolaillesFrancePercent="stats.viandesVolaillesFrancePercent"/>
       </li>
     </ol>
