@@ -96,6 +96,23 @@ def fetch_commune_pat_list(code_insee_commune, pat_mapping, geo_detail_type):
             return [pat["pat_lib"] for pat in pat_mapping[code_insee_commune]]
 
 
+def map_pats_id_name():
+    """
+    Create a dict that maps PAT ids with their name
+    Input: a list of PAT (see map_pat_list_to_communes_insee_code)
+    Output: a dict with the PAT's id as pivot. {"891": "Programme Agricole et Alimentaire de Territoire de REDON Agglomération"}
+    """
+    return {pat["id"]: normalize_geo_label(pat["nom_administratif"]) for pat in fetch_pats()}
+
+
+def fetch_pat_name(pat_id, pats_names):
+    """
+    Provide the name of a PAT, given its id
+    """
+    if pat_id and pat_id in pats_names.keys():
+        return pats_names[pat_id]
+
+
 def mock_get_pat_dataset_resource(mock, success=True):
     if not success:
         mock.get(
