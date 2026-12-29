@@ -41,5 +41,12 @@ L'interrupteur : `rapport_parlement_url` dans `teledeclaration/<année>/campagne
 
 * Observatoire : le détail des stats de l'année est masqué
 * Open data, registre des cantines : la colonne `declaration_donnees_<année>` est vide
+* Open data, télédéclarations : le fichier 1TD1Site de l'année n'est pas exporté
+
+Une fois le rapport publié :
+
+1. renseigner `rapport_parlement_url` et mettre en production
+2. lancer l'export : `python manage.py export_dataset --model Teledeclaration --destination opendata`
+3. créer à la main, sur data.gouv.fr, les ressources (CSV et XLSX) qui pointent vers les nouveaux fichiers
 
 TODO (dbt)
