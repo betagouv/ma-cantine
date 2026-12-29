@@ -6,6 +6,7 @@ from decimal import Decimal
 import openpyxl
 import requests_mock
 from django.core.files.storage import default_storage
+from django.core.management import call_command
 from django.test import TestCase
 from freezegun import freeze_time
 
@@ -14,8 +15,13 @@ from common.api.decoupage_administratif import mock_fetch_epcis
 from common.api.datagouv.client import update_dataset_resources
 from common.api.validata import VALIDATA_PROD_API_URL, mock_post_validate_file_against_schema
 from common.tests.utils import date_in_campaign
+from data.factories import CanteenFactory, DiagnosticFactory
 from data.models import Canteen, Diagnostic
-from macantine.etl.open_data import ETL_OPEN_DATA_CANTEEN, ETL_OPEN_DATA_TELEDECLARATIONS
+from macantine.etl.open_data import (
+    ETL_OPEN_DATA_CANTEEN,
+    ETL_OPEN_DATA_TELEDECLARATIONS,
+    ETL_OPEN_DATA_TELEDECLARATIONS_1TD1SITE,
+)
 from macantine.tests.test_etl_common import setUpTestData as ETLCommonSetUpTestData
 from macantine.utils import TELEDECLARATION_CURRENT_VERSION
 
@@ -391,3 +397,94 @@ class TeledeclarationETLOpenDataTest(TestCase):
         # with dataset_id
         number_of_updated_resources = update_dataset_resources(dataset_id)
         self.assertEqual(number_of_updated_resources, 1, "Only the csv resource should be updated")
+
+
+@requests_mock.Mocker()
+class Teledeclaration1Td1SiteETLOpenDataTest(TestCase):
+    """
+    1TD1Site: 1 row per site (same queryset as the stats of the Observatoire)
+    Exported alongside ETL_OPEN_DATA_TELEDECLARATIONS, for the 1TD1Site years only
+    """
+
+    @classmethod
+    def setUpTestData(cls):
+        ETLCommonSetUpTestData(cls, with_diagnostics=True)
+        # generate the diagnostics of the satellites
+        call_command("teledeclaration_generate_1td1site", year=2025, apply=True)
+        call_command("teledeclaration_generate_1td1site", year=2024, apply=True)
+
+    def mock_geo_apis(self, mock):
+        mock_fetch_epcis(mock)
+        mock_get_pat_dataset_resource(mock)
+        mock_get_pat_csv(mock)
+
+    def test_only_for_1td1site_years(self, mock):
+        with self.assertRaises(ValueError):
+            ETL_OPEN_DATA_TELEDECLARATIONS_1TD1SITE(2023)
+
+        self.assertEqual(ETL_OPEN_DATA_TELEDECLARATIONS_1TD1SITE(2025).dataset_name, "campagne_td_2025_1td1site")
+
+    def test_teledeclaration_1td1site_extract(self, mock):
+        self.mock_geo_apis(mock)
+        schema = json.load(open("data/schemas/export_opendata/schema_teledeclarations.json"))
+        schema_cols = [i["name"] for i in schema["fields"]]
+
+        # 2024: 2 sites + 1 groupe (replaced by the diagnostic generated for its satellite)
+        etl_td_2024 = ETL_OPEN_DATA_TELEDECLARATIONS_1TD1SITE(2024)
+        rows_2024 = {row["canteen_id"]: row for row in etl_td_2024.get_rows()}
+
+        for row in rows_2024.values():
+            self.assertEqual(list(row.keys()), schema_cols)
+        self.assertEqual(
+            set(rows_2024.keys()), {self.canteen_site.id, self.canteen_site_earlier.id, self.canteen_satellite.id}
+        )
+        self.assertEqual(rows_2024[self.canteen_satellite.id]["teledeclaration_mode"], "SITE")
+        self.assertEqual(rows_2024[self.canteen_satellite.id]["canteen_production_type"], "site_cooked_elsewhere")
+
+        # 2025: 1 groupe (replaced by the diagnostic generated for its satellite)
+        etl_td_2025 = ETL_OPEN_DATA_TELEDECLARATIONS_1TD1SITE(2025)
+        etl_td_2025.extract_dataset()
+
+        self.assertEqual(etl_td_2025.len_dataset(), 1)
+
+        # the existing export is not impacted: 1 row per teledeclaration (the groupe's one)
+        rows_2025_existing = {row["canteen_id"]: row for row in ETL_OPEN_DATA_TELEDECLARATIONS(2025).get_rows()}
+        self.assertEqual(set(rows_2025_existing.keys()), {self.canteen_groupe.id})
+
+    def test_teledeclaration_1td1site_extract_groupe_with_multiple_satellites(self, mock):
+        """
+        The diagnostic of a groupe is replaced by the diagnostics generated for its satellites: 1 row per satellite
+        """
+        self.mock_geo_apis(mock)
+        groupe = CanteenFactory(production_type=Canteen.ProductionType.GROUPE, managers=[self.canteen_groupe_manager])
+        satellite_1 = CanteenFactory(production_type=Canteen.ProductionType.ON_SITE_CENTRAL, groupe=groupe)
+        satellite_2 = CanteenFactory(production_type=Canteen.ProductionType.ON_SITE_CENTRAL, groupe=groupe)
+        with freeze_time(date_in_campaign(2025)):
+            groupe_diagnostic = DiagnosticFactory(
+                canteen=groupe, year=2025, diagnostic_type=Diagnostic.DiagnosticType.SIMPLE
+            )
+            groupe_diagnostic.teledeclare(self.canteen_groupe_manager)
+        call_command("teledeclaration_generate_1td1site", year=2025, apply=True)
+
+        etl_td_2025 = ETL_OPEN_DATA_TELEDECLARATIONS_1TD1SITE(2025)
+        rows = {row["canteen_id"]: row for row in etl_td_2025.get_rows()}
+
+        # the groupes are not in the dataset, all their satellites are
+        self.assertEqual(set(rows.keys()), {self.canteen_satellite.id, satellite_1.id, satellite_2.id})
+        # the rows of the satellites share the teledeclaration id of their groupe's diagnostic
+        for satellite in [satellite_1, satellite_2]:
+            self.assertEqual(rows[satellite.id]["id"], groupe_diagnostic.teledeclaration_id)
+
+    def test_teledeclaration_1td1site_extract_invalid_reason(self, mock):
+        """
+        The diagnostics with an invalid reason are not in the dataset
+        """
+        self.mock_geo_apis(mock)
+        Diagnostic.objects.filter(id=self.canteen_site_diagnostic_2024.id).update(
+            invalid_reason_list=[Diagnostic.InvalidReason.VALEUR_TOTALE_VIDE]
+        )
+
+        etl_td_2024 = ETL_OPEN_DATA_TELEDECLARATIONS_1TD1SITE(2024)
+        rows = {row["canteen_id"]: row for row in etl_td_2024.get_rows()}
+
+        self.assertEqual(set(rows.keys()), {self.canteen_site_earlier.id, self.canteen_satellite.id})

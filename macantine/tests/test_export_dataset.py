@@ -28,6 +28,7 @@ class ExportDatasetCommandTest(TestCase):
         call_command("export_dataset", model="Teledeclaration", destination="opendata")
 
         self.assertIn("teledeclarations_2024_opendata", export_datasets_mock.call_args.args[0])
+        self.assertIn("teledeclarations_2024_1td1site_opendata", export_datasets_mock.call_args.args[0])
 
     def test_unknown_combination_fails(self, export_datasets_mock):
         with self.assertRaises(CommandError):

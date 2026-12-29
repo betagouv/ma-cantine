@@ -19,7 +19,11 @@ from data.models import (
 )
 
 from .analysis import ETL_ANALYSIS_RAW
-from .open_data import ETL_OPEN_DATA_CANTEEN, ETL_OPEN_DATA_TELEDECLARATIONS
+from .open_data import (
+    ETL_OPEN_DATA_CANTEEN,
+    ETL_OPEN_DATA_TELEDECLARATIONS,
+    ETL_OPEN_DATA_TELEDECLARATIONS_1TD1SITE,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -81,13 +85,16 @@ def get_teledeclaration_opendata_datasets():
     """
     The Teledeclaration datasets for opendata (data.gouv.fr) (1 per year)
     These datasets are updated every year by adding a new campaign
+    1TD1Site years: 1 row per site (same data.gouv dataset). From 2025, it is the only export
     """
     return {
         "teledeclarations_2021_opendata": ETL_OPEN_DATA_TELEDECLARATIONS(2021),
         "teledeclarations_2022_opendata": ETL_OPEN_DATA_TELEDECLARATIONS(2022),
         "teledeclarations_2023_opendata": ETL_OPEN_DATA_TELEDECLARATIONS(2023),
         "teledeclarations_2024_opendata": ETL_OPEN_DATA_TELEDECLARATIONS(2024),
-        # "teledeclarations_2025_opendata": ETL_OPEN_DATA_TELEDECLARATIONS(2025),  # wait for report to be published
+        "teledeclarations_2024_1td1site_opendata": ETL_OPEN_DATA_TELEDECLARATIONS_1TD1SITE(2024),
+        # wait for report to be published
+        # "teledeclarations_2025_1td1site_opendata": ETL_OPEN_DATA_TELEDECLARATIONS_1TD1SITE(2025),
     }
 
 
