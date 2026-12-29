@@ -208,6 +208,13 @@
       "type": "number"
     },
     {
+      "description": "Part des achats EGalim dans les achats de viandes, volailles et produits de la mer de l'année (une valeur non renseignée compte pour 0). Vide si le total de ces achats est nul. Même calcul que dans l'Observatoire",
+      "example": 0.3,
+      "name": "teledeclaration_ratio_viandes_poissons_egalim",
+      "title": "Télédéclaration Ratio Viandes et Poissons EGalim",
+      "type": "number"
+    },
+    {
       "description": "Date de création de la télédéclaration",
       "example": "2019-04-01T00:00:00.000Z",
       "name": "creation_date",

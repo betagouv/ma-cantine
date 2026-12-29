@@ -7,9 +7,10 @@ Tous les changements notables apportés aux jeux de données exposés sur data.g
 ### Ajouts
 
 * Nouveaux fichiers « 1TD1Site » (`campagne_td_<année>_1td1site`), à partir des données 2024 : une ligne par site (les bilans des groupes sont répartis sur leurs satellites), comme dans l'Observatoire
-* Ces fichiers ont leur propre schéma (`schema_teledeclarations_1td1site.json`), avec 2 colonnes en plus :
+* Ces fichiers ont leur propre schéma (`schema_teledeclarations_1td1site.json`), avec 3 colonnes en plus :
     * `teledeclaration_id` : identifiant de la télédéclaration, partagé par les sites d'un même groupe (`id` devient l'identifiant unique de la ligne)
     * `canteen_city` : nom de la commune de la cantine
+    * `teledeclaration_ratio_viandes_poissons_egalim` : part des achats EGalim dans les achats de viandes, volailles et produits de la mer (même calcul que dans l'Observatoire)
 * Les fichiers existants (une ligne par télédéclaration) ne changent pas
 
 ## 2026-01-30

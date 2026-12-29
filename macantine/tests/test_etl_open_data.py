@@ -531,6 +531,42 @@ class Teledeclaration1Td1SiteETLOpenDataTest(TestCase):
 
         self.assertEqual(set(rows.keys()), {self.canteen_site_earlier.id, self.canteen_satellite.id})
 
+    def test_teledeclaration_1td1site_transform_ratio_viandes_poissons_egalim(self, mock):
+        """
+        Same formula as the stats of the Observatoire: an empty value counts as 0, empty if the total is 0
+        """
+        self.mock_geo_apis(mock)
+        # both families filled
+        Diagnostic.objects.filter(id=self.canteen_site_diagnostic_2024.id).update(
+            valeur_viandes_volailles=600,
+            valeur_viandes_volailles_egalim=200,
+            valeur_produits_de_la_mer=400,
+            valeur_produits_de_la_mer_egalim=100,
+        )
+        # only 1 family filled
+        Diagnostic.objects.filter(id=self.canteen_site_earlier_diagnostic_2024.id).update(
+            valeur_viandes_volailles=300,
+            valeur_viandes_volailles_egalim=100,
+            valeur_produits_de_la_mer=None,
+            valeur_produits_de_la_mer_egalim=None,
+        )
+
+        etl_td_2024 = ETL_OPEN_DATA_TELEDECLARATIONS_1TD1SITE(2024)
+        rows = {row["canteen_id"]: row for row in etl_td_2024.get_rows()}
+
+        self.assertEqual(rows[self.canteen_site.id]["teledeclaration_ratio_viandes_poissons_egalim"], 0.3)
+        self.assertEqual(rows[self.canteen_site_earlier.id]["teledeclaration_ratio_viandes_poissons_egalim"], 0.3333)
+
+        # total = 0: empty
+        Diagnostic.objects.filter(id=self.canteen_site_diagnostic_2024.id).update(
+            valeur_viandes_volailles=0,
+            valeur_viandes_volailles_egalim=0,
+            valeur_produits_de_la_mer=0,
+            valeur_produits_de_la_mer_egalim=0,
+        )
+        rows = {row["canteen_id"]: row for row in ETL_OPEN_DATA_TELEDECLARATIONS_1TD1SITE(2024).get_rows()}
+        self.assertIsNone(rows[self.canteen_site.id]["teledeclaration_ratio_viandes_poissons_egalim"])
+
     def test_teledeclaration_1td1site_transform_canteen_city(self, mock):
         """
         canteen_city: the name of the commune, looked up from the city_insee_code of the canteen snapshot
