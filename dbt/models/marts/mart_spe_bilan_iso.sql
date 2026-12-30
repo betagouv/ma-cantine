@@ -1,8 +1,8 @@
 {{ config(materialized='table') }}
 
 -- Vue 4 : Comparaison sur échantillon isométrique (intersection stricte)
--- ISO 2 ans : cantines ayant TD en n-1 ET en n — classification figée sur n-1
--- ISO 3 ans : cantines ayant TD en n-2, n-1 ET n — classification figée sur n-2
+-- ISO 2 ans : cantines ayant TD en n-1 ET en n, classées selon leur ministère de l'année n
+-- ISO 3 ans : cantines ayant TD en n-2, n-1 ET n, classées selon leur ministère de l'année n
 -- nb_td identique sur toutes les années comparées (isométrique par construction)
 
 with overrides_spe as (
