@@ -101,6 +101,10 @@ models:
         description: >
           Jour de dernière modification d'un diagnostic de l'année en brouillon ou en correction,
           sur la cantine ou sur son groupe, à l'heure de Paris.
+      - name: date_modification_bilan
+        description: >
+          Jour de dernière modification du bilan de l'année, quel que soit son statut, à l'heure de
+          Paris. Bilan du groupe quand c'est lui qui porte la saisie. Vide sans bilan.
 
   - name: int_spe_perimetre
     description: >

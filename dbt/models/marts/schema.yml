@@ -859,6 +859,9 @@ models:
           - not_null
       - name: siret
         description: SIRET de la cantine (état du jour).
+      - name: siren_unite_legale
+        description: >
+          SIREN de l'unité légale, renseigné par l'application pour les cantines sans SIRET.
       - name: nom
         description: Nom de la cantine (état du jour).
       - name: groupe_id
@@ -882,6 +885,10 @@ models:
         description: >
           Jour de création de la cantine sur ma cantine (UTC). Sert à recalculer le statut à une
           date passée (filtre « État au » du tableau de bord).
+      - name: date_modification_inscription
+        description: >
+          Jour de dernière modification de la cantine sur ma cantine (UTC), renommages faits par la
+          DGAL compris.
       - name: perimetre_key
         description: >
           Tutelle actuelle, en code dbt de `ministere_tutelle` (Justice éclatée en justice_pjj /
@@ -902,6 +909,13 @@ models:
         description: Ordre d'affichage de la tutelle (référentiel de la DGAL).
       - name: est_armees
         description: Vrai pour les restaurants des Armées (tableau de bord séparé).
+      - name: direction
+        description: >
+          Direction tirée du préfixe du nom, Justice et MEF seulement : RA, DGAP_RD, DGAP_RM, DPJJ,
+          DGFiP, ASFR, Insee, DGDDI, ou Sans préfixe. Vide pour les autres tutelles.
+        tests:
+          - accepted_values:
+              values: ['RA', 'DGAP_RD', 'DGAP_RM', 'DPJJ', 'DGFiP', 'ASFR', 'Insee', 'DGDDI', 'Sans préfixe']
       - name: secteurs
         description: >
           Libellés des secteurs d'activité, séparés par `,` sans espace (macro `libelles_secteurs`).
@@ -940,6 +954,14 @@ models:
           - not_null
           - accepted_values:
               values: ['Télédéclaré', 'En cours', 'À relancer']
+      - name: statut_relance
+        description: >
+          Télédéclaré ; Saisie commencée, non télédéclarée (bilan en cours, ou télédéclaration
+          déposée mais non retenue) ; Aucune saisie.
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Télédéclaré', 'Saisie commencée, non télédéclarée', 'Aucune saisie']
       - name: teledeclaration_id
         description: Identifiant de la TD retenue, vide sinon.
       - name: date_teledeclaration
@@ -955,6 +977,10 @@ models:
         description: >
           Jour de dernière modification d'un diagnostic de l'année en brouillon ou en correction,
           sur la cantine ou sur son groupe, à l'heure de Paris.
+      - name: date_modification_bilan
+        description: >
+          Jour de dernière modification du bilan de l'année, quel que soit son statut, à l'heure de
+          Paris. Bilan du groupe quand c'est lui qui porte la saisie. Vide sans bilan.
       - name: td_complete
         description: Vrai si la cantine était renseignée au moment de la TD retenue.
       - name: td_generee_par_groupe
@@ -1003,6 +1029,10 @@ models:
         description: Somme viandes volailles + produits de la mer (€).
       - name: valeur_viandes_et_poissons_egalim
         description: Somme EGalim viandes volailles + produits de la mer (€).
+      - name: valeur_viandes_volailles
+        description: >
+          Valeur totale des viandes et volailles de la TD retenue. Part France du bilan SPE = somme
+          de `valeur_viandes_volailles_france` / somme de cette colonne.
       - name: valeur_viandes_volailles_avec_france
         description: >
           Valeur totale des viandes et volailles de la TD retenue, renseignée seulement si
@@ -1022,14 +1052,25 @@ models:
           moment de la TD, 60 % sinon ; règle de mart_teledeclarations).
       - name: seuil_applicable
         description: >
-          Seuils EGalim / bio de la zone de la TD retenue (Métropole, DROM, Mayotte), même règle
-          que les `atteint_*` de mart_teledeclarations. Vide sans TD retenue.
+          Seuils EGalim et bio selon l'année des données et le territoire (macro `seuil_egalim`),
+          même règle que les `atteint_*` de mart_teledeclarations. Renseigné pour tous les
+          restaurants.
+        tests:
+          - not_null
       - name: choix_multiple
         description: Vrai si la cantine propose plusieurs menus (service autre qu'unique).
       - name: atteint_vege_quotidien
         description: Vrai si la cantine propose plusieurs menus et une option végétarienne quotidienne.
       - name: td_volet_diversification_complet
         description: Vrai si le volet diversification de la TD est complet.
+      - name: diagnostic_gaspillage
+        description: >
+          Diagnostic contre le gaspillage déclaré dans la TD retenue. Vide si la question n'est pas
+          renseignée.
+      - name: plan_action_gaspillage
+        description: >
+          Plan d'action contre le gaspillage déclaré dans la TD retenue. Vide si la question n'est
+          pas renseignée.
       - name: gaspi_total_mass_kg
         description: >
           Masse totale de gaspillage mesurée sur l'année (kg). Mesures hors plage 10 à 500 g par

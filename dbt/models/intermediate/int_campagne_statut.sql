@@ -44,7 +44,8 @@ diagnostics as (
         bool_or(status in ('DRAFT', 'CORRECTION'))                                  as a_saisie_en_cours,
         bool_or(status = 'SUBMITTED')                                               as a_td_deposee,
         min(creation_date)                                                          as date_premier_diagnostic,
-        max(modification_date) filter (where status in ('DRAFT', 'CORRECTION'))    as date_modification_saisie
+        max(modification_date) filter (where status in ('DRAFT', 'CORRECTION'))    as date_modification_saisie,
+        max(modification_date)                                                      as date_modification
     from {{ ref('stg_diagnostics') }}
     group by canteen_id, year
 )
@@ -76,7 +77,19 @@ select
     (
         greatest(dc.date_modification_saisie, dg.date_modification_saisie)
         at time zone 'Europe/Paris'
-    )::date                                                                     as date_modification_saisie
+    )::date                                                                     as date_modification_saisie,
+    -- dernière modification du bilan de l'année, quel que soit son statut ; celui du groupe quand
+    -- c'est lui qui porte la saisie. Pour une TD générée, la date du bilan du satellite serait
+    -- celle de la génération, pas celle de la saisie.
+    (
+        case
+            when coalesce(t.cantine_generated_from_groupe_diagnostic, false)
+                then coalesce(dg.date_modification, dc.date_modification)
+            when t.canteen_id is null and coalesce(dg.a_saisie_en_cours, false)
+                then greatest(dc.date_modification, dg.date_modification)
+            else dc.date_modification
+        end at time zone 'Europe/Paris'
+    )::date                                                                     as date_modification_bilan
 from cantines as c
 cross join annees as a
 left join teledeclarations as t
