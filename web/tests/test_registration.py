@@ -162,6 +162,22 @@ class RegistrationTest(APITestCase):
             msg_prefix=redirect_error_message,
         )
 
+    def test_register_as_dev_redirects_like_other_users(self):
+        payload = {
+            "first_name": "Test",
+            "last_name": "Dev",
+            "password1": "testPw1234#!",
+            "password2": "testPw1234#!",
+            "cgu_approved": True,
+            "email": "test-dev@example.com",
+            "is_dev": True,
+        }
+
+        response = self.client.post(reverse("register"), payload)
+
+        self.assertRedirects(response, "/v2/tableau-de-bord", status.HTTP_302_FOUND, fetch_redirect_response=False)
+        self.assertTrue(User.objects.get(email="test-dev@example.com").is_dev)
+
 
 class AccountActivationViewTest(APITestCase):
     def test_activating_already_confirmed_account_redirects_to_login(self):

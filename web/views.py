@@ -127,8 +127,6 @@ class RegisterUserView(FormView):
             next_url = self.request.GET.get("next")
             if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts=None):
                 self.success_url = next_url
-            elif self.request.user.is_dev:
-                self.success_url = "/v2/developpement-et-apis"
             else:
                 has_canteens = not self.request.user.is_anonymous and self.request.user.canteens.count() > 0
                 self.success_url = reverse_lazy("app") if has_canteens else "/v2/tableau-de-bord"
