@@ -135,7 +135,7 @@ class EmailConfirmationLinkLifetimeTest(TestCase):
 
         with freeze_time("2027-01-05 10:00:00"):
             response = self.client.get(reverse("activate", kwargs={"uidb64": uidb64, "token": token}))
-            self.assertRedirects(response, reverse("app"), fetch_redirect_response=False)
+            self.assertRedirects(response, "/v2/tableau-de-bord?email-confirme=true", fetch_redirect_response=False)
 
         user.refresh_from_db()
         self.assertTrue(user.email_confirmed)
