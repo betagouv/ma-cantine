@@ -9,7 +9,7 @@ from django.contrib.sitemaps.views import sitemap
 from django.core.exceptions import ObjectDoesNotExist
 from django.http import HttpResponse, HttpResponseRedirect
 from django.shortcuts import redirect, render
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.utils.cache import patch_response_headers
 from django.utils.http import urlsafe_base64_decode
 from django.views.decorators.clickjacking import xframe_options_exempt
@@ -115,18 +115,15 @@ class RegisterUserView(FormView):
         return super().get(request, *args, **kwargs)
 
     def form_valid(self, form):
-        user = form.save()
-        login(self.request, user, backend=settings.DEFAULT_AUTH_BACKEND)
+        form.save()
         email = form.cleaned_data["email"]
         try:
             utils_mail.send_activation_email(email)
         except Exception:
             self.success_url = reverse_lazy("registration_email_sent_error", kwargs={"email": email})
             return super().form_valid(form)
-        else:
-            has_canteens = not self.request.user.is_anonymous and self.request.user.canteens.count() > 0
-            self.success_url = reverse_lazy("app") if has_canteens else "/v2/tableau-de-bord"
-            return super().form_valid(form)
+        # the user is not logged in: they are first asked to confirm their email
+        return redirect(reverse("registration_email_sent", kwargs={"email": email}) + "?source=inscription")
 
 
 class ActivationTokenView(View):
@@ -154,6 +151,11 @@ class RegisterDoneView(TemplateView):
     """
 
     template_name = "auth/register_done.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["source"] = self.request.GET.get("source")
+        return context
 
 
 class RegisterSendMailFailedView(TemplateView):
