@@ -1,8 +1,9 @@
 import re
 from datetime import timedelta
 
+from django.contrib import admin
 from django.core import mail
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from magicauth.models import MagicToken
@@ -92,10 +93,6 @@ class MagicauthWaitViewTest(TestCase):
 
 class MagicauthValidateTokenViewTest(TestCase):
     def test_valid_token_logs_user_in(self):
-        """
-        Also covers the support use case (see docs/ONBOARDING.md "Utilisation des magic token"):
-        a token created in the Django admin, then used directly via /code/<token>/
-        """
         user = UserFactory()
         token = MagicToken.objects.create(user=user)
         MagicToken.objects.create(user=user)
@@ -145,3 +142,21 @@ class MagicauthFullFlowTest(TestCase):
         response = self.client.get(response.context["next_step_url"])
         self.assertRedirects(response, reverse("app"), fetch_redirect_response=False)
         self.assertEqual(int(self.client.session["_auth_user_id"]), user.id)
+
+
+class MagicauthAdminTest(TestCase):
+    """
+    A staff user must not be able to create a token for another user (and log in as them)
+    """
+
+    def test_magic_tokens_are_not_registered_in_the_admin(self):
+        self.assertFalse(admin.site.is_registered(MagicToken))
+
+    @override_settings(DEBUG=True)  # skip the superuser 2FA check of the admin
+    def test_magic_tokens_admin_pages_do_not_exist(self):
+        self.client.force_login(UserFactory(is_staff=True, is_superuser=True))
+        self.assertEqual(self.client.get(reverse("admin:index")).status_code, 200)
+        for url in ["/admin/magicauth/", "/admin/magicauth/magictoken/", "/admin/magicauth/magictoken/add/"]:
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 404)

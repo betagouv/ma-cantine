@@ -19,3 +19,4 @@ from .eventlog import EventLogAdmin  # noqa: F401
 from .wasteaction import WasteActionAdmin  # noqa: F401
 from .resourceaction import ResourceActionAdmin  # noqa: F401
 from .oauth2 import Oauth2ProviderApplicationAdmin  # noqa: F401
+from . import magicauth  # noqa: F401
