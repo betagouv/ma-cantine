@@ -263,6 +263,8 @@ SESSION_COOKIE_HTTPONLY = True
 LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = "/"
 LOGIN_URL = "/s-identifier"
+# lifetime of the password reset links (the email confirmation links use Django's default PASSWORD_RESET_TIMEOUT: 3 days)
+PASSWORD_RESET_LINK_TIMEOUT_SECONDS = 60 * 60
 
 HOSTNAME = os.getenv("HOSTNAME")
 
