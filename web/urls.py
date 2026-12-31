@@ -108,12 +108,12 @@ urlpatterns = [
         name="registration_email",
     ),
     path(
-        "email-de-confirmation-envoye/<email>",
+        "email-de-confirmation-envoye/<path:email>",
         RegisterDoneView.as_view(),
         name="registration_email_sent",
     ),
     path(
-        "email-de-confirmation-non-envoye/<email>",
+        "email-de-confirmation-non-envoye/<path:email>",
         RegisterSendMailFailedView.as_view(),
         name="registration_email_sent_error",
     ),

@@ -280,6 +280,31 @@ class ActivationTokenViewTest(APITestCase):
         self.assertEqual(len(mail.outbox), 1)
         self.assertEqual(mail.outbox[0].to, [user.email])
 
+    def test_resending_activation_email_with_a_slash_in_the_email(self):
+        email = "with/slash@example.com"
+
+        response = self.client.post(reverse("registration_email"), {"email": email})
+
+        self.assertRedirects(
+            response,
+            reverse("registration_email_sent", kwargs={"email": email}),
+            status.HTTP_302_FOUND,
+            target_status_code=status.HTTP_200_OK,
+        )
+
+    @mock.patch("common.utils.mail.send_mail", side_effect=Exception("mail error"))
+    def test_resending_activation_email_with_a_slash_in_the_email_when_the_mail_fails(self, _send_mail_mock):
+        user = UserFactory(email="with/slash@example.com", email_confirmed=False)
+
+        response = self.client.post(reverse("registration_email"), {"email": user.email})
+
+        self.assertRedirects(
+            response,
+            reverse("registration_email_sent_error", kwargs={"email": user.email}),
+            status.HTTP_302_FOUND,
+            target_status_code=status.HTTP_200_OK,
+        )
+
     def test_resending_activation_email_for_unknown_email_looks_like_success(self):
         """
         Regression test (enumeration): a nonexistent email must get the exact same response
