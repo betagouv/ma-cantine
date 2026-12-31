@@ -1,6 +1,7 @@
 import json
 
 from django.urls import reverse
+from magicauth.models import MagicToken
 from rest_framework import status
 from rest_framework.test import APITestCase
 
@@ -87,6 +88,38 @@ class LoggedUserApiTest(APITestCase):
         body = response.json()
         self.assertEqual(body["source"], "OTHER")
         self.assertEqual(body["otherSourceDescription"], "Narnia")
+
+    @authenticate
+    def test_user_email_update_invalidates_magic_tokens(self):
+        """
+        A magic link sent to the previous email can no longer log in (nor confirm the new email)
+        """
+        user = authenticate.user
+        user.email_confirmed = True
+        user.save()
+        token = MagicToken.objects.create(user=user)
+
+        response = self.client.patch(reverse("update_user", kwargs={"pk": user.id}), {"email": "new@example.com"})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        user.refresh_from_db()
+        self.assertEqual(user.email, "new@example.com")
+        self.assertFalse(user.email_confirmed)
+        self.assertFalse(MagicToken.objects.filter(user=user).exists())
+
+        self.client.logout()
+        self.client.get(reverse("magicauth-validate-token", kwargs={"key": token.key}))
+        self.assertNotIn("_auth_user_id", self.client.session)
+        user.refresh_from_db()
+        self.assertFalse(user.email_confirmed)
+
+    @authenticate
+    def test_user_update_without_email_change_keeps_magic_tokens(self):
+        user = authenticate.user
+        MagicToken.objects.create(user=user)
+
+        response = self.client.patch(reverse("update_user", kwargs={"pk": user.id}), {"job": "OTHER"})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertTrue(MagicToken.objects.filter(user=user).exists())
 
     def test_cannot_update_user_with_wrong_oauth2_token(self):
         user, token = get_oauth2_token("user:read")
