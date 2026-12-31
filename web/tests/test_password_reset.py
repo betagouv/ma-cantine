@@ -2,7 +2,7 @@ import re
 
 from django.contrib.auth import tokens
 from django.core import mail
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
@@ -26,12 +26,39 @@ class PasswordResetTest(TestCase):
         response = self.client.post(reverse("password_reset"), {"email": self.user.email})
         self.assertRedirects(response, reverse("password_reset_done"), fetch_redirect_response=False)
         self.assertEqual(len(mail.outbox), 1)
-        matches = re.findall(r"nouveau-mot-de-passe\/(?P<uidb64>.*)\/(?P<token>.*)", mail.outbox[0].body)
+        # the link sometimes gets broken in the middle of the token that has a hyphen, avoid this by replacing the line break
+        no_line_break = mail.outbox[0].body.replace("-\n", "-")
+        matches = re.findall(r"nouveau-mot-de-passe\/(?P<uidb64>.*)\/(?P<token>.*)", no_line_break)
         self.assertEqual(len(matches), 1)
         return matches[0]
 
     def open_password_reset_link(self, uidb64, token):
         return self.client.get(reverse("password_reset_confirm", kwargs={"uidb64": uidb64, "token": token}))
+
+    @override_settings(PROTOCOL="https", HOSTNAME="ma-cantine.example.org")
+    def test_password_reset_email(self):
+        uidb64, token = self.request_password_reset_link()
+
+        email = mail.outbox[0]
+        self.assertEqual(email.to, [self.user.email])
+        self.assertEqual(email.subject, "Réinitialisation de votre mot de passe - ma cantine")
+        link = "https://ma-cantine.example.org" + reverse(
+            "password_reset_confirm", kwargs={"uidb64": uidb64, "token": token}
+        )
+        # text version
+        self.assertIn(link, email.body.replace("-\n", "-"))
+        self.assertIn("Ce lien n'est valable que 60 minutes.", email.body)
+        # html version (same layout as our other emails)
+        self.assertEqual(len(email.alternatives), 1)
+        html_content, mimetype = email.alternatives[0]
+        self.assertEqual(mimetype, "text/html")
+        self.assertIn(f'<a href="{link}">', html_content)
+        self.assertIn("L'équipe ma cantine", html_content)
+
+    def test_password_reset_for_unknown_email_looks_like_success(self):
+        response = self.client.post(reverse("password_reset"), {"email": "unknown@example.com"})
+        self.assertRedirects(response, reverse("password_reset_done"), fetch_redirect_response=False)
+        self.assertEqual(len(mail.outbox), 0)
 
     def test_password_reset_link_works_within_the_hour(self):
         with freeze_time("2027-01-04 10:00:00"):

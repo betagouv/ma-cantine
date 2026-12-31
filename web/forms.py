@@ -1,8 +1,11 @@
 from django import forms
 from django.contrib.auth import get_user_model
-from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.conf import settings
+from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm, UserCreationForm
 from django.utils.safestring import mark_safe
 from disposable_email import is_disposable
+
+from common.utils import mail as utils_mail
 
 
 class RegisterUserForm(UserCreationForm):
@@ -103,4 +106,24 @@ class LoginUserForm(AuthenticationForm):
         self.fields["username"].widget.attrs.update({"autocomplete": "email"})
         self.error_messages["invalid_login"] = (
             "Saisissez une adresse électronique et un mot de passe valides. Remarquez que chacun de ces champs est sensible à la casse (différenciation des majuscules/minuscules)."
+        )
+
+
+class PasswordResetUserForm(PasswordResetForm):
+    def send_mail(self, subject_template_name, email_template_name, context, from_email, to_email, **kwargs):
+        """
+        Send the password reset email like our other emails (same layout, same helper),
+        instead of Django's default plain text email
+        """
+        utils_mail.send_mail(
+            subject="Réinitialisation de votre mot de passe - ma cantine",
+            template="auth/password_reset_email",
+            context={
+                "token": context["token"],
+                "uid": context["uid"],
+                "protocol": settings.PROTOCOL,
+                "domain": settings.HOSTNAME,
+                "link_timeout_minutes": settings.PASSWORD_RESET_LINK_TIMEOUT_SECONDS // 60,
+            },
+            to=[to_email],
         )

@@ -5,6 +5,7 @@ from django.views.generic import TemplateView
 from django.views.generic.base import RedirectView
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
+from web.forms import PasswordResetUserForm
 from web.tokens import password_reset_link_token_generator
 from web.views import (
     AccountActivationView,
@@ -63,6 +64,7 @@ urlpatterns = [
         "reinitialisation-mot-de-passe",
         auth_views.PasswordResetView.as_view(
             template_name="auth/password_reset_form.html",
+            form_class=PasswordResetUserForm,
             token_generator=password_reset_link_token_generator,
         ),
         name="password_reset",
