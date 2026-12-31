@@ -3,12 +3,18 @@ from django.conf.urls import include
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import path, re_path
+from magicauth import settings as magicauth_settings
 from magicauth.urls import urlpatterns as magicauth_urls
 from wagtail import urls as wagtail_urls
 from wagtail.admin import urls as wagtailadmin_urls
 from wagtail.documents import urls as wagtaildocs_urls
 
-from web.views import MagicauthLoginNoOracleView, Vue3AppDisplayView, VueAppDisplayView
+from web.views import (
+    MagicauthLoginNoOracleView,
+    MagicauthValidateTokenConfirmEmailView,
+    Vue3AppDisplayView,
+    VueAppDisplayView,
+)
 
 urlpatterns = [
     path("admin/", admin.site.urls),  # if the path of 'admin/' changes, update historical_record_add_auth_method
@@ -34,8 +40,16 @@ if settings.DEBUG_PERFORMANCE:
     urlpatterns += (path("__debug__/", include(debug_toolbar.urls)),)
 
 
-urlpatterns.extend(url for url in magicauth_urls if url.name != "magicauth-login")
+MAGICAUTH_OVERRIDDEN_URL_NAMES = ["magicauth-login", "magicauth-validate-token"]
+urlpatterns.extend(url for url in magicauth_urls if url.name not in MAGICAUTH_OVERRIDDEN_URL_NAMES)
 urlpatterns.append(path(settings.MAGICAUTH_LOGIN_URL, MagicauthLoginNoOracleView.as_view(), name="magicauth-login"))
+urlpatterns.append(
+    path(
+        magicauth_settings.VALIDATE_TOKEN_URL,
+        MagicauthValidateTokenConfirmEmailView.as_view(),
+        name="magicauth-validate-token",
+    )
+)
 
 # In order for vue-history to work in HTML5 mode, we need to add a catch-all
 # route returning the app (https://router.vuejs.org/guide/essentials/history-mode.html#html5-history-mode)
