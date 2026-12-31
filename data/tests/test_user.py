@@ -1,3 +1,4 @@
+import datetime
 from unittest import mock
 
 from django.test import TestCase, TransactionTestCase
@@ -83,6 +84,28 @@ class UserModelTest(TestCase):
         for field in ["email_confirmed", "is_dev", "created_with_mcp", "opt_out_reminder_emails"]:
             with self.subTest(field=field):
                 self.assertIs(getattr(user, field), False)
+
+    @override_settings(EMAIL_CONFIRMATION_REQUIRED_FROM=datetime.date(2027, 1, 1))
+    def test_model_property_must_confirm_email(self):
+        before_the_rule = timezone.make_aware(datetime.datetime(2026, 12, 31, 12))
+        after_the_rule = timezone.make_aware(datetime.datetime(2027, 1, 1, 12))
+        for date_joined, email_confirmed, must_confirm_email in [
+            (before_the_rule, False, False),
+            (before_the_rule, True, False),
+            (after_the_rule, False, True),
+            (after_the_rule, True, False),
+        ]:
+            with self.subTest(date_joined=date_joined, email_confirmed=email_confirmed):
+                user = UserFactory(date_joined=date_joined, email_confirmed=email_confirmed)
+                self.assertEqual(user.must_confirm_email, must_confirm_email)
+
+    @override_settings(EMAIL_CONFIRMATION_REQUIRED_FROM=None)
+    def test_model_property_must_confirm_email_without_a_date(self):
+        long_ago = timezone.make_aware(datetime.datetime(2020, 1, 1, 12))
+        for email_confirmed, must_confirm_email in [(False, True), (True, False)]:
+            with self.subTest(email_confirmed=email_confirmed):
+                user = UserFactory(date_joined=long_ago, email_confirmed=email_confirmed)
+                self.assertEqual(user.must_confirm_email, must_confirm_email)
 
     def test_queryset_brevo_to_create(self):
         self.assertEqual(User.objects.count(), 2)

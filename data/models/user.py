@@ -327,6 +327,18 @@ class User(DirtyFieldsMixin, AbstractUser):
             raise ValidationError(validation_errors)
 
     @property
+    def must_confirm_email(self):
+        """
+        If EMAIL_CONFIRMATION_REQUIRED_FROM is set, the email confirmation is only required
+        for the accounts created from this date. Otherwise it is required for all accounts.
+        """
+        if self.email_confirmed:
+            return False
+        if settings.EMAIL_CONFIRMATION_REQUIRED_FROM is None:
+            return True
+        return self.date_joined.date() >= settings.EMAIL_CONFIRMATION_REQUIRED_FROM
+
+    @property
     def has_mtm_data(self):
         return self.creation_mtm_source or self.creation_mtm_campaign or self.creation_mtm_medium
 

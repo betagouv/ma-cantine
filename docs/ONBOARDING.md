@@ -121,6 +121,7 @@ DB_NAME= Le nom de la base de données (par ex. 'macantine_egalim')
 HOSTNAME= Le hostname dans lequel l'application se trouve (par ex. 127.0.0.1:8000)
 ALLOWED_HOSTS= Des noms de domaine/d’hôte que ce site peut servir (par ex. 'localhost, \*')
 ENFORCE_HOST= Optionnel - Si présent, les requêtes seront redirigées à ce host
+EMAIL_CONFIRMATION_REQUIRED_FROM= Optionnel - Date (format `YYYY-MM-DD`) à partir de laquelle les comptes créés doivent confirmer leur email pour se connecter. Si absent, tous les comptes doivent confirmer leur email
 STATICFILES_STORAGE= Le système utilisé pour les fichiers statiques (par ex. 'django.contrib.staticfiles.storage.StaticFilesStorage' ou 'storages.backends.s3.S3Storage')
 DEFAULT_FILE_STORAGE= Le système de stockage de fichiers (par ex 'django.core.files.storage.FileSystemStorage' ou 'storages.backends.s3.S3Storage')
 FORCE_HTTPS= 'False' si on développe en local, 'True' autrement

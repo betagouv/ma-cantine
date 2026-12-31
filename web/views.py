@@ -6,7 +6,7 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model, login, tokens
 from django.contrib.auth import views as auth_views
 from django.contrib.sitemaps.views import sitemap
-from django.core.exceptions import ObjectDoesNotExist
+from django.core.exceptions import NON_FIELD_ERRORS, ObjectDoesNotExist
 from django.http import HttpResponse, HttpResponseRedirect
 from django.shortcuts import redirect, render
 from django.urls import reverse, reverse_lazy
@@ -94,6 +94,17 @@ class Vue3AppDisplayView(TemplateView):
 
 class LoginUserView(auth_views.LoginView):
     form_class = LoginUserForm
+
+    def form_invalid(self, form):
+        # the credentials are right, but the email must be confirmed first: send the confirmation email again
+        if form.has_error(NON_FIELD_ERRORS, code="email_not_confirmed"):
+            email = form.get_user().email
+            try:
+                utils_mail.send_activation_email(email)
+            except Exception:
+                return redirect(reverse_lazy("registration_email_sent_error", kwargs={"email": email}))
+            return redirect(reverse("registration_email_sent", kwargs={"email": email}) + "?source=connexion")
+        return super().form_invalid(form)
 
 
 class RegisterUserView(FormView):
