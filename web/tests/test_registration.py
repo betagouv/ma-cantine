@@ -162,6 +162,23 @@ class RegistrationTest(APITestCase):
             msg_prefix=redirect_error_message,
         )
 
+    def test_register_with_uppercase_email_sends_the_activation_email(self):
+        payload = {
+            "first_name": "Test",
+            "last_name": "User",
+            "password1": "testPw1234#!",
+            "password2": "testPw1234#!",
+            "cgu_approved": True,
+            "email": "Test-Uppercase@Example.com",
+            "is_dev": False,
+        }
+
+        self.client.post(reverse("register"), payload)
+
+        self.assertTrue(User.objects.filter(email="test-uppercase@example.com").exists())
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ["test-uppercase@example.com"])
+
     def test_register_as_dev_redirects_like_other_users(self):
         payload = {
             "first_name": "Test",
@@ -254,6 +271,14 @@ class ActivationTokenViewTest(APITestCase):
         # the activation email was still sent
         self.assertEqual(len(mail.outbox), 1)
         self.assertEqual(mail.outbox[0].to, [victim.email])
+
+    def test_resending_activation_email_with_uppercase_email(self):
+        user = UserFactory(email="not-yet-confirmed@example.com", email_confirmed=False)
+
+        self.client.post(reverse("registration_email"), {"email": "Not-Yet-Confirmed@Example.com"})
+
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, [user.email])
 
     def test_resending_activation_email_for_unknown_email_looks_like_success(self):
         """

@@ -52,7 +52,8 @@ def send_activation_email(email):
     if not email:
         return
     try:
-        user = get_user_model().objects.get(email=email, email_confirmed=False)
+        # emails are stored in lowercase (see User.lowercase_fields)
+        user = get_user_model().objects.get(email=email.lower(), email_confirmed=False)
     except get_user_model().DoesNotExist:
         # Don't reveal whether this email is registered or already confirmed: the caller
         # must treat this exactly like a successful send (same redirect either way).
