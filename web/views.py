@@ -294,3 +294,13 @@ class MagicauthValidateTokenConfirmEmailView(MagicauthValidateTokenView):
             user.email_confirmed = True
             user.save()
         return response
+
+
+class PasswordResetConfirmEmailView(auth_views.PasswordResetConfirmView):
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        # the user clicked on the link received by email: their email is confirmed
+        if not self.user.email_confirmed:
+            self.user.email_confirmed = True
+            self.user.save()
+        return response

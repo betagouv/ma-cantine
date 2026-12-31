@@ -13,6 +13,7 @@ from web.views import (
     LoginUserView,
     OIDCAuthorizeView,
     OIDCLoginView,
+    PasswordResetConfirmEmailView,
     RegisterDoneView,
     RegisterInvalidTokenView,
     RegisterSendMailFailedView,
@@ -80,7 +81,7 @@ urlpatterns = [
     # https://docs.djangoproject.com/en/3.1/topics/auth/default/#django.contrib.auth.views.PasswordResetConfirmView
     path(
         "nouveau-mot-de-passe/<uidb64>/<token>",
-        auth_views.PasswordResetConfirmView.as_view(
+        PasswordResetConfirmEmailView.as_view(
             template_name="auth/password_reset_confirm.html",
             token_generator=password_reset_link_token_generator,
         ),
