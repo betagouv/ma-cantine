@@ -15,6 +15,7 @@ from django.utils.http import url_has_allowed_host_and_scheme, urlsafe_base64_de
 from django.views.decorators.clickjacking import xframe_options_exempt
 from django.views.generic import FormView, TemplateView, View
 from magicauth.views import LoginView as MagicauthLoginView
+from magicauth.views import ValidateTokenView as MagicauthValidateTokenView
 
 from common.cache.utils import CACHE_TIMEOUT_1_day, get_or_set_cache
 from common.utils import mail as utils_mail
@@ -284,3 +285,14 @@ class MagicauthLoginNoOracleView(MagicauthLoginView):
             return super().form_valid(form, *args, **kwargs)
         except get_user_model().DoesNotExist:
             return redirect(self.get_success_url())
+
+
+class MagicauthValidateTokenConfirmEmailView(MagicauthValidateTokenView):
+    def form_valid(self, form):
+        user = form.cleaned_data["token"].user
+        response = super().form_valid(form)
+        # the user clicked on the link received by email: their email is confirmed
+        if not user.email_confirmed:
+            user.email_confirmed = True
+            user.save()
+        return response

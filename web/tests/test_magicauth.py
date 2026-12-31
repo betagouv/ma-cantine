@@ -130,6 +130,38 @@ class MagicauthValidateTokenViewTest(TestCase):
         self.assertNotIn("_auth_user_id", self.client.session)
         self.assertFalse(MagicToken.objects.filter(key=token.key).exists())
 
+    def test_valid_token_confirms_the_user_email(self):
+        user = UserFactory(email_confirmed=False)
+        token = MagicToken.objects.create(user=user)
+        self.client.get(reverse("magicauth-validate-token", kwargs={"key": token.key}))
+        self.assertEqual(int(self.client.session["_auth_user_id"]), user.id)
+        user.refresh_from_db()
+        self.assertTrue(user.email_confirmed)
+
+    def test_valid_token_keeps_the_user_email_confirmed(self):
+        user = UserFactory(email_confirmed=True)
+        token = MagicToken.objects.create(user=user)
+        self.client.get(reverse("magicauth-validate-token", kwargs={"key": token.key}))
+        user.refresh_from_db()
+        self.assertTrue(user.email_confirmed)
+
+    def test_invalid_tokens_do_not_confirm_the_user_email(self):
+        user = UserFactory(email_confirmed=False)
+        # expired token
+        token = MagicToken.objects.create(user=user)
+        MagicToken.objects.filter(key=token.key).update(created=timezone.now() - timedelta(minutes=6))
+        self.client.get(reverse("magicauth-validate-token", kwargs={"key": token.key}))
+        # unknown token
+        self.client.get(reverse("magicauth-validate-token", kwargs={"key": "inconnu"}))
+        # valid token, but unsafe next url (404, not logged in)
+        token = MagicToken.objects.create(user=user)
+        url = reverse("magicauth-validate-token", kwargs={"key": token.key})
+        self.client.get(f"{url}?next=https://evil.example.com")
+
+        self.assertNotIn("_auth_user_id", self.client.session)
+        user.refresh_from_db()
+        self.assertFalse(user.email_confirmed)
+
 
 class MagicauthFullFlowTest(TestCase):
     def test_login_with_link_from_email(self):
