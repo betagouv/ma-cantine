@@ -10,7 +10,6 @@
 - [Pre-commit](#pre-commit)
 - [Lancer les tests](#lancer-les-tests)
 - [Creation d'un superuser](#creation-dun-superuser)
-- [Utilisation des magic token](#utilisation-des-magic-token)
 - [Reception d'emails en local](#reception-demails-en-local)
 - [Visual Studio Code](#visual-studio-code)
 - [Git & Github](#git--github)
@@ -281,15 +280,6 @@ Afin de pouvoir s'identifier dans le backoffice (sous `/admin`), il est nécessa
 ```
 python manage.py createsuperuser
 ```
-
-## Utilisation des magic token
-
-Les `magic token` permettent de se connecter à la place d'un utilisateur à des fins de support. Voici comment les utiliser :
-* Générer un token depuis l'interface admin de Django
-* Déconnecter-vous ou utiliser une navigation privée (recommandé)
-* Saisir l'adresse sur le navigateur: `<URL MA CANTINE>/code/<MAGIC TOKEN>`
-* Se déconnecter après usage
-
 
 ## Reception d'emails en local
 

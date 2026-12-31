@@ -92,10 +92,6 @@ class MagicauthWaitViewTest(TestCase):
 
 class MagicauthValidateTokenViewTest(TestCase):
     def test_valid_token_logs_user_in(self):
-        """
-        Also covers the support use case (see docs/ONBOARDING.md "Utilisation des magic token"):
-        a token created in the Django admin, then used directly via /code/<token>/
-        """
         user = UserFactory()
         token = MagicToken.objects.create(user=user)
         MagicToken.objects.create(user=user)
