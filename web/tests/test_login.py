@@ -88,6 +88,29 @@ class LoginTest(APITestCase):
         self.assertEqual(mail.outbox[0].to, [user.email])
         self.assertEqual(mail.outbox[0].subject, "Confirmation de votre adresse email - ma cantine")
 
+    @override_settings(EMAIL_CONFIRMATION_REQUIRED_FROM=None)
+    def test_login_with_unconfirmed_email_fails_for_all_accounts_without_a_date(self):
+        user = UserFactory(
+            email="unconfirmed@example.com",
+            email_confirmed=False,
+            date_joined=timezone.make_aware(datetime.datetime(2020, 1, 1, 12)),
+        )
+        user.set_password("testPw1234#!")
+        user.save(update_fields=["password"])
+
+        url = reverse("login")
+        payload = {"username": "unconfirmed@example.com", "password": "testPw1234#!"}
+        login_response = self.client.post(url, payload)
+
+        self.assertRedirects(
+            login_response,
+            reverse("registration_email_sent", kwargs={"email": user.email}) + "?source=connexion",
+            status.HTTP_302_FOUND,
+            fetch_redirect_response=False,
+        )
+        self.assertIsNone(self.client.session.get("_auth_user_id"))
+        self.assertEqual(len(mail.outbox), 1)
+
     @override_settings(EMAIL_CONFIRMATION_REQUIRED_FROM=datetime.date(2027, 1, 1))
     def test_login_with_unconfirmed_email_and_wrong_password_does_not_send_the_confirmation_email(self):
         user = UserFactory(

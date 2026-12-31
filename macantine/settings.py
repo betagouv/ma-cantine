@@ -266,8 +266,13 @@ LOGOUT_REDIRECT_URL = "/"
 LOGIN_URL = "/s-identifier"
 # lifetime of the password reset links (the email confirmation links use Django's default PASSWORD_RESET_TIMEOUT: 3 days)
 PASSWORD_RESET_LINK_TIMEOUT_SECONDS = 60 * 60
-# users who created their account from this date must confirm their email to log in
-EMAIL_CONFIRMATION_REQUIRED_FROM = datetime.date(2027, 1, 1)
+# users who created their account from this date (YYYY-MM-DD) must confirm their email to log in
+# not set: all users must confirm their email
+EMAIL_CONFIRMATION_REQUIRED_FROM = (
+    datetime.date.fromisoformat(os.getenv("EMAIL_CONFIRMATION_REQUIRED_FROM"))
+    if os.getenv("EMAIL_CONFIRMATION_REQUIRED_FROM")
+    else None
+)
 
 HOSTNAME = os.getenv("HOSTNAME")
 

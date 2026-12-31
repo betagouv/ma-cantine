@@ -329,10 +329,13 @@ class User(DirtyFieldsMixin, AbstractUser):
     @property
     def must_confirm_email(self):
         """
-        The email confirmation is only required for the accounts created from EMAIL_CONFIRMATION_REQUIRED_FROM
+        If EMAIL_CONFIRMATION_REQUIRED_FROM is set, the email confirmation is only required
+        for the accounts created from this date. Otherwise it is required for all accounts.
         """
         if self.email_confirmed:
             return False
+        if settings.EMAIL_CONFIRMATION_REQUIRED_FROM is None:
+            return True
         return self.date_joined.date() >= settings.EMAIL_CONFIRMATION_REQUIRED_FROM
 
     @property

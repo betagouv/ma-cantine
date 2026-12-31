@@ -99,6 +99,14 @@ class UserModelTest(TestCase):
                 user = UserFactory(date_joined=date_joined, email_confirmed=email_confirmed)
                 self.assertEqual(user.must_confirm_email, must_confirm_email)
 
+    @override_settings(EMAIL_CONFIRMATION_REQUIRED_FROM=None)
+    def test_model_property_must_confirm_email_without_a_date(self):
+        long_ago = timezone.make_aware(datetime.datetime(2020, 1, 1, 12))
+        for email_confirmed, must_confirm_email in [(False, True), (True, False)]:
+            with self.subTest(email_confirmed=email_confirmed):
+                user = UserFactory(date_joined=long_ago, email_confirmed=email_confirmed)
+                self.assertEqual(user.must_confirm_email, must_confirm_email)
+
     def test_queryset_brevo_to_create(self):
         self.assertEqual(User.objects.count(), 2)
         self.assertEqual(User.objects.brevo_to_create().count(), 2)
