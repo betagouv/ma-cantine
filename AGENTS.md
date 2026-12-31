@@ -1,6 +1,6 @@
 # Agent Instructions for ma-cantine
 
-This file provides guidance to AI coding agents (Claude Code, GitHub Copilot, etc.) when working with code in this repository.
+This file provides guidance to AI coding agents (Claude Code, Mistral Vibe, GitHub Copilot, etc.) when working with code in this repository.
 
 ## Mission & Context
 
@@ -108,7 +108,11 @@ cd 2024-frontend && npm run dev  # Port 5173
 
 ```bash
 # Python tests (Django test runner)
-uv run python manage.py test
+# --keepdb reuses the test database (much faster); drop it once if a migration change is not picked up
+uv run python manage.py test --keepdb
+
+# Only the relevant tests, while iterating
+uv run python manage.py test --keepdb data.tests
 
 # Pre-commit check without committing
 pre-commit run --all-files
@@ -117,11 +121,20 @@ pre-commit run --all-files
 npm run lint  # (in frontend/ or 2024-frontend/)
 ```
 
+## Git & Pull Requests
+
+- Branch off `staging` and open PRs against `staging`, never `main` (`main` is only used for deployments)
+- Stacked PRs: the first PR targets `staging`, each following one branches off and targets the previous PR's branch
+- **PR titles and descriptions must be written in French**
+- PR titles must follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) (parsed by `release-please`): keep the English type prefix, e.g. `fix(Cantines): corrige ...`
+- Commit messages: French or English, no convention to follow (PRs are squashed on merge)
+- More details in [docs/ONBOARDING.md](docs/ONBOARDING.md#git--github)
+
 ## Key Files & Resources
 
-- **Full Setup Guide**: [docs/ONBOARDING.md](../docs/ONBOARDING.md) - 400+ lines, highly detailed
-- **Docker Guide**: [docs/docker.md](../docs/docker.md)
-- **Periodic Tasks (crons)**: [docs/cron.md](../docs/cron.md) - schedule, env vars, running a task manually
+- **Full Setup Guide**: [docs/ONBOARDING.md](docs/ONBOARDING.md) - 400+ lines, highly detailed
+- **Docker Guide**: [docs/docker.md](docs/docker.md)
+- **Periodic Tasks (crons)**: [docs/cron.md](docs/cron.md) - schedule, env vars, running a task manually
 - **API Schema**: Auto-generated OpenAPI at `/api/docs/` (drf-spectacular)
 - **Configuration**: `pyproject.toml` + `.env` file (see ONBOARDING for template)
 - **Deployment**: Clever Cloud via `clevercloud/` folder
@@ -168,4 +181,4 @@ uv run python manage.py compilemessages  # After updating .po files
 
 ---
 
-**Questions?** Start with [ONBOARDING.md](../docs/ONBOARDING.md) for comprehensive setup. For architecture questions, see README.md.
+**Questions?** Start with [ONBOARDING.md](docs/ONBOARDING.md) for comprehensive setup. For architecture questions, see README.md.
