@@ -139,8 +139,15 @@ class RegistrationTest(APITestCase):
             "is_dev": False,
         }
 
-        # activation email must be sent after registration
-        self.client.post(reverse("register"), payload)
+        # activation email must be sent after registration, and the user is not logged in
+        register_response = self.client.post(reverse("register"), payload)
+        self.assertRedirects(
+            register_response,
+            reverse("registration_email_sent", kwargs={"email": "test-user@example.com"}) + "?source=inscription",
+            status.HTTP_302_FOUND,
+            fetch_redirect_response=False,
+        )
+        self.assertIsNone(self.client.session.get("_auth_user_id"))
         self.assertEqual(len(mail.outbox), 1)
         self.assertEqual(mail.outbox[0].subject, "Confirmation de votre adresse email - ma cantine")
 
@@ -161,6 +168,10 @@ class RegistrationTest(APITestCase):
             fetch_redirect_response=False,
             msg_prefix=redirect_error_message,
         )
+        # the activation link confirms the email and logs the user in
+        user = User.objects.get(email="test-user@example.com")
+        self.assertTrue(user.email_confirmed)
+        self.assertEqual(self.client.session.get("_auth_user_id"), str(user.id))
 
     def test_register_with_uppercase_email_sends_the_activation_email(self):
         payload = {
@@ -192,8 +203,35 @@ class RegistrationTest(APITestCase):
 
         response = self.client.post(reverse("register"), payload)
 
-        self.assertRedirects(response, "/v2/tableau-de-bord", status.HTTP_302_FOUND, fetch_redirect_response=False)
+        self.assertRedirects(
+            response,
+            reverse("registration_email_sent", kwargs={"email": "test-dev@example.com"}) + "?source=inscription",
+            status.HTTP_302_FOUND,
+            fetch_redirect_response=False,
+        )
         self.assertTrue(User.objects.get(email="test-dev@example.com").is_dev)
+
+    def test_register_with_uppercase_and_slash_in_the_email(self):
+        payload = {
+            "first_name": "Test",
+            "last_name": "User",
+            "password1": "testPw1234#!",
+            "password2": "testPw1234#!",
+            "cgu_approved": True,
+            "email": "Test/Slash@Example.com",
+            "is_dev": False,
+        }
+
+        response = self.client.post(reverse("register"), payload)
+
+        self.assertRedirects(
+            response,
+            reverse("registration_email_sent", kwargs={"email": "Test/Slash@Example.com"}) + "?source=inscription",
+            status.HTTP_302_FOUND,
+            target_status_code=status.HTTP_200_OK,
+        )
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, ["test/slash@example.com"])
 
     def test_register_ignores_the_next_parameter(self):
         payload = {
@@ -208,7 +246,12 @@ class RegistrationTest(APITestCase):
 
         response = self.client.post(reverse("register") + "?next=/une-page", payload)
 
-        self.assertRedirects(response, "/v2/tableau-de-bord", status.HTTP_302_FOUND, fetch_redirect_response=False)
+        self.assertRedirects(
+            response,
+            reverse("registration_email_sent", kwargs={"email": "test-next@example.com"}) + "?source=inscription",
+            status.HTTP_302_FOUND,
+            fetch_redirect_response=False,
+        )
 
 
 class AccountActivationViewTest(APITestCase):
@@ -243,6 +286,20 @@ class AccountActivationViewTest(APITestCase):
         self.assertEqual(self.client.session.get("_auth_user_id"), str(user.id))
         user.refresh_from_db()
         self.assertTrue(user.email_confirmed)
+
+
+class RegisterDoneViewTest(APITestCase):
+    def test_get_page_after_registration(self):
+        url = reverse("registration_email_sent", kwargs={"email": "test-user@example.com"})
+        response = self.client.get(url + "?source=inscription")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertContains(response, "Inscription réussie !")
+
+    def test_get_page_after_resending_the_email(self):
+        url = reverse("registration_email_sent", kwargs={"email": "test-user@example.com"})
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertContains(response, "Nous avons envoyé un email à votre adresse")
 
 
 class ActivationTokenViewTest(APITestCase):
