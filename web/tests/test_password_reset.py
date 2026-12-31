@@ -76,6 +76,37 @@ class PasswordResetTest(TestCase):
         self.user.refresh_from_db()
         self.assertTrue(self.user.check_password(self.NEW_PASSWORD))
 
+    def test_password_reset_confirms_the_user_email(self):
+        """The user clicked on the link received by email: their email is confirmed"""
+        self.assertFalse(self.user.email_confirmed)
+        uidb64, token = self.request_password_reset_link()
+
+        response = self.open_password_reset_link(uidb64, token)
+        # opening the link is not enough: the password must be reset
+        self.user.refresh_from_db()
+        self.assertFalse(self.user.email_confirmed)
+
+        response = self.client.post(
+            response.url, {"new_password1": self.NEW_PASSWORD, "new_password2": self.NEW_PASSWORD}
+        )
+        self.assertRedirects(response, reverse("password_reset_complete"), fetch_redirect_response=False)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.email_confirmed)
+
+    def test_invalid_password_reset_link_does_not_confirm_the_user_email(self):
+        uidb64 = urlsafe_base64_encode(force_bytes(self.user.pk))
+
+        response = self.open_password_reset_link(uidb64, "not-a-valid-token")
+        self.assertFalse(response.context["validlink"])
+        self.client.post(
+            reverse("password_reset_confirm", kwargs={"uidb64": uidb64, "token": "set-password"}),
+            {"new_password1": self.NEW_PASSWORD, "new_password2": self.NEW_PASSWORD},
+        )
+
+        self.user.refresh_from_db()
+        self.assertFalse(self.user.email_confirmed)
+        self.assertFalse(self.user.check_password(self.NEW_PASSWORD))
+
     def test_password_reset_link_expires_after_one_hour(self):
         with freeze_time("2027-01-04 10:00:00"):
             uidb64, token = self.request_password_reset_link()
