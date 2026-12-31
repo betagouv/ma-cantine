@@ -108,6 +108,15 @@ class LoginUserForm(AuthenticationForm):
             "Saisissez une adresse électronique et un mot de passe valides. Remarquez que chacun de ces champs est sensible à la casse (différenciation des majuscules/minuscules)."
         )
 
+    def confirm_login_allowed(self, user):
+        super().confirm_login_allowed(user)
+        if user.must_confirm_email:
+            raise forms.ValidationError(
+                "Votre adresse email n'a pas encore été confirmée. "
+                "Vérifiez votre boîte mail pour trouver le lien de confirmation.",
+                code="email_not_confirmed",
+            )
+
 
 class PasswordResetUserForm(PasswordResetForm):
     def send_mail(self, subject_template_name, email_template_name, context, from_email, to_email, **kwargs):

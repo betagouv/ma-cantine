@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/3.2/ref/settings/
 """
 
+import datetime
 import logging
 import os
 import sys
@@ -265,6 +266,8 @@ LOGOUT_REDIRECT_URL = "/"
 LOGIN_URL = "/s-identifier"
 # lifetime of the password reset links (the email confirmation links use Django's default PASSWORD_RESET_TIMEOUT: 3 days)
 PASSWORD_RESET_LINK_TIMEOUT_SECONDS = 60 * 60
+# users who created their account from this date must confirm their email to log in
+EMAIL_CONFIRMATION_REQUIRED_FROM = datetime.date(2027, 1, 1)
 
 HOSTNAME = os.getenv("HOSTNAME")
 

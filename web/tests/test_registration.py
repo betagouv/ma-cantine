@@ -295,6 +295,12 @@ class RegisterDoneViewTest(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertContains(response, "Inscription réussie !")
 
+    def test_get_page_after_login_with_unconfirmed_email(self):
+        url = reverse("registration_email_sent", kwargs={"email": "test-user@example.com"})
+        response = self.client.get(url + "?source=connexion")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertContains(response, "Votre adresse email n'a pas encore été confirmée")
+
     def test_get_page_after_resending_the_email(self):
         url = reverse("registration_email_sent", kwargs={"email": "test-user@example.com"})
         response = self.client.get(url)

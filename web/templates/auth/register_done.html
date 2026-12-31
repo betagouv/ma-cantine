@@ -10,6 +10,12 @@
             <p>Nous avons envoyé un email de confirmation à votre adresse.</p>
             <p>Cliquez sur le lien dans cet email pour activer votre compte et accéder à la plateforme.</p>
         </div>
+    {% elif source == "connexion" %}
+        <h2>Votre adresse email n'a pas encore été confirmée</h2>
+        <div style="text-align: left;">
+            <p>Nous venons de vous renvoyer un email de confirmation.</p>
+            <p>Cliquez sur le lien dans cet email pour confirmer votre adresse et vous connecter.</p>
+        </div>
     {% else %}
         <h2>Nous avons envoyé un email à votre adresse</h2>
         <div style="text-align: left;">
