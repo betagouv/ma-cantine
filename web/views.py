@@ -217,7 +217,8 @@ class AccountActivationView(View):
             user.email_confirmed = True
             user.save()
             login(request, user, backend=settings.DEFAULT_AUTH_BACKEND)
-            return redirect(reverse_lazy("app"))
+            # the dashboard displays a success message when it gets this parameter
+            return redirect("/v2/tableau-de-bord?email-confirme=true")
         else:
             return redirect(reverse_lazy("invalid_token"))
 

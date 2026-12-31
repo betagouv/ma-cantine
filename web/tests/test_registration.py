@@ -163,7 +163,7 @@ class RegistrationTest(APITestCase):
         redirect_error_message = f"\nEmail body:\n{no_line_break}" + f"\n\nUIDB64: {uidb64}\n\nTOKEN: {token}"
         self.assertRedirects(
             activation_response,
-            reverse("app"),
+            "/v2/tableau-de-bord?email-confirme=true",
             status.HTTP_302_FOUND,
             fetch_redirect_response=False,
             msg_prefix=redirect_error_message,
@@ -282,7 +282,9 @@ class AccountActivationViewTest(APITestCase):
 
         response = self.client.get(reverse("activate", kwargs={"uidb64": uidb64, "token": token}))
 
-        self.assertRedirects(response, reverse("app"), status.HTTP_302_FOUND, fetch_redirect_response=False)
+        self.assertRedirects(
+            response, "/v2/tableau-de-bord?email-confirme=true", status.HTTP_302_FOUND, fetch_redirect_response=False
+        )
         self.assertEqual(self.client.session.get("_auth_user_id"), str(user.id))
         user.refresh_from_db()
         self.assertTrue(user.email_confirmed)

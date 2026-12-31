@@ -1,5 +1,6 @@
 <script setup>
-import { ref, computed } from "vue"
+import { ref, computed, onMounted } from "vue"
+import { useRoute, useRouter } from "vue-router"
 import { computedAsync } from "@vueuse/core"
 import { storeToRefs } from "pinia"
 import { useRootStore } from "@/stores/root"
@@ -23,6 +24,22 @@ const store = useRootStore()
 const lastYear = window.TELEDECLARATION_YEAR
 const isLoading = ref(true)
 const forceRenderCanteens = ref(0)
+
+/* EMAIL CONFIRMATION */
+// the user is redirected here with this parameter after clicking on the link of the confirmation email
+const route = useRoute()
+const router = useRouter()
+onMounted(() => {
+  if (route.query["email-confirme"] !== "true") return
+  store.notify({
+    title: "Adresse email confirmée",
+    status: "success",
+    message: "Votre adresse email est confirmée, vous êtes maintenant connecté.",
+  })
+  const query = { ...route.query }
+  delete query["email-confirme"]
+  router.replace({ query })
+})
 
 /* BUTTON */
 const links = [
