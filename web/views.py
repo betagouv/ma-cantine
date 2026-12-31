@@ -11,7 +11,7 @@ from django.http import HttpResponse, HttpResponseRedirect
 from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
 from django.utils.cache import patch_response_headers
-from django.utils.http import url_has_allowed_host_and_scheme, urlsafe_base64_decode
+from django.utils.http import urlsafe_base64_decode
 from django.views.decorators.clickjacking import xframe_options_exempt
 from django.views.generic import FormView, TemplateView, View
 from magicauth.views import LoginView as MagicauthLoginView
@@ -124,12 +124,8 @@ class RegisterUserView(FormView):
             self.success_url = reverse_lazy("registration_email_sent_error", kwargs={"email": email})
             return super().form_valid(form)
         else:
-            next_url = self.request.GET.get("next")
-            if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts=None):
-                self.success_url = next_url
-            else:
-                has_canteens = not self.request.user.is_anonymous and self.request.user.canteens.count() > 0
-                self.success_url = reverse_lazy("app") if has_canteens else "/v2/tableau-de-bord"
+            has_canteens = not self.request.user.is_anonymous and self.request.user.canteens.count() > 0
+            self.success_url = reverse_lazy("app") if has_canteens else "/v2/tableau-de-bord"
             return super().form_valid(form)
 
 

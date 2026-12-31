@@ -73,7 +73,7 @@
             <v-btn @click="claimCanteen" outlined color="primary">Rejoindre cet établissement</v-btn>
           </div>
           <div v-else>
-            <a :href="`/creer-mon-compte?next=${currentPage}`">Créez votre compte</a>
+            <a href="/creer-mon-compte">Créez votre compte</a>
             ou
             <a :href="`/s-identifier?next=${currentPage}`">connectez-vous</a>
             pour le rejoindre.

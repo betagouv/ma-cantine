@@ -178,6 +178,21 @@ class RegistrationTest(APITestCase):
         self.assertRedirects(response, "/v2/tableau-de-bord", status.HTTP_302_FOUND, fetch_redirect_response=False)
         self.assertTrue(User.objects.get(email="test-dev@example.com").is_dev)
 
+    def test_register_ignores_the_next_parameter(self):
+        payload = {
+            "first_name": "Test",
+            "last_name": "User",
+            "password1": "testPw1234#!",
+            "password2": "testPw1234#!",
+            "cgu_approved": True,
+            "email": "test-next@example.com",
+            "is_dev": False,
+        }
+
+        response = self.client.post(reverse("register") + "?next=/une-page", payload)
+
+        self.assertRedirects(response, "/v2/tableau-de-bord", status.HTTP_302_FOUND, fetch_redirect_response=False)
+
 
 class AccountActivationViewTest(APITestCase):
     def test_activating_already_confirmed_account_redirects_to_login(self):
