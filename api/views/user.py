@@ -6,6 +6,7 @@ from django.http import JsonResponse
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 from drf_spectacular.utils import extend_schema, extend_schema_view
+from magicauth.models import MagicToken
 from oauth2_provider.contrib.rest_framework import TokenHasResourceScope
 from rest_framework import status
 from rest_framework.exceptions import PermissionDenied
@@ -78,6 +79,8 @@ class UpdateUserView(UpdateAPIView):
 
         if previous_email != new_email:
             self.unconfirm_email(serializer.instance)
+            # the magic links already sent to the previous email must not log in (nor confirm the new email)
+            MagicToken.objects.filter(user=serializer.instance).delete()
             self.send_confirmation_email(new_email, serializer.instance)
             logger.info(f"Email changed for {self.request.user.id} : {new_email}")
 
