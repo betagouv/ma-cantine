@@ -12,7 +12,7 @@ workflows:
     '.github/workflows/cache-warmup.yml':
         - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'
-        - 'actions/setup-node@v7.1.0'
+        - 'actions/setup-node@v7.2.0'
         - 'actions/setup-python@v7.1.0'
         - 'astral-sh/setup-uv@v10.4.0'
     '.github/workflows/clever-cloud-review-app.yml':
@@ -29,13 +29,13 @@ workflows:
         - 'astral-sh/setup-uv@v10.4.0'
     '.github/workflows/frontend.yml':
         - 'actions/checkout@v7.0.1'
-        - 'actions/setup-node@v7.1.0'
+        - 'actions/setup-node@v7.2.0'
     '.github/workflows/pr-auto-reviewers-and-assignee.yml':
         - 'kentaro-m/auto-assign-action@v2.0.2'
     '.github/workflows/pre-commit.yml':
         - 'actions/cache@v6.1.0'
         - 'actions/checkout@v7.0.1'
-        - 'actions/setup-node@v7.1.0'
+        - 'actions/setup-node@v7.2.0'
         - 'astral-sh/setup-uv@v10.4.0'
     '.github/workflows/release-please-pr-title-check.yml':
         - 'amannn/action-semantic-pull-request@v6.1.4'
@@ -52,9 +52,9 @@ dependencies:
         commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
         owner_id: 44036562
         repo_id: 197814629
-    'actions/setup-node@v7.1.0':
-        ref: 'v7.1.0'
-        commit: 'sha1-949feb2413d6458794dcd2491c4babbbce0c15c1'
+    'actions/setup-node@v7.2.0':
+        ref: 'v7.2.0'
+        commit: 'sha1-8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce'
         owner_id: 44036562
         repo_id: 189476904
     'actions/setup-python@v7.1.0':
