@@ -68,6 +68,8 @@ select
     -- restaurant
     c.id                                                        as canteen_id,
     c.siret,
+    -- renseigné par l'application pour les cantines sans SIRET (satellites de groupe surtout)
+    c.siren_unite_legale,
     c.nom,
     c.groupe_id,
     g.nom                                                       as groupe_nom,
@@ -78,6 +80,7 @@ select
     c.nbre_repas_jour,
     c.nbre_repas_an,
     c.date_creation::date                                       as date_inscription,  -- UTC
+    c.date_modification                                         as date_modification_inscription,  -- UTC
 
     -- périmètre
     p.perimetre_key,
@@ -85,6 +88,20 @@ select
     p.pole_ministeriel,
     p.ordre_affichage,
     p.est_armees,
+    -- direction : préfixe du nom, avant le premier « - » entouré d'espaces. Préfixes arrêtés par les
+    -- ministères et la DGAL (21/12/2026) ; tout autre nom de la Justice et du MEF : « Sans préfixe »
+    case
+        when p.perimetre_key not in ('justice_hors_pjj', 'justice_pjj', 'economie') then null
+        when
+            p.perimetre_key in ('justice_hors_pjj', 'justice_pjj')
+            and split_part(c.nom, ' - ', 1) in ('RA', 'DGAP_RD', 'DGAP_RM', 'DPJJ')
+            then split_part(c.nom, ' - ', 1)
+        when
+            p.perimetre_key = 'economie'
+            and split_part(c.nom, ' - ', 1) in ('DGFiP', 'ASFR', 'Insee', 'DGDDI')
+            then split_part(c.nom, ' - ', 1)
+        else 'Sans préfixe'
+    end                                                         as direction,
 
     -- secteur : les libellés ne contiennent pas de virgule (macro libelles_secteurs)
     c.secteurs,
@@ -107,10 +124,18 @@ select
     -- statut de l'année
     s.annee,
     s.statut_td,
+    -- les deux publics de relance (décision DGAL du 15/12/2026) ; une TD déposée mais non retenue
+    -- est à corriger, donc du côté « saisie commencée »
+    case
+        when s.statut_td = 'Télédéclaré'                            then 'Télédéclaré'
+        when s.statut_td = 'En cours' or s.td_deposee_non_retenue   then 'Saisie commencée, non télédéclarée'
+        else                                                             'Aucune saisie'
+    end                                                         as statut_relance,
     s.teledeclaration_id,
     s.date_teledeclaration,
     s.date_debut_saisie,
     s.date_modification_saisie,
+    s.date_modification_bilan,
     s.td_complete,
     s.td_generee_par_groupe,
     s.en_cours_via_groupe,
@@ -145,6 +170,9 @@ select
     t.valeur_egalim_agg,
     t.valeur_viandes_et_poissons,
     t.valeur_viandes_et_poissons_egalim,
+    -- total sans condition : dénominateur de la part d'origine France du bilan SPE, où l'origine
+    -- non renseignée compte pour zéro
+    t.valeur_viandes_volailles,
     -- origine France des viandes et volailles, seulement si la TD renseigne les deux valeurs
     case
         when t.valeur_viandes_volailles_france is not null then t.valeur_viandes_volailles
@@ -153,23 +181,28 @@ select
         when t.valeur_viandes_volailles is not null then t.valeur_viandes_volailles_france
     end                                                         as valeur_viandes_volailles_france,
 
-    -- objectifs, seuils selon la zone (même règle que les atteint_* de mart_teledeclarations)
+    -- objectifs, seuils selon l'année et le territoire (macro seuil_egalim, même règle que les
+    -- atteint_* de mart_teledeclarations)
     t.atteint_bio,
     t.atteint_egalim,
     t.atteint_viandes_et_poissons_egalim,
-    case
-        when t.teledeclaration_id is null           then null
-        when t.cantine_departement = '976'          then 'Mayotte : 5 % dont 2 % de bio'
-        when t.cantine_objectif_zone_geo = 'droms'  then 'DROM : 20 % dont 5 % de bio'
-        else                                             'Métropole : 50 % dont 20 % de bio'
-    end                                                         as seuil_applicable,
+    -- pour tous les restaurants : département figé dans la TD s'il y en a une, sinon département actuel
+    {{ seuil_egalim(
+        'libelle',
+        's.annee',
+        'case when t.teledeclaration_id is not null then t.cantine_departement else c.departement end'
+    ) }}                                                        as seuil_applicable,
 
     -- végétarien, diversification
     t.choix_multiple,
     t.atteint_vege_quotidien,
     t.td_volet_diversification_complet,
 
-    -- gaspillage (filtre 10 à 500 g par couvert déjà appliqué dans mart_teledeclarations)
+    -- gaspillage, volet déclaratif de la TD
+    t.diag_gaspi                                                as diagnostic_gaspillage,
+    t.plan_action_gaspi                                         as plan_action_gaspillage,
+
+    -- gaspillage, mesures (filtre 10 à 500 g par couvert déjà appliqué dans mart_teledeclarations)
     t.gaspi_total_mass_kg,
     t.gaspi_meal_count,
     t.gaspi_g_par_couvert,
