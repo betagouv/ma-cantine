@@ -484,7 +484,7 @@ typing-extensions==4.16.0
     #   referencing
     #   snowplow-tracker
     #   typing-inspection
-typing-inspection==0.4.4
+typing-inspection==0.4.5
     # via pydantic
 tzdata==2026.3 ; sys_platform == 'win32'
     # via
