@@ -9,7 +9,6 @@ models:
       au parlement (mart_teledeclarations). Les noms de colonnes reprennent ceux du modèle
       Metabase 964. Les chaînes vides sont remplacées par null sur toutes les colonnes texte
       où les données en contenaient (relevé du 05/10/2026).
-      Les tests de ce mart ne tournent qu'en dev : la tâche de nuit lance `dbt run`, pas `dbt test`.
     tests:
       - dbt_utils.expression_is_true:
           expression: "(recherche_entreprises_statut is null) = (recherche_entreprises_source is null)"
@@ -73,9 +72,10 @@ models:
           `justice_pjj` et `justice_hors_pjj` donnent tous deux « Justice », comme le RNC.
       - name: groupe_spe
         description: >
-          Regroupement SPE du ministère (macro `groupe_spe`) : MTE, MEJSESR, Justice,
-          Ministères sociaux, AAI, ATE ; les autres ministères gardent leur code. Même règle
-          que `cantine_groupe_spe` de mart_teledeclarations.
+          Regroupement du ministère de tutelle utilisé pour le suivi de l'État (SPE) : par exemple
+          MTE pour Écologie et Mer, Justice pour PJJ et hors PJJ, ATE pour l'administration
+          territoriale. Les ministères non regroupés gardent leur code. Même règle que
+          `cantine_groupe_spe` de mart_teledeclarations.
         tests:
           - accepted_values:
               values: ['MTE', 'MEJSESR', 'Justice', 'Ministères sociaux', 'AAI', 'ATE',
@@ -311,10 +311,13 @@ models:
 
   - name: mart_teledeclarations
     description: >
-      Une ligne par télédéclaration soumise (status = SUBMITTED).
-      Exclut les cantines de type groupe et les diagnostics sans valeur totale ou bio.
-      Source actuelle : diagnostics_raw. Les infos cantine viennent du canteen_snapshot JSON.
-      Les colonnes sont préfixées cantine_ pour distinguer les infos cantine des données d'appro.
+      Une ligne par cantine et par année de données ayant une télédéclaration (TD) retenue pour les
+      statistiques, mêmes règles que l'observatoire. Les cantines dont le groupe ou la cuisine
+      centrale a déclaré ont leur propre ligne. Exclus : les groupes et cuisines centrales, et les
+      TD invalides (cantine supprimée ou sans SIRET ni SIREN, valeur totale ou bio vide, valeurs
+      aberrantes ou incohérentes). Les colonnes `cantine_*` décrivent la cantine au moment de la TD,
+      pas aujourd'hui (voir mart_cantines pour l'état du jour). Montants en euros hors taxes.
+      Données complètes à partir de 2022.
     tests:
       # 2022 exclue : deux diagnostics orphelins, sans cantine (TD 8501), font échouer ce test
       # et le not_null de canteen_id. Données 2022 peu utilisées pour les statistiques.
@@ -327,29 +330,45 @@ models:
     columns:
       - name: teledeclaration_id
         description: >
-          Identifiant de la télédéclaration. Non unique — plusieurs cantines satellites
-          peuvent partager le même teledeclaration_id lorsqu'elles sont déclarées par un groupe.
+          Identifiant de la télédéclaration. Non unique : les TD générées pour les cantines d'un
+          groupe portent toutes l'identifiant de la TD du groupe. Pour compter des cantines,
+          utiliser canteen_id.
         tests:
           - not_null
       - name: canteen_id
         description: >
-          Identifiant de la cantine. Non unique — une cantine peut télédéclarer chaque année.
-          La combinaison (canteen_id, annee) est unique.
+          Identifiant de la cantine. Non unique : une cantine peut télédéclarer chaque année. La
+          combinaison (canteen_id, annee) est unique, sauf pour deux TD 2022 sans cantine.
         tests:
           # 2022 exclue : voir le test d'unicité du modèle (diagnostics orphelins de la TD 8501)
           - not_null:
               config:
                 where: "annee != 2022"
       - name: annee
-        description: Année de déclaration.
+        description: >
+          Année des données déclarées (année n). La télédéclaration est faite pendant la campagne de
+          l'année suivante.
         tests:
           - not_null
       - name: version
-        description: Version du format de télédéclaration.
+        description: Version du format de télédéclaration, numéro interne à l'application.
+      - name: date_creation
+        description: Date et heure de création du bilan sur ma cantine, avant sa télédéclaration.
+      - name: date_modification
+        description: >
+          Date et heure de dernière modification du bilan. Peut être postérieure à la
+          télédéclaration (correction, reprise de données par l'équipe).
       - name: date_teledeclaration
-        description: Date à laquelle la télédéclaration a été soumise.
+        description: Date et heure auxquelles la télédéclaration a été soumise.
       - name: diagnostic_type
-        description: Type de diagnostic (SIMPLE ou COMPLETE).
+        description: >
+          Type de bilan, SIMPLE (télédéclaration simplifiée) ou COMPLETE (détaillée, par famille de
+          produits et par label). Vide pour une partie des TD 2021 à 2024, surtout 2023 : elles se
+          lisent comme des TD simplifiées.
+      - name: teledeclaration_mode
+        description: >
+          Mode de télédéclaration. Toujours SITE dans ce mart : une ligne par cantine, y compris
+          quand le groupe ou la cuisine centrale a déclaré pour elle.
       - name: cantine_nom
         description: Nom de la cantine au moment de la télédéclaration (snapshot).
       - name: cantine_siret
@@ -362,15 +381,16 @@ models:
         description: Nombre de repas par an au moment de la télédéclaration.
       - name: cantine_type_gestion
         description: >
-          Mode de gestion de la cantine, en code. Les `''` hérités des snapshots sont conservés :
-          les colonnes existantes de ce mart ne doivent pas changer de valeur.
+          Mode de gestion de la cantine au moment de la TD, en code : direct (gestion directe) ou
+          conceded (gestion concédée). Les `''` hérités des snapshots sont conservés.
         tests:
           - accepted_values:
               values: ['direct', 'conceded', '']
       - name: cantine_type_production
         description: >
-          Type de production de la cantine, en code. Les groupes et cuisines centrales sont exclus
-          du mart. Les `''` hérités des snapshots sont conservés.
+          Type de production de la cantine au moment de la TD, en code : site (cuisine sur place) ou
+          site_cooked_elsewhere (repas livrés). Les groupes et les cuisines centrales sont exclus du
+          mart. Les `''` hérités des snapshots sont conservés.
         tests:
           - accepted_values:
               values: ['site', 'site_cooked_elsewhere', '']
@@ -386,105 +406,816 @@ models:
           cantine en a plusieurs. Règle propre à dbt : pour la liste complète, voir `cantine_secteurs`.
       - name: cantine_categorie
         description: >
-          Catégorie du premier secteur seulement, au moment de la TD. Règle créée dans dbt :
-          l'application, l'ancien ETL et le RNC utilisent la liste complète des catégories
-          (voir `cantine_categories`). Conservée car le rapport 2026 l'utilise (question 3639) ;
-          la règle du rapport 2027 reste à choisir avec ses rédacteurs.
+          Catégorie du premier secteur seulement, au moment de la TD. Règle créée dans dbt et
+          utilisée par le rapport au parlement 2026. L'application, l'observatoire et le RNC
+          utilisent la liste complète des catégories : voir `cantine_categories`, à préférer pour
+          une nouvelle analyse.
+      - name: cantine_line_ministry
+        description: >
+          Ministère de tutelle au moment de la TD, en code. Le code `justice` de l'application est
+          éclaté en `justice_pjj` (secteur `social_pjj`) et `justice_hors_pjj`. Vide (null ou `''`)
+          hors restauration de l'État. Libellé dans `cantine_ministere_tutelle_lib`.
       - name: cantine_groupe_spe
         description: >
-          Regroupement SPE du ministère au moment de la TD : MTE, MEJSESR, Justice,
-          Ministères sociaux, AAI, ATE ; les autres ministères gardent leur code, y compris le
-          code retiré `autre` et la chaîne vide, hérités d'anciennes TD. Même règle que la macro
-          `groupe_spe` utilisée par `groupe_spe` de mart_cantines.
+          Regroupement du ministère de tutelle utilisé pour le suivi de l'État (SPE), au moment de
+          la TD : par exemple MTE pour Écologie et Mer, Justice pour PJJ et hors PJJ, ATE pour
+          l'administration territoriale. Les ministères non regroupés gardent leur code, y compris
+          le code retiré `autre` et la chaîne vide, hérités d'anciennes TD. Même règle que
+          `groupe_spe` de mart_cantines.
         tests:
           - accepted_values:
               values: ['MTE', 'MEJSESR', 'Justice', 'Ministères sociaux', 'AAI', 'ATE',
                        'affaires_etrangeres', 'agriculture', 'armee', 'territoires', 'culture',
                        'economie', 'transformation', 'interieur', 'premier_ministre', 'autre', '']
-      - name: cantine_ministere_tutelle
-        description: Ministère de tutelle pour les cantines SPE.
-      - name: cantine_spe
-        description: Vrai si la cantine est sous périmètre ministériel.
+      - name: cantine_is_filled
+        description: >
+          Vrai si la fiche de la cantine était complète au moment de la TD. Vide pour une partie des
+          TD, l'information n'étant pas toujours enregistrée.
+      - name: cantine_generated_from_groupe_diagnostic
+        description: >
+          Vrai si la TD a été générée automatiquement depuis celle du groupe de la cantine, faux si
+          la cantine a déclaré elle-même.
       - name: cantine_departement
-        description: Code département de la cantine.
+        description: Code du département de la cantine au moment de la TD.
+      - name: cantine_lib_departement
+        description: Libellé du département de la cantine au moment de la TD.
       - name: cantine_region
-        description: Code région de la cantine.
+        description: Code de la région de la cantine au moment de la TD.
+      - name: cantine_lib_region
+        description: Libellé de la région de la cantine au moment de la TD.
       - name: cantine_code_insee_commune
-        description: Code INSEE de la commune.
+        description: Code INSEE de la commune de la cantine au moment de la TD.
+      - name: cantine_lib_commune
+        description: Libellé de la commune de la cantine au moment de la TD.
+      - name: cantine_epci
+        description: Code SIREN de l'EPCI (intercommunalité) de la cantine au moment de la TD.
+      - name: cantine_lib_epci
+        description: Libellé de l'EPCI (intercommunalité) de la cantine au moment de la TD.
+      - name: cantine_pat_liste
+        description: >
+          Codes des projets alimentaires territoriaux (PAT) de la cantine au moment de la TD,
+          séparés par `, `. Chaîne vide sans PAT.
+      - name: cantine_pat_lib_liste
+        description: >
+          Libellés des projets alimentaires territoriaux (PAT) de la cantine, séparés par `, `, dans
+          l'ordre alphabétique. Reconstruits depuis le référentiel actuel des PAT à partir de
+          `cantine_pat_liste`. Vide sans PAT.
+      - name: cantine_nbre_cantines_region
+        description: >
+          Colonne toujours vide, à ne pas utiliser. Conservée pour ne pas casser les questions
+          existantes.
+      - name: cantine_objectif_zone_geo
+        description: >
+          Zone géographique de la cantine : droms (code département à 3 chiffres, donc tout
+          l'outre-mer) ou france_metropolitaine. Vide sans département.
       - name: email_gestionnaire
-        description: Email du déclarant (applicant).
+        description: Courriel de la personne qui a fait la télédéclaration. Donnée personnelle.
+      - name: cantine_declaration_donnees_2022
+        description: >
+          Vrai si la cantine a une télédéclaration valide pour les données 2022, quelle que soit
+          l'année de la ligne.
+      - name: cantine_declaration_donnees_2023
+        description: >
+          Vrai si la cantine a une télédéclaration valide pour les données 2023, quelle que soit
+          l'année de la ligne.
+      - name: cantine_declaration_donnees_2024
+        description: >
+          Vrai si la cantine a une télédéclaration valide pour les données 2024, quelle que soit
+          l'année de la ligne.
+      - name: cantine_declaration_donnees_2025
+        description: >
+          Vrai si la cantine a une télédéclaration valide pour les données 2025, quelle que soit
+          l'année de la ligne.
+      - name: iso_2024_2025
+        description: >
+          Vrai si la cantine a une télédéclaration valide en 2024 et en 2025, quelle que soit
+          l'année de la ligne. Filtre d'un échantillon constant pour comparer les deux années.
+      - name: iso_2023_2024_2025
+        description: >
+          Vrai si la cantine a une télédéclaration valide en 2023, 2024 et 2025, quelle que soit
+          l'année de la ligne. Filtre d'un échantillon constant pour comparer les trois années.
+      - name: iso_2022_2023_2024_2025
+        description: >
+          Vrai si la cantine a une télédéclaration valide chaque année de 2022 à 2025, quelle que
+          soit l'année de la ligne. Filtre d'un échantillon constant pour comparer les quatre
+          années.
       - name: valeur_totale
-        description: Valeur totale des achats alimentaires (€).
-      - name: valeur_bio
-        description: Valeur des achats bio (€).
-      - name: valeur_egalim_avec_bio
-        description: Valeur totale EGalim bio inclus (€).
-      - name: valeur_egalim_sans_bio
-        description: Valeur EGalim hors bio (€).
+        description: Valeur totale des achats alimentaires de l'année (€ HT).
+      - name: valeur_bio_dont_commerce_equitable
+        description: >
+          Part des achats bio également issue du commerce équitable (€ HT), comprise dans la valeur
+          bio. Demandée à partir des données 2025.
+      - name: valeur_bio_agg
+        description: >
+          Valeur des achats bio (€ HT). TD simplifiée : valeur saisie. TD détaillée : somme des 8
+          familles de produits. À utiliser pour toute part de bio, en somme / somme.
+      - name: valeur_siqo_agg
+        description: >
+          Valeur des achats sous signe officiel de qualité et d'origine hors bio (SIQO) : Label
+          rouge, AOC/AOP, IGP, STG (€ HT). TD simplifiée : valeur saisie. TD détaillée : somme des 8
+          familles de produits.
+      - name: valeur_externalites_performance_agg
+        description: >
+          Valeur des achats choisis selon leurs coûts imputés aux externalités environnementales ou
+          leurs performances en matière environnementale (€ HT). TD simplifiée : valeur saisie. TD
+          détaillée : somme des 8 familles de produits.
+      - name: valeur_egalim_autres_agg
+        description: >
+          Valeur des autres achats EGalim : HVE, pêche durable, région ultrapériphérique (RUP),
+          commerce équitable hors bio, produits fermiers (€ HT). TD simplifiée : valeur saisie. TD
+          détaillée : somme des 8 familles de produits.
+      - name: valeur_egalim_autres_dont_commerce_equitable
+        description: >
+          Part des autres achats EGalim issue du commerce équitable hors bio (€ HT), comprise dans
+          la valeur des autres achats EGalim. Demandée à partir des données 2025.
+      - name: valeur_egalim_agg
+        description: >
+          Valeur totale des achats EGalim, bio compris (€ HT) : bio + SIQO + externalités et
+          performance + autres EGalim. À utiliser pour toute part EGalim, en somme / somme.
+      - name: valeur_egalim_agg_v2
+        description: >
+          Ancienne variante de `valeur_egalim_agg`, calculée dans dbt sur les seules valeurs
+          simplifiées. Sous-estimée pour une partie des TD détaillées : utiliser
+          `valeur_egalim_agg`.
+      - name: valeur_egalim_hors_bio_agg
+        description: >
+          Valeur des achats EGalim hors bio (€ HT) : SIQO + externalités et performance + autres
+          EGalim.
       - name: valeur_siqo
-        description: Valeur des produits sous SIQO (€).
+        description: >
+          Valeur simplifiée des produits sous SIQO hors bio (€ HT). Vide pour quelques TD détaillées
+          : préférer `valeur_siqo_agg`.
       - name: valeur_externalites_performance
-        description: Valeur des produits externalités/performance (€).
+        description: >
+          Valeur simplifiée des produits externalités ou performance environnementale (€ HT). Vide
+          pour quelques TD détaillées : préférer `valeur_externalites_performance_agg`.
       - name: valeur_egalim_autres
-        description: Valeur des autres produits EGalim (€).
+        description: >
+          Valeur simplifiée des autres produits EGalim (€ HT). Vide pour quelques TD détaillées :
+          préférer `valeur_egalim_autres_agg`.
       - name: valeur_viandes_volailles
-        description: Valeur totale viandes et volailles (€).
+        description: >
+          Valeur totale des viandes et volailles fraîches ou surgelées, EGalim ou non (€ HT). Vide
+          si non renseignée.
       - name: valeur_produits_de_la_mer
-        description: Valeur totale produits de la mer (€).
+        description: >
+          Valeur totale des poissons et produits de la mer et de l'aquaculture, EGalim ou non (€
+          HT). Vide si non renseignée.
+      - name: valeur_charcuterie
+        description: >
+          Valeur totale, charcuterie (€ HT). Somme des labels EGalim et du hors EGalim, calculée
+          dans dbt. Vide si aucun détail n'est renseigné, donc pour la plupart des TD simplifiées.
+      - name: valeur_fruits_et_legumes
+        description: >
+          Valeur totale, fruits et légumes frais ou surgelés (€ HT). Somme des labels EGalim et du
+          hors EGalim, calculée dans dbt. Vide si aucun détail n'est renseigné, donc pour la plupart
+          des TD simplifiées.
+      - name: valeur_produits_laitiers
+        description: >
+          Valeur totale, produits laitiers, beurre et œufs (€ HT). Somme des labels EGalim et du
+          hors EGalim, calculée dans dbt. Vide si aucun détail n'est renseigné, donc pour la plupart
+          des TD simplifiées.
+      - name: valeur_boulangerie
+        description: >
+          Valeur totale, boulangerie et pâtisserie fraîches (€ HT). Somme des labels EGalim et du
+          hors EGalim, calculée dans dbt. Vide si aucun détail n'est renseigné, donc pour la plupart
+          des TD simplifiées.
+      - name: valeur_boissons
+        description: >
+          Valeur totale, boissons (€ HT). Somme des labels EGalim et du hors EGalim, calculée dans
+          dbt. Vide si aucun détail n'est renseigné, donc pour la plupart des TD simplifiées.
+      - name: valeur_autres
+        description: >
+          Valeur totale, autres produits frais, surgelés et d'épicerie (€ HT). Somme des labels
+          EGalim et du hors EGalim, calculée dans dbt. Vide si aucun détail n'est renseigné, donc
+          pour la plupart des TD simplifiées.
       - name: valeur_viandes_volailles_egalim
-        description: Valeur EGalim viandes et volailles (€).
+        description: Valeur EGalim des viandes et volailles, bio compris (€ HT).
       - name: valeur_produits_de_la_mer_egalim
-        description: Valeur EGalim produits de la mer (€).
+        description: Valeur EGalim des produits de la mer et de l'aquaculture, bio compris (€ HT).
       - name: valeur_viandes_et_poissons
-        description: Somme viandes volailles + produits de la mer (€).
+        description: >
+          Viandes et volailles + produits de la mer (€ HT). Une valeur absente compte pour 0.
       - name: valeur_viandes_et_poissons_egalim
-        description: Somme EGalim viandes volailles + produits de la mer (€).
+        description: >
+          Viandes et volailles EGalim + produits de la mer EGalim (€ HT). Une valeur absente compte
+          pour 0.
+      - name: total_origine_france
+        description: >
+          Somme des achats d'origine France des 8 familles de produits (€ HT). Vaut 0 quand
+          l'origine n'est pas renseignée : impossible de distinguer « rien de France » de « non
+          renseigné ». Une part calculée sur toutes les TD est donc sous-estimée.
       - name: valeur_viandes_volailles_france
-        description: Valeur viandes volailles d'origine France (€).
+        description: >
+          Viandes et volailles fraîches ou surgelées, origine France (€ HT). Vide si l'origine n'est
+          pas renseignée.
       - name: valeur_charcuterie_france
-        description: Valeur charcuterie d'origine France (€).
+        description: Charcuterie, origine France (€ HT). Vide si l'origine n'est pas renseignée.
       - name: valeur_produits_de_la_mer_france
-        description: Valeur produits de la mer d'origine France (€).
+        description: >
+          Produits de la mer et de l'aquaculture, origine France (€ HT). Vide si l'origine n'est pas
+          renseignée.
       - name: valeur_fruits_et_legumes_france
-        description: Valeur fruits et légumes d'origine France (€).
+        description: >
+          Fruits et légumes frais ou surgelés, origine France (€ HT). Vide si l'origine n'est pas
+          renseignée.
       - name: valeur_produits_laitiers_france
-        description: Valeur produits laitiers d'origine France (€).
+        description: >
+          Produits laitiers, beurre et œufs, origine France (€ HT). Vide si l'origine n'est pas
+          renseignée.
       - name: valeur_boulangerie_france
-        description: Valeur boulangerie d'origine France (€).
+        description: >
+          Boulangerie et pâtisserie fraîches, origine France (€ HT). Vide si l'origine n'est pas
+          renseignée.
       - name: valeur_boissons_france
-        description: Valeur boissons d'origine France (€).
+        description: Boissons, origine France (€ HT). Vide si l'origine n'est pas renseignée.
       - name: valeur_autres_france
-        description: Valeur autres produits d'origine France (€).
+        description: >
+          Autres produits frais, surgelés et d'épicerie, origine France (€ HT). Vide si l'origine
+          n'est pas renseignée.
+      - name: valeur_viandes_volailles_bio
+        description: >
+          Viandes et volailles fraîches ou surgelées, bio (€ HT). Renseigné surtout dans les TD
+          détaillées.
+      - name: valeur_produits_de_la_mer_bio
+        description: >
+          Produits de la mer et de l'aquaculture, bio (€ HT). Renseigné surtout dans les TD
+          détaillées.
+      - name: valeur_fruits_et_legumes_bio
+        description: >
+          Fruits et légumes frais ou surgelés, bio (€ HT). Renseigné surtout dans les TD détaillées.
+      - name: valeur_charcuterie_bio
+        description: Charcuterie, bio (€ HT). Renseigné surtout dans les TD détaillées.
+      - name: valeur_produits_laitiers_bio
+        description: >
+          Produits laitiers, beurre et œufs, bio (€ HT). Renseigné surtout dans les TD détaillées.
+      - name: valeur_boulangerie_bio
+        description: >
+          Boulangerie et pâtisserie fraîches, bio (€ HT). Renseigné surtout dans les TD détaillées.
+      - name: valeur_boissons_bio
+        description: Boissons, bio (€ HT). Renseigné surtout dans les TD détaillées.
+      - name: valeur_autres_bio
+        description: >
+          Autres produits frais, surgelés et d'épicerie, bio (€ HT). Renseigné surtout dans les TD
+          détaillées.
+      - name: valeur_viandes_volailles_label_rouge
+        description: >
+          Viandes et volailles fraîches ou surgelées, Label rouge (€ HT). Renseigné surtout dans les
+          TD détaillées.
+      - name: valeur_produits_de_la_mer_label_rouge
+        description: >
+          Produits de la mer et de l'aquaculture, Label rouge (€ HT). Renseigné surtout dans les TD
+          détaillées.
+      - name: valeur_fruits_et_legumes_label_rouge
+        description: >
+          Fruits et légumes frais ou surgelés, Label rouge (€ HT). Renseigné surtout dans les TD
+          détaillées.
+      - name: valeur_charcuterie_label_rouge
+        description: Charcuterie, Label rouge (€ HT). Renseigné surtout dans les TD détaillées.
+      - name: valeur_produits_laitiers_label_rouge
+        description: >
+          Produits laitiers, beurre et œufs, Label rouge (€ HT). Renseigné surtout dans les TD
+          détaillées.
+      - name: valeur_boulangerie_label_rouge
+        description: >
+          Boulangerie et pâtisserie fraîches, Label rouge (€ HT). Renseigné surtout dans les TD
+          détaillées.
+      - name: valeur_boissons_label_rouge
+        description: Boissons, Label rouge (€ HT). Renseigné surtout dans les TD détaillées.
+      - name: valeur_autres_label_rouge
+        description: >
+          Autres produits frais, surgelés et d'épicerie, Label rouge (€ HT). Renseigné surtout dans
+          les TD détaillées.
+      - name: valeur_viandes_volailles_aocaop_igp_stg
+        description: >
+          Viandes et volailles fraîches ou surgelées, AOC/AOP, IGP ou STG (€ HT). Renseigné surtout
+          dans les TD détaillées.
+      - name: valeur_produits_de_la_mer_aocaop_igp_stg
+        description: >
+          Produits de la mer et de l'aquaculture, AOC/AOP, IGP ou STG (€ HT). Renseigné surtout dans
+          les TD détaillées.
+      - name: valeur_fruits_et_legumes_aocaop_igp_stg
+        description: >
+          Fruits et légumes frais ou surgelés, AOC/AOP, IGP ou STG (€ HT). Renseigné surtout dans
+          les TD détaillées.
+      - name: valeur_charcuterie_aocaop_igp_stg
+        description: >
+          Charcuterie, AOC/AOP, IGP ou STG (€ HT). Renseigné surtout dans les TD détaillées.
+      - name: valeur_produits_laitiers_aocaop_igp_stg
+        description: >
+          Produits laitiers, beurre et œufs, AOC/AOP, IGP ou STG (€ HT). Renseigné surtout dans les
+          TD détaillées.
+      - name: valeur_boulangerie_aocaop_igp_stg
+        description: >
+          Boulangerie et pâtisserie fraîches, AOC/AOP, IGP ou STG (€ HT). Renseigné surtout dans les
+          TD détaillées.
+      - name: valeur_boissons_aocaop_igp_stg
+        description: Boissons, AOC/AOP, IGP ou STG (€ HT). Renseigné surtout dans les TD détaillées.
+      - name: valeur_autres_aocaop_igp_stg
+        description: >
+          Autres produits frais, surgelés et d'épicerie, AOC/AOP, IGP ou STG (€ HT). Renseigné
+          surtout dans les TD détaillées.
+      - name: valeur_viandes_volailles_hve
+        description: >
+          Viandes et volailles fraîches ou surgelées, Haute valeur environnementale (HVE) (€ HT).
+          Renseigné surtout dans les TD détaillées.
+      - name: valeur_produits_de_la_mer_hve
+        description: >
+          Produits de la mer et de l'aquaculture, Haute valeur environnementale (HVE) (€ HT).
+          Renseigné surtout dans les TD détaillées.
+      - name: valeur_fruits_et_legumes_hve
+        description: >
+          Fruits et légumes frais ou surgelés, Haute valeur environnementale (HVE) (€ HT). Renseigné
+          surtout dans les TD détaillées.
+      - name: valeur_charcuterie_hve
+        description: >
+          Charcuterie, Haute valeur environnementale (HVE) (€ HT). Renseigné surtout dans les TD
+          détaillées.
+      - name: valeur_produits_laitiers_hve
+        description: >
+          Produits laitiers, beurre et œufs, Haute valeur environnementale (HVE) (€ HT). Renseigné
+          surtout dans les TD détaillées.
+      - name: valeur_boulangerie_hve
+        description: >
+          Boulangerie et pâtisserie fraîches, Haute valeur environnementale (HVE) (€ HT). Renseigné
+          surtout dans les TD détaillées.
+      - name: valeur_boissons_hve
+        description: >
+          Boissons, Haute valeur environnementale (HVE) (€ HT). Renseigné surtout dans les TD
+          détaillées.
+      - name: valeur_autres_hve
+        description: >
+          Autres produits frais, surgelés et d'épicerie, Haute valeur environnementale (HVE) (€ HT).
+          Renseigné surtout dans les TD détaillées.
+      - name: valeur_viandes_volailles_peche_durable
+        description: >
+          Viandes et volailles fraîches ou surgelées, pêche durable (€ HT). Ce label vise les
+          produits de la mer : valeur à prendre avec prudence pour cette famille.
+      - name: valeur_produits_de_la_mer_peche_durable
+        description: >
+          Produits de la mer et de l'aquaculture, pêche durable (€ HT). Renseigné surtout dans les
+          TD détaillées.
+      - name: valeur_fruits_et_legumes_peche_durable
+        description: >
+          Fruits et légumes frais ou surgelés, pêche durable (€ HT). Ce label vise les produits de
+          la mer : valeur à prendre avec prudence pour cette famille.
+      - name: valeur_charcuterie_peche_durable
+        description: >
+          Charcuterie, pêche durable (€ HT). Ce label vise les produits de la mer : valeur à prendre
+          avec prudence pour cette famille.
+      - name: valeur_produits_laitiers_peche_durable
+        description: >
+          Produits laitiers, beurre et œufs, pêche durable (€ HT). Ce label vise les produits de la
+          mer : valeur à prendre avec prudence pour cette famille.
+      - name: valeur_boulangerie_peche_durable
+        description: >
+          Boulangerie et pâtisserie fraîches, pêche durable (€ HT). Ce label vise les produits de la
+          mer : valeur à prendre avec prudence pour cette famille.
+      - name: valeur_boissons_peche_durable
+        description: >
+          Boissons, pêche durable (€ HT). Ce label vise les produits de la mer : valeur à prendre
+          avec prudence pour cette famille.
+      - name: valeur_autres_peche_durable
+        description: >
+          Autres produits frais, surgelés et d'épicerie, pêche durable (€ HT). Ce label vise les
+          produits de la mer : valeur à prendre avec prudence pour cette famille.
+      - name: valeur_viandes_volailles_rup
+        description: >
+          Viandes et volailles fraîches ou surgelées, région ultrapériphérique (RUP) (€ HT).
+          Renseigné surtout dans les TD détaillées.
+      - name: valeur_produits_de_la_mer_rup
+        description: >
+          Produits de la mer et de l'aquaculture, région ultrapériphérique (RUP) (€ HT). Renseigné
+          surtout dans les TD détaillées.
+      - name: valeur_fruits_et_legumes_rup
+        description: >
+          Fruits et légumes frais ou surgelés, région ultrapériphérique (RUP) (€ HT). Renseigné
+          surtout dans les TD détaillées.
+      - name: valeur_charcuterie_rup
+        description: >
+          Charcuterie, région ultrapériphérique (RUP) (€ HT). Renseigné surtout dans les TD
+          détaillées.
+      - name: valeur_produits_laitiers_rup
+        description: >
+          Produits laitiers, beurre et œufs, région ultrapériphérique (RUP) (€ HT). Renseigné
+          surtout dans les TD détaillées.
+      - name: valeur_boulangerie_rup
+        description: >
+          Boulangerie et pâtisserie fraîches, région ultrapériphérique (RUP) (€ HT). Renseigné
+          surtout dans les TD détaillées.
+      - name: valeur_boissons_rup
+        description: >
+          Boissons, région ultrapériphérique (RUP) (€ HT). Renseigné surtout dans les TD détaillées.
+      - name: valeur_autres_rup
+        description: >
+          Autres produits frais, surgelés et d'épicerie, région ultrapériphérique (RUP) (€ HT).
+          Renseigné surtout dans les TD détaillées.
+      - name: valeur_viandes_volailles_commerce_equitable
+        description: >
+          Viandes et volailles fraîches ou surgelées, commerce équitable hors bio (€ HT). Renseigné
+          surtout dans les TD détaillées.
+      - name: valeur_produits_de_la_mer_commerce_equitable
+        description: >
+          Produits de la mer et de l'aquaculture, commerce équitable hors bio (€ HT). Renseigné
+          surtout dans les TD détaillées.
+      - name: valeur_fruits_et_legumes_commerce_equitable
+        description: >
+          Fruits et légumes frais ou surgelés, commerce équitable hors bio (€ HT). Renseigné surtout
+          dans les TD détaillées.
+      - name: valeur_charcuterie_commerce_equitable
+        description: >
+          Charcuterie, commerce équitable hors bio (€ HT). Renseigné surtout dans les TD détaillées.
+      - name: valeur_produits_laitiers_commerce_equitable
+        description: >
+          Produits laitiers, beurre et œufs, commerce équitable hors bio (€ HT). Renseigné surtout
+          dans les TD détaillées.
+      - name: valeur_boulangerie_commerce_equitable
+        description: >
+          Boulangerie et pâtisserie fraîches, commerce équitable hors bio (€ HT). Renseigné surtout
+          dans les TD détaillées.
+      - name: valeur_boissons_commerce_equitable
+        description: >
+          Boissons, commerce équitable hors bio (€ HT). Renseigné surtout dans les TD détaillées.
+      - name: valeur_autres_commerce_equitable
+        description: >
+          Autres produits frais, surgelés et d'épicerie, commerce équitable hors bio (€ HT).
+          Renseigné surtout dans les TD détaillées.
+      - name: valeur_viandes_volailles_fermier
+        description: >
+          Viandes et volailles fraîches ou surgelées, produits fermiers (€ HT). Renseigné surtout
+          dans les TD détaillées.
+      - name: valeur_produits_de_la_mer_fermier
+        description: >
+          Produits de la mer et de l'aquaculture, produits fermiers (€ HT). Renseigné surtout dans
+          les TD détaillées.
+      - name: valeur_fruits_et_legumes_fermier
+        description: >
+          Fruits et légumes frais ou surgelés, produits fermiers (€ HT). Renseigné surtout dans les
+          TD détaillées.
+      - name: valeur_charcuterie_fermier
+        description: >
+          Charcuterie, produits fermiers (€ HT). Renseigné surtout dans les TD détaillées.
+      - name: valeur_produits_laitiers_fermier
+        description: >
+          Produits laitiers, beurre et œufs, produits fermiers (€ HT). Renseigné surtout dans les TD
+          détaillées.
+      - name: valeur_boulangerie_fermier
+        description: >
+          Boulangerie et pâtisserie fraîches, produits fermiers (€ HT). Renseigné surtout dans les
+          TD détaillées.
+      - name: valeur_boissons_fermier
+        description: Boissons, produits fermiers (€ HT). Renseigné surtout dans les TD détaillées.
+      - name: valeur_autres_fermier
+        description: >
+          Autres produits frais, surgelés et d'épicerie, produits fermiers (€ HT). Renseigné surtout
+          dans les TD détaillées.
+      - name: valeur_viandes_volailles_externalites
+        description: >
+          Viandes et volailles fraîches ou surgelées, externalités environnementales (€ HT).
+          Renseigné surtout dans les TD détaillées.
+      - name: valeur_produits_de_la_mer_externalites
+        description: >
+          Produits de la mer et de l'aquaculture, externalités environnementales (€ HT). Renseigné
+          surtout dans les TD détaillées.
+      - name: valeur_fruits_et_legumes_externalites
+        description: >
+          Fruits et légumes frais ou surgelés, externalités environnementales (€ HT). Renseigné
+          surtout dans les TD détaillées.
+      - name: valeur_charcuterie_externalites
+        description: >
+          Charcuterie, externalités environnementales (€ HT). Renseigné surtout dans les TD
+          détaillées.
+      - name: valeur_produits_laitiers_externalites
+        description: >
+          Produits laitiers, beurre et œufs, externalités environnementales (€ HT). Renseigné
+          surtout dans les TD détaillées.
+      - name: valeur_boulangerie_externalites
+        description: >
+          Boulangerie et pâtisserie fraîches, externalités environnementales (€ HT). Renseigné
+          surtout dans les TD détaillées.
+      - name: valeur_boissons_externalites
+        description: >
+          Boissons, externalités environnementales (€ HT). Renseigné surtout dans les TD détaillées.
+      - name: valeur_autres_externalites
+        description: >
+          Autres produits frais, surgelés et d'épicerie, externalités environnementales (€ HT).
+          Renseigné surtout dans les TD détaillées.
+      - name: valeur_viandes_volailles_performance
+        description: >
+          Viandes et volailles fraîches ou surgelées, performance environnementale (€ HT). Renseigné
+          surtout dans les TD détaillées.
+      - name: valeur_produits_de_la_mer_performance
+        description: >
+          Produits de la mer et de l'aquaculture, performance environnementale (€ HT). Renseigné
+          surtout dans les TD détaillées.
+      - name: valeur_fruits_et_legumes_performance
+        description: >
+          Fruits et légumes frais ou surgelés, performance environnementale (€ HT). Renseigné
+          surtout dans les TD détaillées.
+      - name: valeur_charcuterie_performance
+        description: >
+          Charcuterie, performance environnementale (€ HT). Renseigné surtout dans les TD
+          détaillées.
+      - name: valeur_produits_laitiers_performance
+        description: >
+          Produits laitiers, beurre et œufs, performance environnementale (€ HT). Renseigné surtout
+          dans les TD détaillées.
+      - name: valeur_boulangerie_performance
+        description: >
+          Boulangerie et pâtisserie fraîches, performance environnementale (€ HT). Renseigné surtout
+          dans les TD détaillées.
+      - name: valeur_boissons_performance
+        description: >
+          Boissons, performance environnementale (€ HT). Renseigné surtout dans les TD détaillées.
+      - name: valeur_autres_performance
+        description: >
+          Autres produits frais, surgelés et d'épicerie, performance environnementale (€ HT).
+          Renseigné surtout dans les TD détaillées.
+      - name: valeur_viandes_volailles_non_egalim
+        description: >
+          Viandes et volailles fraîches ou surgelées, hors EGalim (€ HT). Renseigné surtout dans les
+          TD détaillées.
+      - name: valeur_produits_de_la_mer_non_egalim
+        description: >
+          Produits de la mer et de l'aquaculture, hors EGalim (€ HT). Renseigné surtout dans les TD
+          détaillées.
+      - name: valeur_fruits_et_legumes_non_egalim
+        description: >
+          Fruits et légumes frais ou surgelés, hors EGalim (€ HT). Renseigné surtout dans les TD
+          détaillées.
+      - name: valeur_charcuterie_non_egalim
+        description: Charcuterie, hors EGalim (€ HT). Renseigné surtout dans les TD détaillées.
+      - name: valeur_produits_laitiers_non_egalim
+        description: >
+          Produits laitiers, beurre et œufs, hors EGalim (€ HT). Renseigné surtout dans les TD
+          détaillées.
+      - name: valeur_boulangerie_non_egalim
+        description: >
+          Boulangerie et pâtisserie fraîches, hors EGalim (€ HT). Renseigné surtout dans les TD
+          détaillées.
+      - name: valeur_boissons_non_egalim
+        description: Boissons, hors EGalim (€ HT). Renseigné surtout dans les TD détaillées.
+      - name: valeur_autres_non_egalim
+        description: >
+          Autres produits frais, surgelés et d'épicerie, hors EGalim (€ HT). Renseigné surtout dans
+          les TD détaillées.
+      - name: valeur_viandes_volailles_circuit_court
+        description: >
+          Viandes et volailles fraîches ou surgelées, origine France, dont circuit court (€ HT).
+          Renseigné surtout dans les TD détaillées.
+      - name: valeur_produits_de_la_mer_circuit_court
+        description: >
+          Produits de la mer et de l'aquaculture, origine France, dont circuit court (€ HT).
+          Renseigné surtout dans les TD détaillées.
+      - name: valeur_fruits_et_legumes_circuit_court
+        description: >
+          Fruits et légumes frais ou surgelés, origine France, dont circuit court (€ HT). Renseigné
+          surtout dans les TD détaillées.
+      - name: valeur_charcuterie_circuit_court
+        description: >
+          Charcuterie, origine France, dont circuit court (€ HT). Renseigné surtout dans les TD
+          détaillées.
+      - name: valeur_produits_laitiers_circuit_court
+        description: >
+          Produits laitiers, beurre et œufs, origine France, dont circuit court (€ HT). Renseigné
+          surtout dans les TD détaillées.
+      - name: valeur_boulangerie_circuit_court
+        description: >
+          Boulangerie et pâtisserie fraîches, origine France, dont circuit court (€ HT). Renseigné
+          surtout dans les TD détaillées.
+      - name: valeur_boissons_circuit_court
+        description: >
+          Boissons, origine France, dont circuit court (€ HT). Renseigné surtout dans les TD
+          détaillées.
+      - name: valeur_autres_circuit_court
+        description: >
+          Autres produits frais, surgelés et d'épicerie, origine France, dont circuit court (€ HT).
+          Renseigné surtout dans les TD détaillées.
+      - name: valeur_viandes_volailles_local
+        description: >
+          Viandes et volailles fraîches ou surgelées, origine France, dont produit local (€ HT).
+          Renseigné surtout dans les TD détaillées.
+      - name: valeur_produits_de_la_mer_local
+        description: >
+          Produits de la mer et de l'aquaculture, origine France, dont produit local (€ HT).
+          Renseigné surtout dans les TD détaillées.
+      - name: valeur_fruits_et_legumes_local
+        description: >
+          Fruits et légumes frais ou surgelés, origine France, dont produit local (€ HT). Renseigné
+          surtout dans les TD détaillées.
+      - name: valeur_charcuterie_local
+        description: >
+          Charcuterie, origine France, dont produit local (€ HT). Renseigné surtout dans les TD
+          détaillées.
+      - name: valeur_produits_laitiers_local
+        description: >
+          Produits laitiers, beurre et œufs, origine France, dont produit local (€ HT). Renseigné
+          surtout dans les TD détaillées.
+      - name: valeur_boulangerie_local
+        description: >
+          Boulangerie et pâtisserie fraîches, origine France, dont produit local (€ HT). Renseigné
+          surtout dans les TD détaillées.
+      - name: valeur_boissons_local
+        description: >
+          Boissons, origine France, dont produit local (€ HT). Renseigné surtout dans les TD
+          détaillées.
+      - name: valeur_autres_local
+        description: >
+          Autres produits frais, surgelés et d'épicerie, origine France, dont produit local (€ HT).
+          Renseigné surtout dans les TD détaillées.
       - name: pourcentage_bio
-        description: Part des achats bio sur le total (%).
+        description: >
+          Part des achats bio dans la valeur totale, de 0 à 100 (%), calculée par l'application.
+          Pour un groupe de cantines, ne pas en faire la moyenne : calculer somme des valeurs /
+          somme des totaux.
       - name: pourcentage_egalim
-        description: Part des achats EGalim bio inclus sur le total (%).
+        description: >
+          Part des achats EGalim, bio compris, dans la valeur totale, de 0 à 100 (%), calculée par
+          l'application. Pour un groupe de cantines, ne pas en faire la moyenne : calculer somme des
+          valeurs / somme des totaux.
       - name: pourcentage_egalim_hors_bio
-        description: Part des achats EGalim hors bio sur le total (%).
+        description: >
+          Part des achats EGalim hors bio dans la valeur totale, de 0 à 100 (%), calculée par
+          l'application.
+      - name: ratio_viandes_volailles_egalim
+        description: >
+          Part EGalim des viandes et volailles, de 0 à 1 (et non en %). Vide si la valeur totale des
+          viandes et volailles est absente ou nulle.
+      - name: ratio_produits_de_la_mer_egalim
+        description: >
+          Part EGalim des produits de la mer, de 0 à 1 (et non en %). Vide si la valeur totale des
+          produits de la mer est absente ou nulle.
       - name: objectifs_egalim_atteints
-        description: Vrai si les objectifs EGalim sont atteints.
+        description: >
+          Vrai si les objectifs bio et EGalim du territoire sont atteints tous les deux, selon le
+          calcul de l'application. `atteint_bio_et_egalim` est le même indicateur calculé dans dbt :
+          quelques TD diffèrent.
+      - name: plan_diversification
+        description: >
+          Vrai si la cantine a un plan de diversification des protéines. Vide si non renseigné.
+      - name: actions_plan_diversification
+        description: >
+          Actions du plan de diversification des protéines, liste de codes : PLATS_PRODUITS (plats
+          et produits), PRESENTATION, MENU (conception des menus), PROMOTION (mise en avant),
+          FORMATION (personnel, convives, équipements).
       - name: type_service
-        description: Type de service de restauration.
+        description: >
+          Type de service, en code : MENU_UNIQUE, CHOIX_MULTIPLE_LIBRE_SERVICE ou
+          CHOIX_MULTIPLE_RESERVATION (choix réservé à l'avance). Vide si non renseigné.
       - name: recurrence_vege
-        description: Fréquence hebdomadaire du menu végétarien.
+        description: >
+          Fréquence du menu végétarien, en code : JAMAIS, MOINS_HEBDO (moins d'une fois par
+          semaine), HEBDO (une fois), PLUS_HEBDO (plus d'une fois), QUOTIDIEN. Vide si non
+          renseignée.
       - name: type_menu_vege
-        description: Type de menu végétarien proposé.
+        description: >
+          Forme du menu végétarien, en code : UNIQUE (plat unique, sans choix), SEVERAL (plusieurs
+          plats végétariens au choix), ALTERNATIVES (au choix avec des plats non végétariens).
+          Ancienne question, souvent vide.
+      - name: bases_menu_vege
+        description: >
+          Bases des plats végétariens, liste de codes : CEREALES_LEGUMINEUSES (céréales et légumes
+          secs hors soja), SOJA, FROMAGE, OEUFS, PLATS_PRETS_A_L_EMPLOI.
+      - name: convention_dons
+        description: Vrai si la cantine propose des dons alimentaires. Vide si non renseigné.
+      - name: frequence_dons
+        description: Nombre de dons alimentaires par an. Saisie libre, rarement renseignée.
+      - name: quantite_dons
+        description: Quantité de denrées données (kg par an). Saisie libre, rarement renseignée.
+      - name: type_nourriture_dons
+        description: Types de denrées données, en texte libre.
       - name: diag_gaspi
-        description: La cantine a réalisé un diagnostic gaspillage.
+        description: >
+          Vrai si la cantine déclare avoir réalisé un diagnostic sur le gaspillage alimentaire. Vide
+          si non renseigné.
       - name: plan_action_gaspi
-        description: La cantine a un plan d'action anti-gaspillage.
+        description: >
+          Vrai si la cantine déclare avoir un plan d'action contre le gaspillage. Vide si non
+          renseigné.
       - name: action_gaspi_inscription
-        description: Action gaspillage — inscription dans une démarche.
+        description: >
+          Action contre le gaspillage : pré-inscription obligatoire des convives.
       - name: action_gaspi_sensibilisation
-        description: Action gaspillage — sensibilisation des convives.
+        description: >
+          Action contre le gaspillage : sensibilisation par affichage ou autre média.
       - name: action_gaspi_formation
-        description: Action gaspillage — formation du personnel.
+        description: >
+          Action contre le gaspillage : formation ou information du personnel de restauration.
       - name: action_gaspi_distribution
-        description: Action gaspillage — optimisation de la distribution.
+        description: >
+          Action contre le gaspillage : réorganisation de la distribution des composantes du repas.
       - name: action_gaspi_portions
-        description: Action gaspillage — adaptation des portions.
+        description: >
+          Action contre le gaspillage : choix des portions (grande faim, petite faim).
       - name: action_gaspi_reutilisation
-        description: Action gaspillage — réutilisation des restes.
+        description: >
+          Action contre le gaspillage : réutilisation des restes de préparation et des surplus.
+      - name: gaspi_nb_mesures
+        description: >
+          Nombre de mesures de gaspillage de la cantine sur l'année de la TD. Vide sans mesure, ou
+          si le ratio annuel sort de la plage 10 à 500 g par couvert (valeurs jugées aberrantes).
+          Les colonnes `gaspi_*` viennent de l'outil de mesure et non de la TD : elles peuvent
+          encore évoluer après la campagne.
+      - name: gaspi_meal_count
+        description: Nombre de couverts des mesures de gaspillage de l'année.
+      - name: gaspi_total_mass_kg
+        description: Masse totale de gaspillage mesurée sur l'année (kg).
+      - name: gaspi_preparation_total_mass_kg
+        description: >
+          Masse de gaspillage à la préparation (kg), sur l'année. Vide si la cantine n'a pas
+          détaillé ses mesures.
+      - name: gaspi_preparation_edible_mass_kg
+        description: >
+          Part comestible de la masse à la préparation (kg), sur l'année. Vide si non détaillée.
+      - name: gaspi_preparation_inedible_mass_kg
+        description: >
+          Part non comestible de la masse à la préparation (kg), sur l'année. Vide si non détaillée.
+      - name: gaspi_nonservi_total_mass_kg
+        description: >
+          Masse de gaspillage des plats non servis (kg), sur l'année. Vide si la cantine n'a pas
+          détaillé ses mesures.
+      - name: gaspi_nonservi_edible_mass_kg
+        description: >
+          Part comestible de la masse des plats non servis (kg), sur l'année. Vide si non détaillée.
+      - name: gaspi_nonservi_inedible_mass_kg
+        description: >
+          Part non comestible de la masse des plats non servis (kg), sur l'année. Vide si non
+          détaillée.
+      - name: gaspi_restes_total_mass_kg
+        description: >
+          Masse de gaspillage des restes d'assiette (kg), sur l'année. Vide si la cantine n'a pas
+          détaillé ses mesures.
+      - name: gaspi_restes_edible_mass_kg
+        description: >
+          Part comestible de la masse des restes d'assiette (kg), sur l'année. Vide si non
+          détaillée.
+      - name: gaspi_restes_inedible_mass_kg
+        description: >
+          Part non comestible de la masse des restes d'assiette (kg), sur l'année. Vide si non
+          détaillée.
+      - name: gaspi_g_par_couvert
+        description: >
+          Gaspillage en grammes par couvert sur l'année, arrondi à 0,1. Pour un groupe de cantines,
+          calculer 1000 x somme de `gaspi_total_mass_kg` / somme de `gaspi_meal_count`.
+      - name: tunnel_appro
+        description: >
+          Avancement du volet approvisionnement : `complet`, ou code de l'étape où la saisie s'est
+          arrêtée. Vide si le volet n'a pas été commencé, ou pour les TD les plus anciennes.
+      - name: tunnel_waste
+        description: >
+          Avancement du volet gaspillage alimentaire : `complet`, ou code de l'étape où la saisie
+          s'est arrêtée. Vide si le volet n'a pas été commencé, ou pour les TD les plus anciennes.
+      - name: tunnel_diversification
+        description: >
+          Avancement du volet diversification des protéines et menus végétariens : `complet`, ou
+          code de l'étape où la saisie s'est arrêtée. Vide si le volet n'a pas été commencé, ou pour
+          les TD les plus anciennes.
+      - name: tunnel_plastic
+        description: >
+          Avancement du volet substitution des plastiques : `complet`, ou code de l'étape où la
+          saisie s'est arrêtée. Vide si le volet n'a pas été commencé, ou pour les TD les plus
+          anciennes.
+      - name: tunnel_info
+        description: >
+          Avancement du volet information des convives : `complet`, ou code de l'étape où la saisie
+          s'est arrêtée. Vide si le volet n'a pas été commencé, ou pour les TD les plus anciennes.
+      - name: nb_teledeclarations_2025
+        description: >
+          Nombre total de TD 2025 du mart, répété sur chaque ligne. À ne pas additionner ; préférer
+          un simple comptage de lignes.
+      - name: atteint_bio
+        description: >
+          Vrai si la part de bio atteint le seuil du territoire (20 % en métropole, seuils réduits
+          en outre-mer). Seuils par année et par territoire dans la macro dbt `seuil_egalim`.
+      - name: atteint_egalim
+        description: >
+          Vrai si la part EGalim, bio compris, atteint le seuil du territoire (50 % en métropole,
+          seuils réduits en outre-mer). Seuils par année et par territoire dans la macro dbt
+          `seuil_egalim`.
+      - name: atteint_bio_et_egalim
+        description: >
+          Vrai si les objectifs bio et EGalim sont atteints tous les deux (voir `atteint_bio` et
+          `atteint_egalim`).
+      - name: atteint_viandes_et_poissons_egalim
+        description: >
+          Vrai si la part EGalim des viandes et poissons atteint l'objectif : 100 % pour une cantine
+          avec un ministère de tutelle au moment de la TD, 60 % sinon. Faux si aucune valeur de
+          viandes ni de poissons n'est renseignée.
+      - name: atteint_3_objectifs
+        description: >
+          Vrai si les trois objectifs sont atteints : bio, EGalim, et viandes et poissons EGalim.
+      - name: choix_multiple
+        description: >
+          Vrai si la cantine propose plusieurs menus (service autre que menu unique). Vide si le
+          type de service n'est pas renseigné.
+      - name: atteint_vege_quotidien
+        description: >
+          Vrai si la cantine propose plusieurs menus et une option végétarienne tous les jours. À
+          rapporter aux cantines où `choix_multiple` est vrai.
+      - name: td_volet_diversification_complet
+        description: >
+          Vrai si le volet diversification des protéines et menus végétariens a été rempli jusqu'au
+          bout. Vide si le volet n'a pas été commencé.
       - name: cantine_secteurs
         description: >
           Libellés des secteurs au moment de la TD (`canteen_snapshot`), séparés par `,`, dans
@@ -500,6 +1231,653 @@ models:
           Libellé du ministère de tutelle au moment de la TD (macro `libelle_ministere`),
           à partir de `cantine_line_ministry`. Même format que `ministere_tutelle_lib` de
           mart_cantines et que `line_ministry` dans le RNC.
+
+  - name: mart_spe_bilan
+    description: >
+      Bilan de la restauration de l'État (SPE), tableaux de bord Metabase du bilan SPE. Une ligne
+      par année de données et par périmètre : ministère de tutelle, sous-total de pôle ministériel,
+      ou total général. Statistiques calculées sur les télédéclarations retenues dans
+      mart_teledeclarations, avec la tutelle au moment de la télédéclaration ; inscrits comptés au
+      29 avril de l'année suivante, avec la tutelle actuelle. Deux restaurants sont exclus, ainsi
+      que les établissements publics de l'administration territoriale (ATE). Pour le suivi de la
+      campagne en cours, voir mart_spe_pilotage.
+    columns:
+      - name: sort_order
+        description: Ordre d'affichage des lignes dans les tableaux.
+      - name: perimetre_key
+        description: >
+          Périmètre de la ligne, en code : ministère de tutelle, pôle ministériel (sous-total) ou
+          TOTAL.
+      - name: perimetre_lib
+        description: Libellé du périmètre, à afficher.
+      - name: groupe_spe
+        description: >
+          Pôle ministériel du périmètre. Vide pour un ministère sans pôle et pour le total général.
+      - name: groupe_lib
+        description: >
+          Pôle ministériel, ou libellé du ministère quand il n'a pas de pôle : pour regrouper sans
+          valeur vide.
+      - name: est_total_groupe
+        description: >
+          Vrai pour les sous-totaux de pôle et le total général. Garder les lignes à faux avant
+          toute somme, sinon les restaurants sont comptés plusieurs fois.
+      - name: annee
+        description: Année des données déclarées (année n, campagne en n+1).
+      - name: nb_inscrites
+        description: >
+          Restaurants inscrits sur ma cantine au 29 avril de l'année suivante, selon leur tutelle
+          actuelle.
+      - name: nb_teledeclarations
+        description: Nombre de télédéclarations retenues.
+      - name: taux_td_pct
+        description: >
+          Télédéclarations retenues (%). Dénominateur : cible officielle, à défaut nombre
+          d'inscrits. Peut dépasser 100 si la cible est inférieure au nombre de télédéclarations.
+      - name: part_egalim_pct
+        description: >
+          Part des achats EGalim, bio compris, dans la valeur totale des achats (%), en somme /
+          somme.
+      - name: part_bio_pct
+        description: Part des achats bio dans la valeur totale des achats (%), en somme / somme.
+      - name: part_france_pct
+        description: >
+          Part des achats d'origine France dans la valeur totale des achats (%), en somme / somme.
+          Une origine non renseignée compte pour 0 : part sous-estimée.
+      - name: part_vp_egalim_pct
+        description: Part EGalim des viandes, volailles et produits de la mer (%), en somme / somme.
+      - name: part_vv_egalim_pct
+        description: Part EGalim des viandes et volailles seules (%), en somme / somme.
+      - name: mediane_part_bio_pct
+        description: Médiane, entre restaurants, de la part de bio (%).
+      - name: mediane_part_egalim_pct
+        description: Médiane, entre restaurants, de la part EGalim, bio compris (%).
+      - name: mediane_part_vv_egalim_pct
+        description: Médiane, entre restaurants, de la part EGalim des viandes et volailles (%).
+      - name: part_vv_france_pct
+        description: >
+          Part d'origine France des viandes et volailles (%), en somme / somme. Une origine non
+          renseignée compte pour 0 : part sous-estimée.
+      - name: nb_cantines_atteint_bio
+        description: Restaurants télédéclarants qui atteignent l'objectif bio de leur territoire.
+      - name: taux_atteint_bio_pct
+        description: >
+          Restaurants qui atteignent l'objectif bio de leur territoire (%). Dénominateur : cible
+          officielle, à défaut nombre d'inscrits.
+      - name: nb_cantines_atteint_egalim
+        description: Restaurants télédéclarants qui atteignent l'objectif EGalim de leur territoire.
+      - name: taux_atteint_egalim_pct
+        description: >
+          Restaurants qui atteignent l'objectif EGalim de leur territoire (%). Dénominateur : cible
+          officielle, à défaut nombre d'inscrits.
+      - name: nb_cantines_atteint_bio_et_egalim
+        description: Restaurants télédéclarants qui atteignent les objectifs bio et EGalim.
+      - name: taux_atteint_bio_et_egalim_pct
+        description: >
+          Restaurants qui atteignent les objectifs bio et EGalim (%). Dénominateur : cible
+          officielle, à défaut nombre d'inscrits.
+      - name: nb_cantines_atteint_vp_egalim
+        description: >
+          Restaurants télédéclarants qui atteignent l'objectif de 100 % de viandes et poissons
+          EGalim.
+      - name: taux_atteint_vp_egalim_pct
+        description: >
+          Restaurants qui atteignent l'objectif de 100 % de viandes et poissons EGalim (%).
+          Dénominateur : cible officielle, à défaut nombre d'inscrits.
+      - name: nb_cantines_atteint_3_objectifs
+        description: >
+          Restaurants télédéclarants qui atteignent les trois objectifs (bio, EGalim, viandes et
+          poissons).
+      - name: taux_atteint_3_objectifs_pct
+        description: >
+          Restaurants qui atteignent les trois objectifs (bio, EGalim, viandes et poissons) (%).
+          Dénominateur : cible officielle, à défaut nombre d'inscrits.
+      - name: nb_td_vp_renseignes
+        description: >
+          Télédéclarations où les viandes EGalim et les poissons EGalim sont tous deux supérieurs à
+          0. Mesure la représentativité de l'indicateur viandes et poissons.
+      - name: taux_td_vp_renseignes_pct
+        description: >
+          Télédéclarations avec viandes et poissons EGalim renseignés (%). Dénominateur : cible
+          officielle, à défaut nombre d'inscrits.
+      - name: nb_td_egalim_renseignes
+        description: Télédéclarations dont la valeur EGalim est renseignée.
+      - name: taux_td_egalim_renseignes_pct
+        description: >
+          Télédéclarations dont la valeur EGalim est renseignée (%). Dénominateur : cible
+          officielle, à défaut nombre d'inscrits.
+      - name: nb_cantines_choix_multiple
+        description: Restaurants proposant plusieurs menus.
+      - name: nb_cantines_vege_quotidien
+        description: >
+          Restaurants proposant plusieurs menus, avec une option végétarienne tous les jours.
+      - name: taux_vege_quotidien_pct
+        description: >
+          Part des restaurants à plusieurs menus qui ont une option végétarienne tous les jours (%).
+      - name: nb_td_diversification_complet
+        description: >
+          Télédéclarations dont le volet diversification des protéines est rempli jusqu'au bout.
+      - name: taux_td_diversification_complet_pct
+        description: >
+          Télédéclarations dont le volet diversification est complet (%). Dénominateur : cible
+          officielle, à défaut nombre d'inscrits.
+      - name: nb_canteens_mesure_gaspi
+        description: >
+          Restaurants télédéclarants avec au moins une mesure de gaspillage dans l'année, entre 10
+          et 500 g par couvert. Vide si aucun.
+      - name: taux_representativite_gaspi_pct
+        description: >
+          Restaurants avec une mesure de gaspillage (%). Dénominateur : cible officielle, à défaut
+          nombre d'inscrits.
+      - name: gaspi_g_par_couvert
+        description: >
+          Gaspillage en grammes par couvert, masse totale / couverts totaux, arrondi à 0,1.
+      - name: gaspi_total_mass_kg
+        description: Masse totale de gaspillage mesurée (kg). Numérateur de `gaspi_g_par_couvert`.
+      - name: gaspi_meal_count
+        description: >
+          Nombre de couverts des mesures de gaspillage. Dénominateur de `gaspi_g_par_couvert`.
+      - name: nb_cantines_niveau_3_ademe
+        description: Restaurants au niveau 3 de l'ADEME, le meilleur (47 g par couvert ou moins).
+      - name: nb_cantines_niveau_2_ademe
+        description: Restaurants au niveau 2 de l'ADEME (plus de 47 g et jusqu'à 74 g par couvert).
+      - name: nb_cantines_niveau_1_ademe
+        description: Restaurants au niveau 1 de l'ADEME (plus de 74 g et jusqu'à 95 g par couvert).
+      - name: nb_cantines_non_atteint_ademe
+        description: >
+          Restaurants qui n'atteignent aucun niveau de l'ADEME (plus de 95 g par couvert).
+      - name: cible_etablissements
+        description: >
+          Nombre de restaurants attendus. Ministère : cible officielle, à défaut nombre d'inscrits.
+          Sous-total de pôle et total général : somme des ministères.
+      - name: fiabilite_cible
+        description: >
+          Fiabilité de la cible du ministère : Cible ferme, Précision en cours ou Non renseignée.
+          Vide sur les sous-totaux et le total général.
+      - name: source_cible
+        description: >
+          Origine de la cible : Plan de correction EGalim ou Dernière Bilatérale. Vide si la cible
+          n'est pas ferme, sur les sous-totaux et le total général.
+      - name: taux_inscription_pct
+        description: >
+          Restaurants inscrits / cible officielle (%). Vide sans cible officielle, sur les
+          sous-totaux et le total général.
+
+  - name: mart_spe_bilan_ate
+    description: >
+      Bilan de l'administration territoriale de l'État (ATE), par région. Une ligne par année de
+      données, région et secteur, plus une ligne de total par région. Mêmes indicateurs que
+      mart_spe_bilan. Établissements publics exclus. Région et secteur au moment de la
+      télédéclaration pour les statistiques, actuels pour les inscrits.
+    columns:
+      - name: annee
+        description: Année des données déclarées (année n, campagne en n+1).
+      - name: region
+        description: Code de la région.
+      - name: lib_region
+        description: Libellé de la région.
+      - name: secteur
+        description: >
+          Secteur des restaurants de la ligne, en code : administration_inter_administratif (RIA),
+          administration_administratif (RA), un autre code ou « Secteurs multiples ». Vide sur les
+          lignes de région.
+      - name: est_total_region
+        description: >
+          Vrai pour la ligne de total d'une région, faux pour le détail par secteur. Filtrer sur
+          l'une des deux valeurs avant toute somme, sinon les restaurants sont comptés deux fois.
+      - name: nb_inscrites
+        description: >
+          Restaurants inscrits sur ma cantine au 29 avril de l'année suivante, selon leur tutelle
+          actuelle. 0 si aucun.
+      - name: nb_teledeclarations
+        description: Nombre de télédéclarations retenues.
+      - name: taux_td_pct
+        description: >
+          Télédéclarations retenues / restaurants inscrits (%). Attention : dénominateur différent
+          des autres taux de cette table et de mart_spe_bilan, qui utilisent la cible.
+      - name: part_egalim_pct
+        description: >
+          Part des achats EGalim, bio compris, dans la valeur totale des achats (%), en somme /
+          somme.
+      - name: mediane_part_egalim_pct
+        description: Médiane, entre restaurants, de la part EGalim, bio compris (%).
+      - name: part_bio_pct
+        description: Part des achats bio dans la valeur totale des achats (%), en somme / somme.
+      - name: mediane_part_bio_pct
+        description: Médiane, entre restaurants, de la part de bio (%).
+      - name: part_france_pct
+        description: >
+          Part des achats d'origine France dans la valeur totale des achats (%), en somme / somme.
+          Une origine non renseignée compte pour 0 : part sous-estimée.
+      - name: part_vp_egalim_pct
+        description: Part EGalim des viandes, volailles et produits de la mer (%), en somme / somme.
+      - name: part_vv_egalim_pct
+        description: Part EGalim des viandes et volailles seules (%), en somme / somme.
+      - name: mediane_part_vv_egalim_pct
+        description: Médiane, entre restaurants, de la part EGalim des viandes et volailles (%).
+      - name: part_vv_france_pct
+        description: >
+          Part d'origine France des viandes et volailles (%), en somme / somme. Une origine non
+          renseignée compte pour 0 : part sous-estimée.
+      - name: nb_cantines_atteint_bio
+        description: Restaurants télédéclarants qui atteignent l'objectif bio de leur territoire.
+      - name: taux_atteint_bio_pct
+        description: >
+          Restaurants qui atteignent l'objectif bio de leur territoire (%). Dénominateur : cible
+          officielle, à défaut nombre d'inscrits.
+      - name: nb_cantines_atteint_egalim
+        description: Restaurants télédéclarants qui atteignent l'objectif EGalim de leur territoire.
+      - name: taux_atteint_egalim_pct
+        description: >
+          Restaurants qui atteignent l'objectif EGalim de leur territoire (%). Dénominateur : cible
+          officielle, à défaut nombre d'inscrits.
+      - name: nb_cantines_atteint_bio_et_egalim
+        description: Restaurants télédéclarants qui atteignent les objectifs bio et EGalim.
+      - name: taux_atteint_bio_et_egalim_pct
+        description: >
+          Restaurants qui atteignent les objectifs bio et EGalim (%). Dénominateur : cible
+          officielle, à défaut nombre d'inscrits.
+      - name: nb_cantines_atteint_vp_egalim
+        description: >
+          Restaurants télédéclarants qui atteignent l'objectif de 100 % de viandes et poissons
+          EGalim.
+      - name: taux_atteint_vp_egalim_pct
+        description: >
+          Restaurants qui atteignent l'objectif de 100 % de viandes et poissons EGalim (%).
+          Dénominateur : cible officielle, à défaut nombre d'inscrits.
+      - name: nb_cantines_atteint_3_objectifs
+        description: >
+          Restaurants télédéclarants qui atteignent les trois objectifs (bio, EGalim, viandes et
+          poissons).
+      - name: taux_atteint_3_objectifs_pct
+        description: >
+          Restaurants qui atteignent les trois objectifs (bio, EGalim, viandes et poissons) (%).
+          Dénominateur : cible officielle, à défaut nombre d'inscrits.
+      - name: nb_td_vp_renseignes
+        description: >
+          Télédéclarations où les viandes EGalim et les poissons EGalim sont tous deux supérieurs à
+          0. Mesure la représentativité de l'indicateur viandes et poissons.
+      - name: taux_td_vp_renseignes_pct
+        description: >
+          Télédéclarations avec viandes et poissons EGalim renseignés (%). Dénominateur : cible
+          officielle, à défaut nombre d'inscrits.
+      - name: nb_td_egalim_renseignes
+        description: Télédéclarations dont la valeur EGalim est renseignée.
+      - name: taux_td_egalim_renseignes_pct
+        description: >
+          Télédéclarations dont la valeur EGalim est renseignée (%). Dénominateur : cible
+          officielle, à défaut nombre d'inscrits.
+      - name: nb_cantines_choix_multiple
+        description: Restaurants proposant plusieurs menus.
+      - name: nb_cantines_vege_quotidien
+        description: >
+          Restaurants proposant plusieurs menus, avec une option végétarienne tous les jours.
+      - name: taux_vege_quotidien_pct
+        description: >
+          Part des restaurants à plusieurs menus qui ont une option végétarienne tous les jours (%).
+      - name: nb_td_diversification_complet
+        description: >
+          Télédéclarations dont le volet diversification des protéines est rempli jusqu'au bout.
+      - name: taux_td_diversification_complet_pct
+        description: >
+          Télédéclarations dont le volet diversification est complet (%). Dénominateur : cible
+          officielle, à défaut nombre d'inscrits.
+      - name: nb_canteens_mesure_gaspi
+        description: >
+          Restaurants télédéclarants avec au moins une mesure de gaspillage dans l'année, entre 10
+          et 500 g par couvert. Vide si aucun.
+      - name: taux_representativite_gaspi_pct
+        description: >
+          Restaurants avec une mesure de gaspillage (%). Dénominateur : cible officielle, à défaut
+          nombre d'inscrits.
+      - name: gaspi_g_par_couvert
+        description: >
+          Gaspillage en grammes par couvert, masse totale / couverts totaux, arrondi à 0,1.
+      - name: gaspi_total_mass_kg
+        description: Masse totale de gaspillage mesurée (kg). Numérateur de `gaspi_g_par_couvert`.
+      - name: gaspi_meal_count
+        description: >
+          Nombre de couverts des mesures de gaspillage. Dénominateur de `gaspi_g_par_couvert`.
+      - name: nb_cantines_niveau_3_ademe
+        description: Restaurants au niveau 3 de l'ADEME, le meilleur (47 g par couvert ou moins).
+      - name: nb_cantines_niveau_2_ademe
+        description: Restaurants au niveau 2 de l'ADEME (plus de 47 g et jusqu'à 74 g par couvert).
+      - name: nb_cantines_niveau_1_ademe
+        description: Restaurants au niveau 1 de l'ADEME (plus de 74 g et jusqu'à 95 g par couvert).
+      - name: nb_cantines_non_atteint_ademe
+        description: >
+          Restaurants qui n'atteignent aucun niveau de l'ADEME (plus de 95 g par couvert).
+      - name: cible_etablissements
+        description: >
+          Nombre de restaurants attendus : région, somme des cibles des secteurs, à défaut nombre
+          d'inscrits ; secteur, cible officielle, vide si elle n'existe pas.
+      - name: fiabilite_cible
+        description: >
+          Fiabilité de la cible du secteur : Cible ferme, Cible à préciser ou Précision en cours.
+          Vide sur les lignes de région et sans cible.
+      - name: source_cible
+        description: >
+          Origine de la cible du secteur : Dernière Bilatérale si elle est ferme, vide sinon.
+      - name: taux_inscription_pct
+        description: Restaurants inscrits / cible officielle (%). Vide sans cible.
+
+  - name: mart_spe_bilan_iso
+    description: >
+      Évolution des indicateurs de la restauration de l'État (SPE) à échantillon constant : les
+      mêmes restaurants sont comparés d'une année à l'autre. Une ligne par année n, par type
+      d'échantillon (2 ou 3 ans) et par périmètre. Chaque restaurant est classé selon sa tutelle de
+      l'année n, y compris pour les années précédentes. Suffixes des colonnes : _n, _n1, _n2 pour
+      les années n, n-1 et n-2 ; `delta_*` pour l'évolution en points.
+    columns:
+      - name: sort_order
+        description: Ordre d'affichage des lignes dans les tableaux.
+      - name: perimetre_key
+        description: >
+          Périmètre de la ligne, en code : ministère de tutelle, pôle ministériel (sous-total) ou
+          TOTAL.
+      - name: perimetre_lib
+        description: Libellé du périmètre, à afficher.
+      - name: groupe_spe
+        description: >
+          Pôle ministériel du périmètre. Vide pour un ministère sans pôle et pour le total général.
+      - name: groupe_lib
+        description: >
+          Pôle ministériel, ou libellé du ministère quand il n'a pas de pôle : pour regrouper sans
+          valeur vide.
+      - name: est_total_groupe
+        description: >
+          Vrai pour les sous-totaux de pôle et le total général. Garder les lignes à faux avant
+          toute somme, sinon les restaurants sont comptés plusieurs fois.
+      - name: annee_ref
+        description: >
+          Année n de la comparaison (année des données déclarées). n-1 et n-2 désignent les deux
+          années précédentes.
+      - name: iso_type
+        description: >
+          Échantillon comparé. 2ans : restaurants ayant télédéclaré en n-1 et n. 3ans : restaurants
+          ayant télédéclaré en n-2, n-1 et n. Filtrer sur l'une des deux valeurs.
+      - name: nb_td_iso_n
+        description: >
+          Nombre de restaurants de l'échantillon, en année n. Identique sur toutes les années
+          comparées.
+      - name: nb_td_iso_n1
+        description: >
+          Nombre de restaurants de l'échantillon, en année n-1. Identique sur toutes les années
+          comparées.
+      - name: nb_td_iso_n2
+        description: >
+          Nombre de restaurants de l'échantillon, en année n-2. Identique sur toutes les années
+          comparées. Vide pour l'échantillon 2ans.
+      - name: part_egalim_n
+        description: Part EGalim, bio compris, des achats de l'échantillon, en année n (%).
+      - name: part_egalim_n1
+        description: Part EGalim, bio compris, des achats de l'échantillon, en année n-1 (%).
+      - name: part_egalim_n2
+        description: >
+          Part EGalim, bio compris, des achats de l'échantillon, en année n-2 (%). Vide pour
+          l'échantillon 2ans.
+      - name: delta_egalim_n1
+        description: Évolution de `part_egalim` entre n-1 et n, en points de pourcentage.
+      - name: delta_egalim_n2
+        description: >
+          Évolution de `part_egalim` entre n-2 et n, en points de pourcentage. Vide pour
+          l'échantillon 2ans.
+      - name: part_bio_n
+        description: Part de bio des achats de l'échantillon, en année n (%).
+      - name: part_bio_n1
+        description: Part de bio des achats de l'échantillon, en année n-1 (%).
+      - name: part_bio_n2
+        description: >
+          Part de bio des achats de l'échantillon, en année n-2 (%). Vide pour l'échantillon 2ans.
+      - name: delta_bio_n1
+        description: Évolution de `part_bio` entre n-1 et n, en points de pourcentage.
+      - name: delta_bio_n2
+        description: >
+          Évolution de `part_bio` entre n-2 et n, en points de pourcentage. Vide pour l'échantillon
+          2ans.
+      - name: part_france_n
+        description: >
+          Part d'origine France des achats de l'échantillon, en année n (%). Origine non renseignée
+          comptée pour 0.
+      - name: part_france_n1
+        description: >
+          Part d'origine France des achats de l'échantillon, en année n-1 (%). Origine non
+          renseignée comptée pour 0.
+      - name: part_france_n2
+        description: >
+          Part d'origine France des achats de l'échantillon, en année n-2 (%). Origine non
+          renseignée comptée pour 0. Vide pour l'échantillon 2ans.
+      - name: delta_france_n1
+        description: Évolution de `part_france` entre n-1 et n, en points de pourcentage.
+      - name: delta_france_n2
+        description: >
+          Évolution de `part_france` entre n-2 et n, en points de pourcentage. Vide pour
+          l'échantillon 2ans.
+      - name: part_vp_egalim_n
+        description: >
+          Part EGalim des viandes, volailles et produits de la mer de l'échantillon, en année n (%).
+      - name: part_vp_egalim_n1
+        description: >
+          Part EGalim des viandes, volailles et produits de la mer de l'échantillon, en année n-1
+          (%).
+      - name: part_vp_egalim_n2
+        description: >
+          Part EGalim des viandes, volailles et produits de la mer de l'échantillon, en année n-2
+          (%). Vide pour l'échantillon 2ans.
+      - name: delta_vp_egalim_n1
+        description: Évolution de `part_vp_egalim` entre n-1 et n, en points de pourcentage.
+      - name: delta_vp_egalim_n2
+        description: >
+          Évolution de `part_vp_egalim` entre n-2 et n, en points de pourcentage. Vide pour
+          l'échantillon 2ans.
+      - name: part_vv_egalim_n
+        description: Part EGalim des viandes et volailles de l'échantillon, en année n (%).
+      - name: part_vv_egalim_n1
+        description: Part EGalim des viandes et volailles de l'échantillon, en année n-1 (%).
+      - name: part_vv_egalim_n2
+        description: >
+          Part EGalim des viandes et volailles de l'échantillon, en année n-2 (%). Vide pour
+          l'échantillon 2ans.
+      - name: delta_vv_egalim_n1
+        description: Évolution de `part_vv_egalim` entre n-1 et n, en points de pourcentage.
+      - name: delta_vv_egalim_n2
+        description: >
+          Évolution de `part_vv_egalim` entre n-2 et n, en points de pourcentage. Vide pour
+          l'échantillon 2ans.
+      - name: part_vv_france_n
+        description: >
+          Part d'origine France des viandes et volailles de l'échantillon, en année n (%). Origine
+          non renseignée comptée pour 0.
+      - name: part_vv_france_n1
+        description: >
+          Part d'origine France des viandes et volailles de l'échantillon, en année n-1 (%). Origine
+          non renseignée comptée pour 0.
+      - name: part_vv_france_n2
+        description: >
+          Part d'origine France des viandes et volailles de l'échantillon, en année n-2 (%). Origine
+          non renseignée comptée pour 0. Vide pour l'échantillon 2ans.
+      - name: delta_vv_france_n1
+        description: Évolution de `part_vv_france` entre n-1 et n, en points de pourcentage.
+      - name: delta_vv_france_n2
+        description: >
+          Évolution de `part_vv_france` entre n-2 et n, en points de pourcentage. Vide pour
+          l'échantillon 2ans.
+      - name: taux_atteint_bio_n
+        description: >
+          Part des restaurants de l'échantillon qui atteignent l'objectif bio, en année n (%).
+      - name: taux_atteint_bio_n1
+        description: >
+          Part des restaurants de l'échantillon qui atteignent l'objectif bio, en année n-1 (%).
+      - name: taux_atteint_bio_n2
+        description: >
+          Part des restaurants de l'échantillon qui atteignent l'objectif bio, en année n-2 (%).
+          Vide pour l'échantillon 2ans.
+      - name: delta_atteint_bio_n1
+        description: Évolution de `taux_atteint_bio` entre n-1 et n, en points de pourcentage.
+      - name: delta_atteint_bio_n2
+        description: >
+          Évolution de `taux_atteint_bio` entre n-2 et n, en points de pourcentage. Vide pour
+          l'échantillon 2ans.
+      - name: taux_atteint_egalim_n
+        description: >
+          Part des restaurants de l'échantillon qui atteignent l'objectif EGalim, en année n (%).
+      - name: taux_atteint_egalim_n1
+        description: >
+          Part des restaurants de l'échantillon qui atteignent l'objectif EGalim, en année n-1 (%).
+      - name: taux_atteint_egalim_n2
+        description: >
+          Part des restaurants de l'échantillon qui atteignent l'objectif EGalim, en année n-2 (%).
+          Vide pour l'échantillon 2ans.
+      - name: delta_atteint_egalim_n1
+        description: Évolution de `taux_atteint_egalim` entre n-1 et n, en points de pourcentage.
+      - name: delta_atteint_egalim_n2
+        description: >
+          Évolution de `taux_atteint_egalim` entre n-2 et n, en points de pourcentage. Vide pour
+          l'échantillon 2ans.
+      - name: taux_atteint_bio_et_egalim_n
+        description: >
+          Part des restaurants de l'échantillon qui atteignent les objectifs bio et EGalim, en année
+          n (%).
+      - name: taux_atteint_bio_et_egalim_n1
+        description: >
+          Part des restaurants de l'échantillon qui atteignent les objectifs bio et EGalim, en année
+          n-1 (%).
+      - name: taux_atteint_bio_et_egalim_n2
+        description: >
+          Part des restaurants de l'échantillon qui atteignent les objectifs bio et EGalim, en année
+          n-2 (%). Vide pour l'échantillon 2ans.
+      - name: delta_atteint_bio_et_egalim_n1
+        description: >
+          Évolution de `taux_atteint_bio_et_egalim` entre n-1 et n, en points de pourcentage.
+      - name: delta_atteint_bio_et_egalim_n2
+        description: >
+          Évolution de `taux_atteint_bio_et_egalim` entre n-2 et n, en points de pourcentage. Vide
+          pour l'échantillon 2ans.
+      - name: taux_atteint_vp_egalim_n
+        description: >
+          Part des restaurants de l'échantillon qui atteignent l'objectif de 100 % de viandes et
+          poissons EGalim, en année n (%).
+      - name: taux_atteint_vp_egalim_n1
+        description: >
+          Part des restaurants de l'échantillon qui atteignent l'objectif de 100 % de viandes et
+          poissons EGalim, en année n-1 (%).
+      - name: taux_atteint_vp_egalim_n2
+        description: >
+          Part des restaurants de l'échantillon qui atteignent l'objectif de 100 % de viandes et
+          poissons EGalim, en année n-2 (%). Vide pour l'échantillon 2ans.
+      - name: delta_atteint_vp_egalim_n1
+        description: Évolution de `taux_atteint_vp_egalim` entre n-1 et n, en points de pourcentage.
+      - name: delta_atteint_vp_egalim_n2
+        description: >
+          Évolution de `taux_atteint_vp_egalim` entre n-2 et n, en points de pourcentage. Vide pour
+          l'échantillon 2ans.
+      - name: taux_atteint_3_objectifs_n
+        description: >
+          Part des restaurants de l'échantillon qui atteignent les trois objectifs, en année n (%).
+      - name: taux_atteint_3_objectifs_n1
+        description: >
+          Part des restaurants de l'échantillon qui atteignent les trois objectifs, en année n-1
+          (%).
+      - name: taux_atteint_3_objectifs_n2
+        description: >
+          Part des restaurants de l'échantillon qui atteignent les trois objectifs, en année n-2
+          (%). Vide pour l'échantillon 2ans.
+      - name: delta_atteint_3_objectifs_n1
+        description: >
+          Évolution de `taux_atteint_3_objectifs` entre n-1 et n, en points de pourcentage.
+      - name: delta_atteint_3_objectifs_n2
+        description: >
+          Évolution de `taux_atteint_3_objectifs` entre n-2 et n, en points de pourcentage. Vide
+          pour l'échantillon 2ans.
+      - name: nb_td_vp_renseignes_n
+        description: >
+          Télédéclarations de l'échantillon où les viandes EGalim et les poissons EGalim sont tous
+          deux supérieurs à 0, en année n.
+      - name: nb_td_vp_renseignes_n1
+        description: >
+          Télédéclarations de l'échantillon où les viandes EGalim et les poissons EGalim sont tous
+          deux supérieurs à 0, en année n-1.
+      - name: taux_td_vp_renseignes_n
+        description: >
+          `nb_td_vp_renseignes_n` / restaurants inscrits du périmètre (%), en année n. Le
+          dénominateur est l'ensemble des inscrits, pas l'échantillon.
+      - name: taux_td_vp_renseignes_n1
+        description: >
+          `nb_td_vp_renseignes_n1` / restaurants inscrits du périmètre (%), en année n-1. Le
+          dénominateur est l'ensemble des inscrits, pas l'échantillon.
+      - name: nb_choix_multiple_n
+        description: Restaurants de l'échantillon proposant plusieurs menus, en année n.
+      - name: nb_choix_multiple_n1
+        description: Restaurants de l'échantillon proposant plusieurs menus, en année n-1.
+      - name: nb_choix_multiple_n2
+        description: >
+          Restaurants de l'échantillon proposant plusieurs menus, en année n-2. Vide pour
+          l'échantillon 2ans.
+      - name: nb_cantines_vege_quotidien_n
+        description: >
+          Restaurants de l'échantillon proposant plusieurs menus et une option végétarienne tous les
+          jours, en année n.
+      - name: nb_cantines_vege_quotidien_n1
+        description: >
+          Restaurants de l'échantillon proposant plusieurs menus et une option végétarienne tous les
+          jours, en année n-1.
+      - name: nb_cantines_vege_quotidien_n2
+        description: >
+          Restaurants de l'échantillon proposant plusieurs menus et une option végétarienne tous les
+          jours, en année n-2. Vide pour l'échantillon 2ans.
+      - name: taux_vege_quotidien_n
+        description: >
+          Part des restaurants à plusieurs menus de l'échantillon qui ont une option végétarienne
+          tous les jours, en année n (%).
+      - name: taux_vege_quotidien_n1
+        description: >
+          Part des restaurants à plusieurs menus de l'échantillon qui ont une option végétarienne
+          tous les jours, en année n-1 (%).
+      - name: taux_vege_quotidien_n2
+        description: >
+          Part des restaurants à plusieurs menus de l'échantillon qui ont une option végétarienne
+          tous les jours, en année n-2 (%). Vide pour l'échantillon 2ans.
+      - name: delta_vege_quotidien_n1
+        description: Évolution de `taux_vege_quotidien` entre n-1 et n, en points de pourcentage.
+      - name: delta_vege_quotidien_n2
+        description: >
+          Évolution de `taux_vege_quotidien` entre n-2 et n, en points de pourcentage. Vide pour
+          l'échantillon 2ans.
+      - name: nb_diversification_n
+        description: >
+          Restaurants de l'échantillon dont le volet diversification est complet, en année n.
+      - name: nb_diversification_n1
+        description: >
+          Restaurants de l'échantillon dont le volet diversification est complet, en année n-1.
+      - name: nb_diversification_n2
+        description: >
+          Restaurants de l'échantillon dont le volet diversification est complet, en année n-2. Vide
+          pour l'échantillon 2ans.
+      - name: taux_diversification_n
+        description: >
+          Part des restaurants de l'échantillon dont le volet diversification est complet, en année
+          n (%).
+      - name: taux_diversification_n1
+        description: >
+          Part des restaurants de l'échantillon dont le volet diversification est complet, en année
+          n-1 (%).
+      - name: taux_diversification_n2
+        description: >
+          Part des restaurants de l'échantillon dont le volet diversification est complet, en année
+          n-2 (%). Vide pour l'échantillon 2ans.
+      - name: delta_diversification_n1
+        description: Évolution de `taux_diversification` entre n-1 et n, en points de pourcentage.
+      - name: delta_diversification_n2
+        description: >
+          Évolution de `taux_diversification` entre n-2 et n, en points de pourcentage. Vide pour
+          l'échantillon 2ans.
+      - name: nb_canteens_mesure_gaspi_n
+        description: >
+          Restaurants avec une mesure de gaspillage, en année n. Attention : compte tout le
+          périmètre, pas seulement l'échantillon. Vide sur le total général.
+      - name: nb_canteens_mesure_gaspi_n1
+        description: >
+          Restaurants avec une mesure de gaspillage, en année n-1. Attention : compte tout le
+          périmètre, pas seulement l'échantillon. Vide sur le total général.
 
   - name: mart_waste
     description: >
@@ -586,7 +1964,6 @@ models:
       écritures réussies. Connexion = jeton obtenu ou renouvelé par le logiciel. Une
       application jamais utilisée garde sa ligne, avec des comptes à 0. Pas de statut calculé
       à la date du jour : il reste dans les cartes.
-      Les tests de ce mart ne tournent qu'en dev : la tâche de nuit lance `dbt run`, pas `dbt test`.
     columns:
       - name: application_id
         description: Identifiant de l'application OAuth2.
@@ -637,7 +2014,6 @@ models:
       d'accès et garde le jeton de renouvellement, repris pour ne pas sous-compter les
       logiciels qui renouvellent (voir int_api_connexions). `jour` est à l'heure de Paris.
       Pas d'email ni de nom : les cartes nominatives joignent `public.users_raw`.
-      Les tests de ce mart ne tournent qu'en dev : la tâche de nuit lance `dbt run`, pas `dbt test`.
     tests:
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns:
@@ -674,7 +2050,6 @@ models:
       L'historique repris ne contient que des écritures réussies : les échecs ne sont
       journalisés que depuis le 16/10/2026. Jamais les GET. `jour` est à l'heure de Paris.
       Pas d'email ni de nom : les cartes nominatives joignent `public.users_raw`.
-      Les tests de ce mart ne tournent qu'en dev : la tâche de nuit lance `dbt run`, pas `dbt test`.
     columns:
       - name: event_log_id
         description: Identifiant de l'événement EventLog.
@@ -735,7 +2110,6 @@ models:
       comme dans mart_api_ecritures. Lu dans les bilans et non dans EventLog, qui ne connaît pas
       l'identifiant du bilan créé : c'est ici que se lit la part télédéclarée des bilans créés via
       l'API. `jour_creation` est à l'heure de Paris.
-      Les tests de ce mart ne tournent qu'en dev : la tâche de nuit lance `dbt run`, pas `dbt test`.
     columns:
       - name: diagnostic_id
         description: Identifiant du bilan.
@@ -777,7 +2151,6 @@ models:
       d'échecs anciens (PURCHASE, CANTEEN_ONLY_OR_DIAGNOSTIC_SIMPLE, DIAGNOSTIC_SIMPLE) n'ont
       pas d'équivalent côté succès. `jour` est à l'heure de Paris. Pas d'email ni de nom : les
       cartes nominatives joignent `public.users_raw`.
-      Les tests de ce mart ne tournent qu'en dev : la tâche de nuit lance `dbt run`, pas `dbt test`.
     columns:
       - name: event_log_id
         description: Identifiant de l'événement EventLog.
@@ -846,7 +2219,6 @@ models:
       par la DGAL (modèle 3738, source `spe_campagnes`, `stg_spe_campagnes`) sert au jour de
       campagne. Adresses des gestionnaires : sans les comptes de l'équipe ma cantine (`is_staff`
       ou `is_dev`).
-      Les tests de ce mart ne tournent qu'en dev : la tâche de nuit lance `dbt run`, pas `dbt test`.
     tests:
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns:
@@ -1101,7 +2473,6 @@ models:
       tableau 70) : mêmes noms, types et valeurs (libellés en français).
       Année de l'expérimentation : variable dbt `petites_structures_annee` (2026 par défaut =
       achats 2026, campagne de télédéclaration 2027).
-      Les tests de ce mart ne tournent qu'en dev : la tâche de nuit lance `dbt run`, pas `dbt test`.
     tests:
       - dbt_utils.expression_is_true:
           expression: "(td_annee = 'Oui') = (date_teledeclaration is not null)"

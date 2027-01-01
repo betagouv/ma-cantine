@@ -72,6 +72,14 @@ dbt/
         └── mart_*.sql
 ```
 
+## Documentation
+
+Every mart and every column has a description in `models/marts/schema.yml`. The `persist_docs` option (see
+`dbt_project.yml`) writes them to the database as comments, and Metabase picks them up when it syncs the schema.
+
+Metabase only copies a description **when its own is empty**. Review the wording before it reaches production: once a
+description is in Metabase, a later fix in `schema.yml` must also be made in Metabase.
+
 ## Adding a new model
 
 1. Create a `.sql` file in `models/staging/` or `models/marts/`
