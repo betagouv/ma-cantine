@@ -20,7 +20,7 @@ workflows:
         - 'clevercloud/clever-cloud-review-app@v2.0.2'
     '.github/workflows/codeql-analysis.yml':
         - 'actions/checkout@v7.0.1'
-        - 'github/codeql-action@v4.39.5'
+        - 'github/codeql-action@v4.39.7'
     '.github/workflows/dbt.yml':
         - 'actions/checkout@v7.0.1'
         - 'astral-sh/setup-uv@v10.4.0'
@@ -80,9 +80,9 @@ dependencies:
         uses:
             - 'peter-evans/create-or-update-comment@v4'
             - 'peter-evans/find-comment@v3'
-    'github/codeql-action@v4.39.5':
-        ref: 'v4.39.5'
-        commit: 'sha1-915412ff23e8b7659517e607487dbeae018f2934'
+    'github/codeql-action@v4.39.7':
+        ref: 'v4.39.7'
+        commit: 'sha1-536ab0cf61cdc964bbc218ac93b5274e7c297b2c'
         owner_id: 9919
         repo_id: 259445878
     'googleapis/release-please-action@v5.0.0':
