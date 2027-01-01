@@ -516,7 +516,7 @@ webencodings==0.6.1
     #   tinycss2
 willow==1.11.0
     # via wagtail
-xhtml2pdf==0.2.21
+xhtml2pdf==0.2.29
     # via ma-cantine
 yarl==1.25.1
     # via aiohttp
