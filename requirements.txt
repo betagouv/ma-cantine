@@ -142,7 +142,7 @@ django==5.2.20
     #   wagtail
 django-anymail==15.3
     # via ma-cantine
-django-axes==9.1.0
+django-axes==9.1.1
     # via ma-cantine
 django-ckeditor==6.7.3
     # via ma-cantine
