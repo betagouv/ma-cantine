@@ -26,7 +26,7 @@ jobs:
           fetch-depth: 0  # needed to diff against the base branch
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v10.4.0
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           version: "latest"
           enable-cache: true
