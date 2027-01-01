@@ -6,6 +6,47 @@ Ressources :
 - [release-please](https://github.com/google-github-actions/release-please-action) (automated releases)
 - [Semantic Versioning](https://semver.org/) & [Calendar Versioning](https://calver.org/)
 
+## [2026.71.0](https://github.com/betagouv/ma-cantine/compare/v2026.70.1...v2026.71.0) (2027-01-01)
+
+
+### Nouveautés
+
+* **Connexion:** l'email doit être confirmé pour se connecter ([#7052](https://github.com/betagouv/ma-cantine/issues/7052)) ([38d230c](https://github.com/betagouv/ma-cantine/commit/38d230c0b288bc21b14201c5f9ac0a8bc5a911b7))
+* **Inscription:** l'utilisateur n'est plus connecté après son inscription, il doit d'abord confirmer son email ([#8087](https://github.com/betagouv/ma-cantine/issues/8087)) ([9de8434](https://github.com/betagouv/ma-cantine/commit/9de84344daef2c24a6fa702235e713a666a1f333))
+
+
+### Améliorations
+
+* **Connexion:** le lien magique confirme l'adresse email de l'utilisateur ([#8074](https://github.com/betagouv/ma-cantine/issues/8074)) ([8627415](https://github.com/betagouv/ma-cantine/commit/8627415dd0af80a7af0bd2ae4b72b9f9da5041b9))
+* **dbt:** mart_spe_pilotage, direction, dates de modification, seuils EGalim par année et volet gaspillage ([#8071](https://github.com/betagouv/ma-cantine/issues/8071)) ([0fbea41](https://github.com/betagouv/ma-cantine/commit/0fbea412e05346ea6f7f60ae33c59c0e0f0cbbf1))
+* **Inscription:** affiche un message de succès après la confirmation de l'email ([#8089](https://github.com/betagouv/ma-cantine/issues/8089)) ([e4d9851](https://github.com/betagouv/ma-cantine/commit/e4d9851c8eda7ef99c631630975a20ea4ab9e02a))
+* **Inscription:** supprime la redirection automatique des comptes développeur ([#8077](https://github.com/betagouv/ma-cantine/issues/8077)) ([6fd7c1d](https://github.com/betagouv/ma-cantine/commit/6fd7c1dd8f84166ba03023aa201667a3dc7e0ca0))
+* **Inscription:** supprime la redirection vers la page d'origine après l'inscription ([#8083](https://github.com/betagouv/ma-cantine/issues/8083)) ([2e12677](https://github.com/betagouv/ma-cantine/commit/2e126775f309c2baab0fdcee0a2cd5dfd02bb5f7))
+* **Réinitialisation mot de passe:** l'email de réinitialisation utilise le modèle des autres emails ma cantine ([#8079](https://github.com/betagouv/ma-cantine/issues/8079)) ([c57474e](https://github.com/betagouv/ma-cantine/commit/c57474ea3736fb88febf21a0c1fc22fe482aa787))
+* **Réinitialisation mot de passe:** la réinitialisation du mot de passe confirme l'adresse email de l'utilisateur ([#8080](https://github.com/betagouv/ma-cantine/issues/8080)) ([e80b8aa](https://github.com/betagouv/ma-cantine/commit/e80b8aa0f4cd8826a013da1a007cfad838bd1ad6))
+
+
+### Corrections (bugs, typos...)
+
+* **Diagnostics:** reprise de valeur_viandes_volailles_france : la valeur télédéclarée remplace une valeur différente, et CSV de sauvegarde ([#8066](https://github.com/betagouv/ma-cantine/issues/8066)) ([8ae9f41](https://github.com/betagouv/ma-cantine/commit/8ae9f410aff06c19db5c02d6072d7c0c1617aaca))
+* **Diagnostics:** reprise de valeur_viandes_volailles_france : reporter la valeur sur les bilans générés 1TD1Site (sans relancer la génération) ([#8068](https://github.com/betagouv/ma-cantine/issues/8068)) ([016e152](https://github.com/betagouv/ma-cantine/commit/016e152fb02199da66de7a4e86f31f8a454fbe8c))
+* **Inscription:** l'email de confirmation est envoyé même si l'adresse est saisie avec des majuscules ([#8084](https://github.com/betagouv/ma-cantine/issues/8084)) ([d2726b9](https://github.com/betagouv/ma-cantine/commit/d2726b912550aa1eaccf1c3c7e35e3ed5c8d0cec))
+* **Inscription:** une adresse email contenant un « / » ne provoque plus d'erreur 500 ([#8085](https://github.com/betagouv/ma-cantine/issues/8085)) ([7257189](https://github.com/betagouv/ma-cantine/commit/72571891b31014730850fb696de3dfd1edf5a22e))
+* **Réinitialisation mot de passe:** Sécurité : le lien de réinitialisation expire au bout d'une heure ([#8078](https://github.com/betagouv/ma-cantine/issues/8078)) ([3792fd2](https://github.com/betagouv/ma-cantine/commit/3792fd259d580f6bd673f5b9fa43b31041928807))
+* **Sécurité:** Admin: retire la création de magic tokens (connexion à la place d'un utilisateur) ([#8073](https://github.com/betagouv/ma-cantine/issues/8073)) ([3ad3a8e](https://github.com/betagouv/ma-cantine/commit/3ad3a8e4e466e96f57bc95341a0fd2db325f92c2))
+* **Sécurité:** le changement d'email invalide les liens magiques déjà envoyés ([#8076](https://github.com/betagouv/ma-cantine/issues/8076)) ([a803b53](https://github.com/betagouv/ma-cantine/commit/a803b53b1fe10735158a9235a8938e6c5ea4647c))
+
+
+### Technique
+
+* **Connexion:** rend explicite la durée de validité des liens magiques (5 minutes) ([#8081](https://github.com/betagouv/ma-cantine/issues/8081)) ([eaf9bf9](https://github.com/betagouv/ma-cantine/commit/eaf9bf94f1939d9a25390f378fec118405bdaf4d))
+
+
+### Documentation
+
+* **AGENTS.md:** ajoute les conventions Git & PR, corrige les liens vers la documentation ([#8069](https://github.com/betagouv/ma-cantine/issues/8069)) ([603c32a](https://github.com/betagouv/ma-cantine/commit/603c32a2307cd00381689148222db556a1087047))
+* **dbt:** décrire toutes les colonnes des marts et les afficher dans Metabase ([#8072](https://github.com/betagouv/ma-cantine/issues/8072)) ([a92b17b](https://github.com/betagouv/ma-cantine/commit/a92b17bcc6e8418d40a2cc9883336816b3d4a299))
+
 ## [2026.70.1](https://github.com/betagouv/ma-cantine/compare/v2026.70.0...v2026.70.1) (2026-12-29)
 
 
